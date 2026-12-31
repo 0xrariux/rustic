@@ -2250,3 +2250,14 @@ fn ticket8_host_round_trip() {
     assert_eq!(rustic_script::call(src, &mem, &chk, &mut inst, &mut Flip, "main", &[], 500), SR_OK);
     assert_eq!(compiled("flip", &format!("{src} fn flip(x: f32) -> f32 {{ -x }}")), (String::new(), false));
 }
+
+#[test]
+fn parity_inferred_assignment_overflow() {
+    parity("inferred_assignment", r#"
+fn main() {
+    let mut n = 255;
+    n += 1u8;
+    print_u64(n as u64);
+}
+"#);
+}

@@ -6889,6 +6889,8 @@ fn ck_assign(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef, node: u32
         }
         let target = if ty_is_int(vt) && vt != TY_INTLIT { vt } else { TY_I32 };
         resolve_int_local(src, mem, chk, mem.node(n.d).a, target);
+        // Compound assignments use the place's width in both engines.
+        chk.ty[n.d as usize] = target;
         pt = target;
     }
     if n.x == 0 {

@@ -3,7 +3,7 @@ use rustic_script::apis::TEST_API;
 use rustic_script::diag::*;
 use rustic_script::machine::{Instance, INSTANCE_INIT};
 use rustic_script::platform::{Platform, SrErr, SR_OK};
-use rustic_script::{Chk, Mem, CHK_INIT, MEM_INIT};
+use rustic_script::{Chk, CHK_INIT, MEM_INIT};
 
 const FUEL: u64 = 1_000_000;
 

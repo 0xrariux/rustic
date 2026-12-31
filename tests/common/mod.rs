@@ -61,7 +61,7 @@ impl Platform for BootHost {
             9 => ret[0] = (f64::from_bits(args[0]) < f64::from_bits(args[1])) as u64,
             10 => ret[0] = (f64::from_bits(args[0]) == f64::from_bits(args[1])) as u64,
             11 => ret[0] = ((args[0] as i64) as f64).to_bits(),
-            12 => ret[0] = ((f64::from_bits(args[0]) as i64) as u64),
+            12 => ret[0] = (f64::from_bits(args[0]) as i64) as u64,
             _ => return 1,
         }
         SR_OK
@@ -73,17 +73,20 @@ impl Platform for BootHost {
 pub const BOOT_SHIMS: &str = r#"
 // ---- BOOT_API shims (see subrust-boot/SR-SEED.md) ----
 use std::io::{Read as _, Write as _};
-use std::sync::{LazyLock, Mutex};
-static MEM: LazyLock<Mutex<Vec<u64>>> = LazyLock::new(|| Mutex::new(vec![0u64; 1 << 20]));
-static INP: LazyLock<Mutex<(Vec<u8>, usize)>> = LazyLock::new(|| {
-    let mut v = Vec::new();
-    std::io::stdin().read_to_end(&mut v).unwrap();
-    Mutex::new((v, 0))
-});
-fn ld(a: u64) -> u64 { MEM.lock().unwrap()[a as usize] }
-fn st(a: u64, v: u64) { MEM.lock().unwrap()[a as usize] = v; }
+use std::sync::{OnceLock, Mutex};
+static MEM: OnceLock<Mutex<Vec<u64>>> = OnceLock::new();
+static INP: OnceLock<Mutex<(Vec<u8>, usize)>> = OnceLock::new();
+fn boot_memory() -> &'static Mutex<Vec<u64>> {
+    MEM.get_or_init(|| Mutex::new(vec![0u64; 1 << 20]))
+}
+fn ld(a: u64) -> u64 { boot_memory().lock().unwrap()[a as usize] }
+fn st(a: u64, v: u64) { boot_memory().lock().unwrap()[a as usize] = v; }
 fn getb() -> u64 {
-    let mut g = INP.lock().unwrap();
+    let mut g = INP.get_or_init(|| {
+        let mut v = Vec::new();
+        std::io::stdin().read_to_end(&mut v).unwrap();
+        Mutex::new((v, 0))
+    }).lock().unwrap();
     if g.1 < g.0.len() { let b = g.0[g.1] as u64; g.1 += 1; b } else { u64::MAX }
 }
 fn putb(b: u64) {

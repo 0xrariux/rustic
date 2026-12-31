@@ -1,4 +1,5 @@
 
+#[allow(dead_code)] // Only the two seed runner helpers are used in this binary.
 mod common;
 
 use std::fmt::Write as _;

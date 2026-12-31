@@ -68,14 +68,15 @@ for f in "$CORPUS"/*; do
     inp=/dev/null
     bn=$(basename "$f")
     case "$bn" in seed_*) cand="../tests/seed/${bn#seed_}.in"; [ -f "$cand" ] && inp="$cand" ;; esac
-    co=$("$CSR0I" "$f" < "$inp" 2>/dev/null | od -An -tu1 | tr -s ' '); crc=$?
-    po=$("$TMPDIR/p1-sr0i" "$f" < "$inp" 2>/dev/null | od -An -tu1 | tr -s ' '); prc=$?
-    if [ "$co" = "$po" ] && [ "$crc" = "$prc" ]; then
+    crc=0; prc=0
+    "$CSR0I" "$f" < "$inp" > "$TMPDIR/c.out" 2>/dev/null || crc=$?
+    "$TMPDIR/p1-sr0i" "$f" < "$inp" > "$TMPDIR/p1.out" 2>/dev/null || prc=$?
+    if cmp -s "$TMPDIR/c.out" "$TMPDIR/p1.out" && [ "$crc" = "$prc" ]; then
         :
     else
         echo "  MISMATCH on $bn: $(head -c 60 "$f")"
-        echo "    C sr0i  (rc=$crc): $co"
-        echo "    P1 sr0i (rc=$prc): $po"
+        echo "    C sr0i  (rc=$crc): $(od -An -tu1 "$TMPDIR/c.out")"
+        echo "    P1 sr0i (rc=$prc): $(od -An -tu1 "$TMPDIR/p1.out")"
         fail=1
     fi
 done

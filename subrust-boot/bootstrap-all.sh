@@ -61,10 +61,12 @@ phase() { # phase "TAG" "label" cmd...
 p_clean() { cd "$here/$ST"; git clean -xdfq . >/dev/null 2>&1 || true; cd "$here"; }
 
 p_stage0() { # 256-byte seed -> hex0/1/2 -> M0 -> M2-Planet + mescc-tools
-    cd "$here/$ST"
-    mkdir -p AMD64/bin AMD64/artifact
-    ./bootstrap-seeds/POSIX/AMD64/kaem-optional-seed kaem.amd64
-    cd "$here"
+    (
+        cd "$here/$ST" &&
+        mkdir -p AMD64/bin AMD64/artifact &&
+        ./bootstrap-seeds/POSIX/AMD64/kaem-optional-seed kaem.amd64 &&
+        sha256sum -c amd64.answers
+    )
 }
 
 p_sr0i() { sh kaem/build-sr0i.sh; }              # M2-Planet (seed-built) -> sr0i
@@ -77,15 +79,15 @@ p_p1_arith128() { sh p1/verify-128.sh; }         # boot2 P1pp 128-bit core == ru
 
 p_sr0ip1() { sh sr0i-p1/verify-sr0i.sh; }        # C-FREE P1pp sr0i == frozen C sr0i
 
-p_subrust_build() { cd "$here/.."; cargo build --release -q; cd "$here"; }
+p_subrust_build() { (cd "$here/.." && cargo build --release -q); }
 
 p_example() {   # full subrust (rustc-built): check + run the hvac script
     "$here/../target/release/rustic-script" check "$here/../tests/data/hvac.rs" hvac
 }
 
 p_sr1i() {   # two-level stack: seed-sr0i -> sr1i -> recurse.rs, from the seed
-    "$here/../target/release/rustic-script" emit "$here/../tests/seed/recurse.rs" boot > "$TMPDIR/recurse.img"
-    out=$(sr0i/sr0i sr1i/sr1i.rs < "$TMPDIR/recurse.img")
+    "$here/../target/release/rustic-script" emit "$here/../tests/seed/recurse.rs" boot > "$TMPDIR/recurse.img" || return 1
+    out=$(sr0i/sr0i sr1i/sr1i.rs < "$TMPDIR/recurse.img") || return 1
     [ "$out" = "$(cat "$here/../tests/seed/recurse.out")" ]
 }
 

@@ -20,9 +20,6 @@ SUB="$here/../target/release/rustic-script"
 SHIMS="$here/../tests/common/mod.rs"
 SELF="$here/../self"
 
-[ -x "$SUB" ] || (cd "$here/.." && cargo build --release -q)
-[ -x sr0i/sr0i ] || sh kaem/build-sr0i.sh >/dev/null
-
 emit_shims() { sed -n '/BOOT_SHIMS: &str = r#"/,/"#;/p' "$SHIMS" | sed '1d;$d'; }
 
 # Derive check_io.rs from the live self/check.rs: thread &[u8], getb-reading main.
@@ -67,6 +64,10 @@ fn main() {
 '''
 open(sys.argv[2], 'w').write(src[:i] + main)
 PY
+
+[ "${1:-}" = --generate ] && exit 0
+[ -x "$SUB" ] || (cd "$here/.." && cargo build --release -q)
+[ -x sr0i/sr0i ] || sh kaem/build-sr0i.sh >/dev/null
 
 cat sr1i/sr1i.rs > "$TMPDIR/sr1i_ref.rs"
 emit_shims >> "$TMPDIR/sr1i_ref.rs"

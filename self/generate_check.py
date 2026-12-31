@@ -126,8 +126,8 @@ check_body = check_body.replace(BIND_ARM, "            _ => inner[1],\n")
 # parse_f64 uses core's correctly-rounded float parser (core::str::from_utf8 +
 # .parse::<f64>()) — a std boundary that can't self-host. Stub its tail; the
 # sample has no float literals, so it is dead.
-F64_TAIL = """    let s = core::str::from_utf8(&buf[..n]).unwrap_or(""); // residue-ok: core parser needed for L2 parity
-    match s.parse::<f64>() { // residue-ok: core parser needed for L2 parity
+F64_TAIL = """    let s = core::str::from_utf8(&buf[..n]).unwrap_or("");
+    match s.parse::<f64>() {
         Ok(v) => v.to_bits(),
         Err(_) => {
             ndiag(mem, E_BAD_NUMBER, at, 0, 0);

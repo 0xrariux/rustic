@@ -23,9 +23,6 @@ SHIMS="$here/../tests/common/mod.rs"
 SELF="$here/../self"
 EXPECT="TTT01"
 
-[ -x "$SUB" ] || (cd "$here/.." && cargo build --release -q)
-[ -x sr0i/sr0i ] || sh kaem/build-sr0i.sh >/dev/null
-
 emit_shims() { sed -n '/BOOT_SHIMS: &str = r#"/,/"#;/p' "$SHIMS" | sed '1d;$d'; }
 
 # Derive check_b4.rs from the current self/check.rs (swap the print_* main for a
@@ -57,6 +54,10 @@ fn main() {
 '''
 open(sys.argv[2], 'w').write(src[:i] + main)
 PY
+
+[ "${1:-}" = --generate ] && exit 0
+[ -x "$SUB" ] || (cd "$here/.." && cargo build --release -q)
+[ -x sr0i/sr0i ] || sh kaem/build-sr0i.sh >/dev/null
 
 # sr1i under rustc (valid SR-seed => valid Rust)
 cat sr1i/sr1i.rs > "$TMPDIR/sr1i_ref.rs"

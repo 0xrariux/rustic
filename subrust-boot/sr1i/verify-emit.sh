@@ -20,8 +20,6 @@ SUB="$here/target/release/rustic-script"
 SELF="$here/self"
 SHIMS="$here/tests/common/mod.rs"
 
-[ -x "$SUB" ] || (cargo build --release -q)
-
 # Derive emit_self.rs from the live check.rs + emit_delta.rs.
 python3 - "$SELF/check.rs" "$SELF/emit_delta.rs" "$SELF/emit_self.rs" <<'PY'
 import sys
@@ -50,6 +48,9 @@ chk = chk.replace(
 i = chk.rindex('\nfn main() {')
 open(sys.argv[3], 'w').write(chk[:i] + '\n' + delta)
 PY
+
+[ "${1:-}" = --generate ] && exit 0
+[ -x "$SUB" ] || (cargo build --release -q)
 
 # rustc dev build: 'static on the no-input-ref borrow return + generous pools
 # (capacity only — the image bytes are pool-size-independent).

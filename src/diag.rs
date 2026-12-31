@@ -100,6 +100,9 @@ pub const E_ASSERT_MSG: u16 = 0x032E;
 
 pub const E_SELF_CONTEXT: u16 = 0x032F;
 
+pub const E_BORROW_CONFLICT: u16 = 0x0330;
+pub const E_BORROW_UNSUPPORTED: u16 = 0x0331;
+
 pub const E_T_ARITH: u16 = 0x0401;
 pub const E_T_OOB: u16 = 0x0402;
 pub const E_T_FUEL: u16 = 0x0403;
@@ -183,7 +186,9 @@ pub fn diag_text(code: u16) -> &'static str {
         E_BAD_PATH => "unknown associated constant (supported: <inttype>::MAX / ::MIN)",
         E_NOT_PLACE_REF => "can only take a reference to a variable, field or element",
         E_DEREF_NON_REF => "cannot dereference a non-reference value",
-        E_REF_ESCAPES => "references may only be function parameters/arguments in this version (not stored, returned, or in aggregates)",
+        E_REF_ESCAPES => "reference escapes its owner or has ambiguous provenance",
+        E_BORROW_CONFLICT => "access conflicts with an active borrow of this place",
+        E_BORROW_UNSUPPORTED => "cannot prove borrow provenance in this subset",
         E_REF_MUT_NEEDED => "cannot take `&mut` of an immutable place",
         E_UNKNOWN_METHOD => "no method with this name on the receiver's type",
         E_SELF_CONTEXT => "`Self` requires an enclosing impl",

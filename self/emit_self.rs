@@ -97,6 +97,8 @@ pub const E_ENUM_PAYLOAD: u16 = 0x032C;
 pub const E_BAD_MACRO: u16 = 0x032D;
 pub const E_ASSERT_MSG: u16 = 0x032E;
 pub const E_SELF_CONTEXT: u16 = 0x032F;
+pub const E_BORROW_CONFLICT: u16 = 0x0330;
+pub const E_BORROW_UNSUPPORTED: u16 = 0x0331;
 pub const E_T_ARITH: u16 = 0x0401;
 pub const E_T_OOB: u16 = 0x0402;
 pub const E_T_FUEL: u16 = 0x0403;
@@ -3722,6 +3724,12 @@ pub fn check(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef) -> bool {
         i += 1;
     }
 
+    if mem.diag_n == 0 && !mem.overflow {
+        // Seed checks only programs without borrowed places.
+        if chk.ref_n != 0 || chk.slice_n != 0 {
+            ndiag(mem, E_BORROW_UNSUPPORTED, mem.node(mem.root_first), 0, 0);
+        }
+    }
     mem.diag_n == before && !mem.overflow
 }
 

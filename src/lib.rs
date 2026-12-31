@@ -11,6 +11,7 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+mod borrow;
 pub mod apis;
 pub mod ast;
 pub mod check;

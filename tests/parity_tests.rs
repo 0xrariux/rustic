@@ -2065,3 +2065,70 @@ fn ticket6_resolution() {
         rejected(name, &src, code, error);
     }
 }
+
+#[test]
+fn ticket2_places() {
+    let pre = r#"
+        #[derive(Copy, Clone)] struct Pair { a: i64, b: i64 }
+        impl Pair { fn add(&mut self, n: &i64) { self.a += *n; } }
+        fn both(a: &mut i64, b: &mut i64) { *a += *b; }
+        fn read(a: &i64, b: &mut i64) {}
+        fn write(a: &mut i64, b: &i64) {}
+        fn whole(p: &mut Pair, b: &mut i64) {}
+        fn change(x: &mut i64) -> i64 { *x += 1; *x }
+        fn demo() {
+            let mut x: i64 = 1;
+            let mut p = Pair { a: 10, b: 20 };
+            let mut arr = [0i64, 1];
+    "#;
+    for (name, body, error) in [
+        ("same", "both(&mut x, &mut x);", "E0499"),
+        ("field", "both(&mut p.a, &mut p.a);", "E0499"),
+        ("shared_first", "read(&x, &mut x);", "E0502"),
+        ("mutable_first", "write(&mut x, &x);", "E0502"),
+        ("overlap", "whole(&mut p, &mut p.b);", "E0499"),
+        ("method", "p.add(&p.b);", "E0502"),
+        ("indices", "both(&mut arr[0], &mut arr[1]);", "E0499"),
+        ("reborrow", "let q = &mut p; both(&mut q.a, &mut (*q).a);", "E0499"),
+        ("alias", "let q = &mut x; both(q, &mut *q);", "E0499"),
+        ("named", "let q = &x; change(&mut x); let y = *q;", "E0502"),
+        ("nested", "write(&mut x, { change(&mut x); &p.b });", "E0499"),
+        ("access", "let q = &x; x = 3; let y = *q;", "E0506"),
+    ] {
+        rejected(name, &format!("{pre}{body}}}"), E_BORROW_CONFLICT, error);
+    }
+}
+
+#[test]
+fn ticket2_loan_end() {
+    parity("loan_end", r#"
+        #[derive(Copy, Clone)] struct Pair { a: i64, b: i64 }
+        fn add(a: &mut i64, b: &mut i64) { *a += *b; }
+        fn sum(a: &i64, b: &i64) -> i64 { *a + *b }
+        fn reborrow(p: &mut Pair) { add(&mut p.a, &mut (*p).b); }
+        fn main() {
+            let mut x = 1i64;
+            let mut y = 2i64;
+            add(&mut x, &mut y);
+            add(&mut y, &mut x);
+            let r = &x;
+            print_i64(sum(r, &x));
+            let mut p = Pair { a: x, b: y };
+            add(&mut p.a, &mut p.b);
+            reborrow(&mut p);
+            let z = &mut x;
+            add(&mut *z, &mut p.a);
+            add(&mut x, &mut y);
+            print_i64(x);
+        }
+    "#);
+}
+
+#[test]
+fn ticket2_reference_provenance() {
+    rejected("block_escape", "fn demo() { let q = { let x = 1i64; &x }; let y = *q; }", E_REF_ESCAPES, "E0597");
+    rejected("ambiguous", "fn pick(a: &i64, b: &i64) -> &i64 { a }", E_REF_ESCAPES, "E0106");
+    rejected("local", "fn bad(p: &i64) -> &i64 { let x = 1i64; &x }", E_REF_ESCAPES, "E0515");
+    rejected("via_call", "fn id(x: &i64) -> &i64 { x } fn bad(p: &i64) -> &i64 { let x = 1i64; id(&x) }",
+             E_REF_ESCAPES, "E0515");
+}

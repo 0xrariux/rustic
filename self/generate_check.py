@@ -80,6 +80,13 @@ parse_body = parse_body.replace(TOK_IS_PARSE, "// (tok_is provided by the checke
 
 # checker body: `pub const TY_ERR` .. EOF
 check_body = strip_docs(span(check, lambda l: l.startswith("pub const TY_ERR")))
+# The native post-check pass uses a separate bounded loan stack which
+# does not fit the tiny seed frame. Seed programs do not use references.
+check_body = check_body.replace("        crate::borrow::validate(mem, chk);",
+                                """        // Seed checks only programs without borrowed places.
+        if chk.ref_n != 0 || chk.slice_n != 0 {
+            ndiag(mem, E_BORROW_UNSUPPORTED, mem.node(mem.root_first), 0, 0);
+        }""")
 # drop the duplicate bytes_eq (identical to the lexer's)
 BYTES_EQ = """fn bytes_eq(a: &[u8], b: &[u8]) -> bool {
     if a.len() != b.len() {

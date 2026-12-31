@@ -648,6 +648,9 @@ pub fn check(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef) -> bool {
         i += 1;
     }
 
+    if mem.diag_n == 0 && !mem.overflow {
+        crate::borrow::validate(mem, chk);
+    }
     mem.diag_n == before && !mem.overflow
 }
 

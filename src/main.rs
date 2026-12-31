@@ -340,6 +340,10 @@ fn message(src: &str, d: Diag) -> String {
 fn message_ck(src: &str, mem: &Mem, chk: &Chk, api: &HostDef, d: Diag) -> String {
     let tl = |t: u32| ty_label(src, mem, chk, api, t as u16);
     match d.code {
+        E_BORROW_CONFLICT if d.b > d.a => {
+            let (line, col, _) = locate(src, d.a);
+            format!("{} (borrowed at {line}:{col})", diag_text(d.code))
+        }
         E_DUP_NAME | E_DUP_FIELD if d.b > d.a => {
             let (line, col, _) = locate(src, d.a);
             format!("{} (first declared at {line}:{col})", diag_text(d.code))

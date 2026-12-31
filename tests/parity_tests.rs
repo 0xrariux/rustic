@@ -2183,6 +2183,7 @@ fn ticket8_bits() {
         #[derive(Copy, Clone)] struct Pair { a: f32, b: f32 }
         fn bits(x: f32) { print_u64(x.to_bits() as u64); }
         fn scale(x: f32) -> f32 { 0.5 * x + 1. }
+        fn by_ref(x: &f32) -> f32 { *x }
         fn main() {
             assert!(C.to_bits() == 0x3f800001u32, "single rounding");
             assert!(ROUND == 16777216.0f32, "single precision");
@@ -2193,6 +2194,8 @@ fn ticket8_bits() {
             bits(a[1]);
             let inferred = 1.0000000596046448;
             bits(inferred);
+            let y = 1.0000000596046448;
+            bits(by_ref(&y));
             bits(1.0e-45); bits(f32::from_bits(1));
             bits(1.0f32 / 0.0); bits(-1.0f32 / 0.0);
             let nan = 0.0f32 / 0.0;

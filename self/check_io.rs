@@ -6596,6 +6596,16 @@ fn ck_expr_inner(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef, node:
             if pt == TY_ERR {
                 return TY_ERR;
             }
+            let target = if ty_is_ref(expected) { chk.rinfo(expected).pointee } else { TY_ANY };
+            let pt = if pt == TY_FLOATLIT && ty_is_float(target) {
+                finalize_float(src, mem, chk, n.e, target);
+                target
+            } else if pt == TY_INTLIT && ty_is_int(target) {
+                finalize_int(src, mem, chk, n.e, target);
+                target
+            } else {
+                concrete(src, mem, chk, n.e, pt)
+            };
             let want_mut = n.x & FLAG_MUT != 0;
             if want_mut && !root_mut {
                 ndiag(mem, E_REF_MUT_NEEDED, n, 0, 0);

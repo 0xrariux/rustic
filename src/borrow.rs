@@ -172,7 +172,7 @@ impl Pass<'_> {
     }
 
     fn retain(&mut self, p: Place, id: u32, owner: u32, exclusive: bool, reserved: bool) {
-        if p.root == NONE && owner == NONE {
+        if self.mem.diag_n != 0 || (p.root == NONE && owner == NONE) {
             return;
         }
         let n = self.mem.node(id);
@@ -271,6 +271,10 @@ impl Pass<'_> {
                 self.retain(p, arg, NONE, exclusive, exclusive && a.kind == N_NAME);
             }
             arg = a.link;
+        }
+        if self.mem.diag_n != 0 {
+            self.count = base;
+            return STATIC;
         }
         for k in base..self.count {
             if !self.loans[k].reserved {

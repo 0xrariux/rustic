@@ -497,7 +497,9 @@ pub fn lex(src: &str, mem: &mut Mem) -> bool {
 
                 // An empty fractional part is legal unless this starts a
                 // range or a field/method access (ASCII identifier subset).
-                if i < n && b[i] == b'.'
+                // In x.1.0, both numbers are field indices.
+                let field = mem.tok_n > 0 && mem.toks[mem.tok_n - 1].kind == T_DOT;
+                if !field && i < n && b[i] == b'.'
                     && (i + 1 == n || (b[i + 1] != b'.' && !is_ident_start(b[i + 1])))
                 {
                     kind = T_FLOAT;

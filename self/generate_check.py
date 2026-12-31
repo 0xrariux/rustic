@@ -113,7 +113,7 @@ STR_SPAN = """    pub fn str_span(&self, idx: u32) -> (u64, u64) {
         (e.off as u64, e.len as u64)
     }"""
 assert STR_SPAN in check_body, "str_span drifted"
-check_body = check_body.replace(STR_SPAN, "    // (str_span: machine-only, dropped — tuples are out of subset)")
+check_body = check_body.replace(STR_SPAN, "    // (str_span: machine-only, dropped)")
 # `u128::from(x)` (integer widening `From`, not in the subset) == `x as u128`.
 # These are in the 128-bit arithmetic, dead for an int-64 sample.
 for frm, to in [
@@ -183,6 +183,15 @@ for decl, repl in [
 # structs must be Copy in the subset (the real Chk/CeErr are never copied)
 check_body = check_body.replace("pub struct Chk {", "#[derive(Clone, Copy)]\npub struct Chk {")
 check_body = check_body.replace("pub struct CeErr {", "#[derive(Clone, Copy)]\npub struct CeErr {")
+# The seed always uses EMPTY_HOST and never registers host structures.
+# Omit their two unreachable loops so emit_self still fits CAP_NODES.
+for func, begin, end in [
+    ("pub fn check(", "    let mut h = 0;", "    let mut it = mem.root_first;"),
+    ("fn field_lookup(", "    if info.host > 0 {", "    let mut f = info.first_field;"),
+]:
+    a = check_body.index(begin, check_body.index(func))
+    b = check_body.index(end, a)
+    check_body = check_body[:a] + check_body[b:]
 # host-boundary rewrites (empty fixed-array shim)
 check_body = check_body.replace("host.structs.len()", "host.struct_n")
 check_body = check_body.replace("host.fns.len()", "host.fn_n")

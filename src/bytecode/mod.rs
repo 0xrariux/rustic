@@ -74,7 +74,7 @@ fn scalar(t: u16) -> bool {
 }
 
 fn aggregate(t: u16) -> bool {
-    ty_is_struct(t) || ty_is_arr(t)
+    ty_is_struct(t) || ty_is_arr(t) || ty_is_tuple(t)
 }
 
 impl Instruction {

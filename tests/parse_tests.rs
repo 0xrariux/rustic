@@ -305,8 +305,7 @@ fn tuples() {
     parse_ok("fn f() { let (a, b) = (1, 2); let _ = a + b; }");
     parse_ok("fn f() { let (mut a, b, _) = (1, 2, 3); a += b; }");
 
-    let (code, _) = parse_err("fn f() { x.0; }");
-    assert_eq!(code, E_TUPLE);
+    parse_ok("fn f(x: (bool, (u8, u64))) -> u64 { x.1.1 }");
     let (code, _) = parse_err("struct S(i64);");
     assert_eq!(code, E_TUPLE);
 }

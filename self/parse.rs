@@ -113,6 +113,7 @@ pub const N_TY_ARRAY: u16 = 12;
 pub const N_TY_UNIT: u16 = 13;
 pub const N_TY_REF: u16 = 14;
 pub const N_TY_SLICE: u16 = 15;
+pub const N_TY_TUPLE: u16 = 16;
 
 pub const N_LIT_INT: u16 = 20;
 pub const N_LIT_FLOAT: u16 = 21;
@@ -785,7 +786,9 @@ pub fn lex(src: &str, mem: &mut Mem) -> bool {
 
                 // An empty fractional part is legal unless this starts a
                 // range or a field/method access (ASCII identifier subset).
-                if i < n && b[i] == b'.'
+                // In x.1.0, both numbers are field indices.
+                let field = mem.tok_n > 0 && mem.toks[mem.tok_n - 1].kind == T_DOT;
+                if !field && i < n && b[i] == b'.'
                     && (i + 1 == n || (b[i + 1] != b'.' && !is_ident_start(b[i + 1])))
                 {
                     kind = T_FLOAT;
@@ -1940,13 +1943,29 @@ fn type_inner(src: &str, mem: &mut Mem, p: &mut P) -> u32 {
     }
     if k == T_LPAREN {
         bump(p);
+        if accept(mem, p, T_RPAREN) {
+            return mem.push_node(nd(N_TY_UNIT, lo, prev_end(mem, p)));
+        }
+        let mut first = NODE_NIL;
+        let mut last = NODE_NIL;
+        let mut count = 0u32;
+        while !at(mem, p, T_RPAREN) {
+            let item = p_type(src, mem, p);
+            if item == NODE_NIL {
+                return NODE_NIL;
+            }
+            chain_push(mem, &mut first, &mut last, &mut count, item);
+            if !accept(mem, p, T_COMMA) {
+                break;
+            }
+        }
         if !expect(mem, p, T_RPAREN) {
-
-            let t = cur(mem, p);
-            mem.diag(E_TUPLE, t.pos, t.pos + t.len as u32, 0, 0);
             return NODE_NIL;
         }
-        return mem.push_node(nd(N_TY_UNIT, lo, prev_end(mem, p)));
+        let mut n = nd(N_TY_TUPLE, lo, prev_end(mem, p));
+        n.b = first;
+        n.c = count;
+        return mem.push_node(n);
     }
     if k == T_KW_RESERVED {
         mem.diag(E_RESERVED_KEYWORD, t.pos, t.pos + t.len as u32, 0, 0);
@@ -2582,12 +2601,13 @@ fn p_postfix(src: &str, mem: &mut Mem, p: &mut P) -> u32 {
         if k == T_DOT {
             bump(p);
             let fk = tk(mem, p);
-            if fk == T_INT {
-                let t = cur(mem, p);
-                mem.diag(E_TUPLE, t.pos, t.pos + t.len as u32, 0, 0);
-                return NODE_NIL;
-            }
-            let field = expect_ident(mem, p, false);
+            let field = if fk == T_INT {
+                let idx = p.i;
+                bump(p);
+                idx
+            } else {
+                expect_ident(mem, p, false)
+            };
             if field == NODE_NIL {
                 return NODE_NIL;
             }

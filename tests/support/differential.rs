@@ -89,6 +89,7 @@ pub fn compare(
                         | "trap_oob"
                         | "trap_overflow"
                         | "trap_shift"
+                        | "tuples"
                 ),
                 "{name}: {e:?}"
             );

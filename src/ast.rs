@@ -20,6 +20,7 @@ pub const N_TY_ARRAY: u16 = 12;
 pub const N_TY_UNIT: u16 = 13;
 pub const N_TY_REF: u16 = 14;
 pub const N_TY_SLICE: u16 = 15;
+pub const N_TY_TUPLE: u16 = 16;
 
 pub const N_LIT_INT: u16 = 20;
 pub const N_LIT_FLOAT: u16 = 21;
@@ -273,6 +274,7 @@ pub fn node_name(kind: u16) -> &'static str {
         N_TY_UNIT => "TyUnit",
         N_TY_REF => "TyRef",
         N_TY_SLICE => "TySlice",
+        N_TY_TUPLE => "TyTuple",
         N_LIT_INT => "Int",
         N_LIT_FLOAT => "Float",
         N_LIT_STR => "Str",

@@ -515,7 +515,7 @@ fn dump_node(out: &mut String, src: &str, mem: &Mem, idx: u32, depth: usize) {
         }
         N_STRUCT_LIT => dump_list(out, src, mem, n.b, depth + 1),
         N_FIELD_INIT => dump_node(out, src, mem, n.e, depth + 1),
-        N_ARRAY_LIT => dump_list(out, src, mem, n.b, depth + 1),
+        N_TY_TUPLE | N_TUPLE | N_ARRAY_LIT => dump_list(out, src, mem, n.b, depth + 1),
         N_IF => {
             dump_node(out, src, mem, n.d, depth + 1);
             dump_node(out, src, mem, n.e, depth + 1);

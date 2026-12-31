@@ -914,3 +914,19 @@ fn str_byte_access() {
     assert_eq!(check_err("fn f(s: &str) -> usize { s.trim() }"), E_UNKNOWN_METHOD);
     assert_eq!(check_err("fn f(s: &str) -> usize { s.len(1) }"), E_ARG_COUNT);
 }
+
+#[test]
+fn tuple_type_limits_and_fields() {
+    check_ok("fn f(x:(bool, (u8, u64))) -> u64 { x.1.1 }");
+    for src in [
+        "fn f(){let x=(true,);}", "fn f(x:(u8,)){}",
+        "fn f(){let x=(1,2,3,4,5,6,7);}",
+    ] {
+        assert_eq!(check_err(src), E_TUPLE);
+    }
+    for field in ["2", "00", "1u8", "name"] {
+        assert_eq!(check_err(&format!("fn f(){{let x=(1,true); let _=x.{field};}}")), E_UNKNOWN_FIELD);
+    }
+    assert_eq!(check_err("fn f()->(&u64,bool){let x=2u64; (&x,true)}"), E_REF_ESCAPES);
+    assert_eq!(check_err("fn f()->(u8,u64){ (1u64,2u64) }"), E_TYPE_MISMATCH);
+}

@@ -125,6 +125,7 @@ pub const N_TY_ARRAY: u16 = 12;
 pub const N_TY_UNIT: u16 = 13;
 pub const N_TY_REF: u16 = 14;
 pub const N_TY_SLICE: u16 = 15;
+pub const N_TY_TUPLE: u16 = 16;
 
 pub const N_LIT_INT: u16 = 20;
 pub const N_LIT_FLOAT: u16 = 21;
@@ -751,7 +752,9 @@ pub fn lex(src: &str, mem: &mut Mem) -> bool {
 
                 // An empty fractional part is legal unless this starts a
                 // range or a field/method access (ASCII identifier subset).
-                if i < n && b[i] == b'.'
+                // In x.1.0, both numbers are field indices.
+                let field = mem.tok_n > 0 && mem.toks[mem.tok_n - 1].kind == T_DOT;
+                if !field && i < n && b[i] == b'.'
                     && (i + 1 == n || (b[i + 1] != b'.' && !is_ident_start(b[i + 1])))
                 {
                     kind = T_FLOAT;
@@ -1895,13 +1898,29 @@ fn type_inner(src: &str, mem: &mut Mem, p: &mut P) -> u32 {
     }
     if k == T_LPAREN {
         bump(p);
+        if accept(mem, p, T_RPAREN) {
+            return mem.push_node(nd(N_TY_UNIT, lo, prev_end(mem, p)));
+        }
+        let mut first = NODE_NIL;
+        let mut last = NODE_NIL;
+        let mut count = 0u32;
+        while !at(mem, p, T_RPAREN) {
+            let item = p_type(src, mem, p);
+            if item == NODE_NIL {
+                return NODE_NIL;
+            }
+            chain_push(mem, &mut first, &mut last, &mut count, item);
+            if !accept(mem, p, T_COMMA) {
+                break;
+            }
+        }
         if !expect(mem, p, T_RPAREN) {
-
-            let t = cur(mem, p);
-            mem.diag(E_TUPLE, t.pos, t.pos + t.len as u32, 0, 0);
             return NODE_NIL;
         }
-        return mem.push_node(nd(N_TY_UNIT, lo, prev_end(mem, p)));
+        let mut n = nd(N_TY_TUPLE, lo, prev_end(mem, p));
+        n.b = first;
+        n.c = count;
+        return mem.push_node(n);
     }
     if k == T_KW_RESERVED {
         mem.diag(E_RESERVED_KEYWORD, t.pos, t.pos + t.len as u32, 0, 0);
@@ -2537,12 +2556,13 @@ fn p_postfix(src: &str, mem: &mut Mem, p: &mut P) -> u32 {
         if k == T_DOT {
             bump(p);
             let fk = tk(mem, p);
-            if fk == T_INT {
-                let t = cur(mem, p);
-                mem.diag(E_TUPLE, t.pos, t.pos + t.len as u32, 0, 0);
-                return NODE_NIL;
-            }
-            let field = expect_ident(mem, p, false);
+            let field = if fk == T_INT {
+                let idx = p.i;
+                bump(p);
+                idx
+            } else {
+                expect_ident(mem, p, false)
+            };
             if field == NODE_NIL {
                 return NODE_NIL;
             }
@@ -3591,7 +3611,7 @@ impl Chk {
 
     // `&str` runtime span: (pool offset, byte length) for a string id, both 0
     // if out of range. Backs `.as_bytes()`/`.len()` on `&str` in the machine.
-    // (str_span: machine-only, dropped — tuples are out of subset)
+    // (str_span: machine-only, dropped)
 
     // One byte of the string pool by absolute offset (0 out of range). Used
     // by the machine to read pool-backed byte-string slices.
@@ -3646,29 +3666,6 @@ fn ndiag(mem: &mut Mem, code: u16, n: Node, a: u32, b: u32) {
 pub fn check(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef) -> bool {
     let before = mem.diag_n;
     chk.reset_nodes(mem.node_n);
-
-    let mut h = 0;
-    while h < host.struct_n {
-        if chk.struct_n >= CAP_STRUCTS {
-            mem.diag(E_TOO_MANY_ITEMS, 0, 0, 0, 0);
-            return false;
-        }
-        let mut s = SINFO_NONE;
-        s.host = h as u32 + 1;
-        s.field_n = host.structs[h].field_n as u32;
-        s.state = 2;
-
-        let mut size = 0;
-        let mut f = 0;
-        while f < host.structs[h].field_n {
-            size += host_ty_size(&host.structs[h].fields[f].ty);
-            f += 1;
-        }
-        s.size = size;
-        chk.structs[chk.struct_n] = s;
-        chk.struct_n += 1;
-        h += 1;
-    }
 
     let mut it = mem.root_first;
     while it != NODE_NIL {
@@ -3971,6 +3968,26 @@ fn ty_of(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, tn: u32) -> u1
     let n = mem.node(tn);
     let t = match n.kind {
         N_TY_UNIT => TY_UNIT,
+        N_TY_TUPLE => {
+            if n.c < 2 || n.c as usize > TUP_MAX {
+                ndiag(mem, E_TUPLE, n, 0, 0);
+                return TY_ERR;
+            }
+            let mut elems = [TY_ERR; TUP_MAX];
+            let mut item = n.b;
+            let mut i = 0usize;
+            while item != NODE_NIL {
+                let elem = ty_of(src, mem, chk, host, item);
+                if elem == TY_ERR { return TY_ERR; }
+                if ty_is_struct(elem) {
+                    size_struct(src, mem, chk, host, (elem - TY_STRUCT0) as usize);
+                }
+                elems[i] = elem;
+                i += 1;
+                item = mem.node(item).link;
+            }
+            intern_tuple(mem, chk, &elems, i, n)
+        }
         N_TY_STR => TY_STR,
         N_TY_REF => {
             let pointee = ty_of(src, mem, chk, host, n.d);
@@ -4258,9 +4275,19 @@ fn intern_tuple(mem: &mut Mem, chk: &mut Chk, elems: &[u16], count: usize, at: N
     let mut off = 0u32;
     let mut e = 0;
     while e < count {
+        // The loan pass tracks individual borrowed places, not borrows
+        // hidden inside a by-value tuple or returned through its fields.
+        if ty_is_ref(elems[e]) || ty_is_slice(elems[e]) {
+            ndiag(mem, E_REF_ESCAPES, at, 0, 0);
+            return TY_ERR;
+        }
+        if off > 65535 {
+            ndiag(mem, E_FRAME_TOO_BIG, at, 0, 0);
+            return TY_ERR;
+        }
         info.elems[e] = elems[e];
         info.offs[e] = off as u16;
-        off += chk.size_of(elems[e]);
+        off = off.saturating_add(chk.size_of(elems[e]));
         e += 1;
     }
     info.size = off;
@@ -6255,7 +6282,7 @@ fn ck_expr_inner(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, node: 
             } else {
                 (bt0, false)
             };
-            if !ty_is_struct(bt) {
+            if !ty_is_struct(bt) && !ty_is_tuple(bt) {
                 ndiag(mem, E_NOT_A_STRUCT, n, 0, bt as u32);
                 return TY_ERR;
             }
@@ -6356,7 +6383,7 @@ fn ck_expr_inner(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, node: 
             }
             let exp_tup = expected != TY_ANY && ty_is_tuple(expected)
                 && chk.tinfo(expected).count == n.c as u16;
-            let exp = chk.tinfo(expected);
+            let exp = if exp_tup { chk.tinfo(expected) } else { TINFO_NONE };
             let mut elems = [TY_ERR; TUP_MAX];
             let mut el = n.b;
             let mut i = 0usize;
@@ -7120,7 +7147,7 @@ fn ck_place(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, node: u32,
             } else {
                 (bt0, false)
             };
-            if !ty_is_struct(bt) {
+            if !ty_is_struct(bt) && !ty_is_tuple(bt) {
                 ndiag(mem, E_NOT_A_STRUCT, n, 0, bt as u32);
                 return TY_ERR;
             }
@@ -7187,23 +7214,17 @@ fn ck_place(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, node: u32,
 // Field offset+type by name for user and host structs.
 fn field_lookup(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, st: u16, name_tok: u32,
                 off: &mut u32, fty: &mut u16) -> bool {
-    let info = chk.sinfo(st);
-    if info.host > 0 {
-        let hs = &host.structs[(info.host - 1) as usize];
-        let w = tok_bytes(src, mem.tok(name_tok));
-        let mut o = 0u32;
-        let mut f = 0;
-        while f < hs.field_n {
-            if bytes_eq(w, host_name(hs.fields[f].name)) {
-                *off = o;
-                *fty = host_ty(src, mem, chk, host, &hs.fields[f].ty, NODE_NONE);
-                return true;
-            }
-            o += host_ty_size(&hs.fields[f].ty);
-            f += 1;
-        }
-        return false;
+    if ty_is_tuple(st) {
+        let t = chk.tinfo(st);
+        let text = tok_bytes(src, mem.tok(name_tok));
+        if text.len() != 1 || text[0] < b'0' || text[0] > b'5' { return false; }
+        let index = (text[0] - b'0') as usize;
+        if index >= t.count as usize { return false; }
+        *off = t.offs[index] as u32;
+        *fty = t.elems[index];
+        return true;
     }
+    let info = chk.sinfo(st);
     let mut f = info.first_field;
     while f != NODE_NIL {
         let fnode = mem.node(f);

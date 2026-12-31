@@ -735,3 +735,38 @@ fn resize_and_reuse_after_failed_lowering() {
     assert!(out.status.success());
     assert_eq!(out.stdout, b"42\n");
 }
+
+#[test]
+fn tuple_abi_and_projections() {
+    let src = include_str!("data/tuples.rs");
+    let (m, c) = checked(src, &EMPTY_API);
+    let mut code = vec![EMPTY; code_capacity(&m, &c)];
+    let p = compile(&m, &c, &EMPTY_API, &mut code).unwrap();
+    let mut stack = Box::new(STACKS_INIT);
+    let mut vm = Vm::new(&p, &mut stack);
+    assert_eq!(vm.start(0, &[2, 0, 37, 40], FUEL), RAN_DONE);
+    assert_eq!(vm.result(), &[0, 37, 40, 2]);
+    for invalid in [&[2, 2, 37, 40][..], &[256, 0, 37, 40], &[2, 0, 37]] {
+        assert_eq!(vm.start(0, invalid, FUEL), RAN_TRAP);
+        assert_eq!(vm.trap.code, E_T_HOST);
+    }
+    assert_eq!(vm.start(1, &[], FUEL), RAN_DONE);
+    assert_eq!(
+        machine::start(&m, &c, &mut Box::new(INSTANCE_INIT), 1, &[], FUEL),
+        RAN_DONE
+    );
+    assert_eq!(native("tuples", src), (true, String::new()));
+    compare(
+        "tuple_order",
+        r#"
+        fn pair(x:u64)->(u64,u64) { (sample(x),sample(x+1)) }
+        fn demo(x:u64)->u64 {
+            let (mut a,b)=pair(x);
+            a+=b;
+            event(a, b>a);
+            a
+        }
+    "#,
+        &[(0, 0), (7, 0)],
+    );
+}

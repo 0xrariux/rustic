@@ -146,7 +146,7 @@ pub fn diag_text(code: u16) -> &'static str {
         E_CALL_NOT_NAME => "only named functions can be called",
         E_BAD_ATTR => "the only supported attribute is `#[derive(...)]` on a struct",
         E_BAD_DERIVE => "unsupported derive (Rustic v0.1: Clone, Copy)",
-        E_TUPLE => "tuples are not in Rustic v0.1",
+        E_TUPLE => "expected a tuple of 2 to 6 elements with a matching pattern, or a named-field struct",
         E_STRUCT_UPDATE => "struct update syntax (`..base`) is not in Rustic v0.1",
 
         E_DUP_NAME => "this name is already defined",

@@ -161,7 +161,10 @@ impl Compiler<'_, '_> {
     }
 
     fn declare(&mut self, id: u32, ty: u16) -> Result<()> {
-        let slot = self.res(id) as usize;
+        self.declare_at(id, ty, self.res(id) as usize)
+    }
+
+    fn declare_at(&mut self, id: u32, ty: u16, slot: usize) -> Result<()> {
         let end = slot + self.width(ty);
         if end > self.frame || self.vars[slot..end].iter().any(|&v| v != TY_ERR) {
             return Err(self.error(id, INVALID));
@@ -249,6 +252,11 @@ impl Compiler<'_, '_> {
                         return Err(self.error(id, UNSUPPORTED));
                     }
                 }
+            }
+        } else if ty_is_tuple(t) {
+            let info = self.chk.tinfo(t);
+            for &elem in &info.elems[..info.count as usize] {
+                self.layout(id, elem, depth + 1)?;
             }
         } else if ty_is_arr(t) {
             let a = self.chk.ainfo(t);
@@ -504,6 +512,20 @@ impl Compiler<'_, '_> {
             }
             N_METHOD if r & !(RES_MPLACE | 0xffff) == 0 => self.call(id, n, t, r)?,
             N_STRUCT_LIT => self.structure(id, n, t)?,
+            N_TUPLE if ty_is_tuple(t) => {
+                let info = self.chk.tinfo(t);
+                if info.count as u32 != n.c {
+                    return Err(self.error(id, INVALID));
+                }
+                let mut elem = n.b;
+                for &ty in &info.elems[..info.count as usize] {
+                    self.value(elem, ty)?;
+                    elem = self.mem.node(elem).link;
+                }
+                if elem != NODE_NIL {
+                    return Err(self.error(id, INVALID));
+                }
+            }
             N_ARRAY_LIT => {
                 let a = self.chk.ainfo(t);
                 if n.c != a.len {
@@ -597,7 +619,7 @@ impl Compiler<'_, '_> {
         if n.kind == N_DOT {
             let off = self.res(id) & RES_OFF_MASK;
             let size = self.width(container);
-            if !ty_is_struct(container) {
+            if !ty_is_struct(container) && !ty_is_tuple(container) {
                 return Err(self.error(id, UNSUPPORTED));
             }
             if off as usize + self.width(t) > size || size > CAP_VSTACK {
@@ -782,7 +804,26 @@ impl Compiler<'_, '_> {
     fn statement(&mut self, id: u32, n: Node) -> Result<()> {
         let before = self.height;
         match n.kind {
-            N_LET if n.x & FLAG_TUPLE == 0 => {
+            N_LET if n.x & FLAG_TUPLE != 0 => {
+                let ty = self.ty(id);
+                if !ty_is_tuple(ty) {
+                    return Err(self.error(id, INVALID));
+                }
+                let info = self.chk.tinfo(ty);
+                if info.count as u32 != n.c {
+                    return Err(self.error(id, INVALID));
+                }
+                self.value(n.e, ty)?;
+                // Expressions ran left to right. Pop each complete field from
+                // the top, retaining the checker's offsets (including '_').
+                for i in (0..info.count as usize).rev() {
+                    let slot = self.res(id) + info.offs[i] as u32;
+                    let field = info.elems[i];
+                    self.declare_at(id, field, slot as usize)?;
+                    self.emit(id, Op::Store(0), field, slot)?;
+                }
+            }
+            N_LET => {
                 let ty = self.ty(n.e);
                 self.value(n.e, ty)?;
                 if self.width(ty) != 0 {

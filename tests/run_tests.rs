@@ -1,9 +1,9 @@
 
-use subrust::apis::TEST_API;
-use subrust::diag::*;
-use subrust::machine::{Instance, INSTANCE_INIT};
-use subrust::platform::{Platform, SrErr, SR_OK};
-use subrust::{Chk, Mem, CHK_INIT, MEM_INIT};
+use rustic_script::apis::TEST_API;
+use rustic_script::diag::*;
+use rustic_script::machine::{Instance, INSTANCE_INIT};
+use rustic_script::platform::{Platform, SrErr, SR_OK};
+use rustic_script::{Chk, Mem, CHK_INIT, MEM_INIT};
 
 const FUEL: u64 = 1_000_000;
 
@@ -35,7 +35,7 @@ impl<'a> Platform for PrintHost<'a> {
 fn run(src: &str) -> String {
     let mut mem = Box::new(MEM_INIT);
     let mut chk = Box::new(CHK_INIT);
-    let ok = subrust::check_source(src, &mut mem, &mut chk, &TEST_API);
+    let ok = rustic_script::check_source(src, &mut mem, &mut chk, &TEST_API);
     if !ok && mem.diag_n > 0 {
         let d = mem.diags[0];
         panic!(
@@ -49,7 +49,7 @@ fn run(src: &str) -> String {
         chk: &chk,
         out: String::new(),
     };
-    let e = subrust::call(src, &mem, &chk, &mut inst, &mut host, "main", &[], FUEL);
+    let e = rustic_script::call(src, &mem, &chk, &mut inst, &mut host, "main", &[], FUEL);
     if e != SR_OK {
         panic!(
             "run failed: err {e}, trap {:#06x} at {}..{} in {src:?}",
@@ -63,13 +63,13 @@ fn run(src: &str) -> String {
 fn run_trap(src: &str) -> u16 {
     let mut mem = Box::new(MEM_INIT);
     let mut chk = Box::new(CHK_INIT);
-    assert!(subrust::check_source(src, &mut mem, &mut chk, &TEST_API));
+    assert!(rustic_script::check_source(src, &mut mem, &mut chk, &TEST_API));
     let mut inst: Box<Instance> = Box::new(INSTANCE_INIT);
     let mut host = PrintHost {
         chk: &chk,
         out: String::new(),
     };
-    let e = subrust::call(src, &mem, &chk, &mut inst, &mut host, "main", &[], FUEL);
+    let e = rustic_script::call(src, &mem, &chk, &mut inst, &mut host, "main", &[], FUEL);
     assert_ne!(e, SR_OK, "expected a trap for {src:?}");
     inst.trap_code
 }
@@ -271,10 +271,10 @@ fn fuel_runs_out() {
     let mut mem = Box::new(MEM_INIT);
     let mut chk = Box::new(CHK_INIT);
     let src = "fn main() { loop { } }";
-    assert!(subrust::check_source(src, &mut mem, &mut chk, &TEST_API));
+    assert!(rustic_script::check_source(src, &mut mem, &mut chk, &TEST_API));
     let mut inst: Box<Instance> = Box::new(INSTANCE_INIT);
     let mut host = PrintHost { chk: &chk, out: String::new() };
-    let e = subrust::call(src, &mem, &chk, &mut inst, &mut host, "main", &[], 10_000);
+    let e = rustic_script::call(src, &mem, &chk, &mut inst, &mut host, "main", &[], 10_000);
     assert_ne!(e, SR_OK);
     assert_eq!(inst.trap_code, E_T_FUEL);
 }

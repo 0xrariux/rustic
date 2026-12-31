@@ -5,19 +5,19 @@ use std::fmt::Write as _;
 use std::io::Write as _;
 use std::process::exit;
 
-use subrust::apis::{HVAC_API, TEST_API};
-use subrust::ast::*;
-use subrust::check::*;
-use subrust::diag::*;
-use subrust::lex::{tok_label, T_EOF};
-use subrust::machine::{Instance, INSTANCE_INIT};
-use subrust::platform::{HostDef, Platform, SrErr, SR_OK};
-use subrust::{Mem, CHK_INIT, EMPTY_API, MEM_INIT, NODE_NIL};
+use rustic_script::apis::{HVAC_API, TEST_API};
+use rustic_script::ast::*;
+use rustic_script::check::*;
+use rustic_script::diag::*;
+use rustic_script::lex::{tok_label, T_EOF};
+use rustic_script::machine::{Instance, INSTANCE_INIT};
+use rustic_script::platform::{HostDef, Platform, SrErr, SR_OK};
+use rustic_script::{Mem, CHK_INIT, EMPTY_API, MEM_INIT, NODE_NIL};
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 3 {
-        eprintln!("usage: subrust <lex|ast|check|run> <file.rs> [api: none|test|hvac]");
+        eprintln!("usage: rustic-script <lex|ast|check|run|bench|emit> <file.rs> [api: none|test|hvac]");
         exit(2);
     }
     let cmd = args[1].as_str();
@@ -27,7 +27,7 @@ fn main() {
         "none" => &EMPTY_API,
         "test" => &TEST_API,
         "hvac" => &HVAC_API,
-        "boot" => &subrust::apis::BOOT_API,
+        "boot" => &rustic_script::apis::BOOT_API,
         other => {
             eprintln!("error: unknown api {other:?} (none|test|hvac)");
             exit(2);
@@ -46,12 +46,12 @@ fn main() {
 
     match cmd {
         "lex" => {
-            let ok = subrust::lex_source(&src, &mut mem);
+            let ok = rustic_script::lex_source(&src, &mut mem);
             dump_tokens(&mut out, &src, &mem);
             finish(out, path, &src, &mem, ok);
         }
         "ast" => {
-            let ok = subrust::parse_source(&src, &mut mem);
+            let ok = rustic_script::parse_source(&src, &mut mem);
             if ok {
                 dump_root(&mut out, &src, &mem);
             }
@@ -59,7 +59,7 @@ fn main() {
         }
         "check" => {
             let mut chk: Box<Chk> = Box::new(CHK_INIT);
-            let ok = subrust::check_source(&src, &mut mem, &mut chk, api);
+            let ok = rustic_script::check_source(&src, &mut mem, &mut chk, api);
             if ok {
                 let _ = writeln!(out, "ok: {} function(s), {} struct(s), {} const(s)",
                     chk.fn_n, chk.struct_n, chk.const_n);
@@ -79,7 +79,7 @@ fn main() {
         }
         "emit" => {
             let mut chk: Box<Chk> = Box::new(CHK_INIT);
-            let ok = subrust::check_source(&src, &mut mem, &mut chk, api);
+            let ok = rustic_script::check_source(&src, &mut mem, &mut chk, api);
             if !ok {
                 render_diags_ck(path, &src, &mem, Some((&chk, api)));
                 exit(1);
@@ -96,14 +96,14 @@ fn main() {
         }
         "run" => {
             let mut chk: Box<Chk> = Box::new(CHK_INIT);
-            let ok = subrust::check_source(&src, &mut mem, &mut chk, api);
+            let ok = rustic_script::check_source(&src, &mut mem, &mut chk, api);
             if !ok {
                 render_diags_ck(path, &src, &mem, Some((&chk, api)));
                 exit(1);
             }
             let mut inst: Box<Instance> = Box::new(INSTANCE_INIT);
             let mut host = StdHost { chk: &chk };
-            let e = subrust::call(&src, &mem, &chk, &mut inst, &mut host, "main", &[],
+            let e = rustic_script::call(&src, &mem, &chk, &mut inst, &mut host, "main", &[],
                                   100_000_000);
             if e != SR_OK {
                 let d = Diag {
@@ -121,7 +121,7 @@ fn main() {
             }
         }
         _ => {
-            eprintln!("usage: subrust <lex|ast|check|run> <file.rs>");
+            eprintln!("usage: rustic-script <lex|ast|check|run|bench|emit> <file.rs>");
             exit(2);
         }
     }
@@ -178,7 +178,7 @@ impl Platform for NullHost {
 fn bench(path: &str, src: &str, mem: &mut Mem, api: &HostDef, api_name: &str, iters: u64) {
     let mut chk: Box<Chk> = Box::new(CHK_INIT);
     let t0 = std::time::Instant::now();
-    let ok = subrust::check_source(src, mem, &mut chk, api);
+    let ok = rustic_script::check_source(src, mem, &mut chk, api);
     let load = t0.elapsed();
     if !ok {
         render_diags_ck(path, src, mem, Some((&chk, api)));
@@ -200,7 +200,7 @@ fn bench(path: &str, src: &str, mem: &mut Mem, api: &HostDef, api_name: &str, it
 
     let mut run_once = |inst: &mut Instance| -> (SrErr, u64) {
         let host: &mut dyn Platform = if hvac { &mut mh } else { &mut nh };
-        let e = subrust::call(src, mem, &chk, inst, host, entry, &argv, FUEL);
+        let e = rustic_script::call(src, mem, &chk, inst, host, entry, &argv, FUEL);
         (e, FUEL - inst.fuel)
     };
 
@@ -330,7 +330,7 @@ fn message(src: &str, d: Diag) -> String {
             let lo = d.span.lo as usize;
             let hi = (d.span.hi as usize).min(src.len());
             let word = if lo < hi { &src[lo..hi] } else { "?" };
-            format!("`{word}` is a reserved Rust keyword and not in the subrust subset")
+            format!("`{word}` is a reserved Rust keyword and not in the Rustic subset")
         }
         _ => diag_text(d.code).to_string(),
     }

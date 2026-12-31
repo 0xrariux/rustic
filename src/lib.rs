@@ -1,4 +1,4 @@
-//! subrust — an interpreter for a small subset of Rust.
+//! Rustic — an interpreter for a small subset of Rust.
 //!
 //! `no_std`, no alloc, zero dependencies, `forbid(unsafe_code)`. Scripts are
 //! real Rust source files; rustc is the reference implementation (PLAN.md §2).

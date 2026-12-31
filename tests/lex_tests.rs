@@ -1,11 +1,11 @@
 
-use subrust::diag::*;
-use subrust::lex::*;
-use subrust::{Mem, MEM_INIT};
+use rustic_script::diag::*;
+use rustic_script::lex::*;
+use rustic_script::{Mem, MEM_INIT};
 
 fn lex_new(src: &str) -> (Box<Mem>, bool) {
     let mut mem = Box::new(MEM_INIT);
-    let ok = subrust::lex_source(src, &mut mem);
+    let ok = rustic_script::lex_source(src, &mut mem);
     (mem, ok)
 }
 

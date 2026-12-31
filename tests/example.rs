@@ -1,8 +1,8 @@
 
-use subrust::apis::HVAC_API;
-use subrust::machine::{Instance, INSTANCE_INIT};
-use subrust::platform::{Platform, SrErr, SR_OK};
-use subrust::{Chk, Mem, CHK_INIT, MEM_INIT};
+use rustic_script::apis::HVAC_API;
+use rustic_script::machine::{Instance, INSTANCE_INIT};
+use rustic_script::platform::{Platform, SrErr, SR_OK};
+use rustic_script::{Chk, Mem, CHK_INIT, MEM_INIT};
 
 const FUEL: u64 = 1_000_000;
 const HVAC: &str = include_str!("data/hvac.rs");
@@ -51,7 +51,7 @@ fn checked() -> (Box<Mem>, Box<Chk>) {
     let mut mem = Box::new(MEM_INIT);
     let mut chk = Box::new(CHK_INIT);
     assert!(
-        subrust::check_source(HVAC, &mut mem, &mut chk, &HVAC_API),
+        rustic_script::check_source(HVAC, &mut mem, &mut chk, &HVAC_API),
         "hvac.rs must type-check against HVAC_API; first diag {:#06x}",
         if mem.diag_n > 0 { mem.diags[0].code } else { 0 }
     );
@@ -68,7 +68,7 @@ fn hvac_needs_its_api() {
 
     let mut mem = Box::new(MEM_INIT);
     let mut chk = Box::new(CHK_INIT);
-    assert!(!subrust::check_source(HVAC, &mut mem, &mut chk, &subrust::EMPTY_API));
+    assert!(!rustic_script::check_source(HVAC, &mut mem, &mut chk, &rustic_script::EMPTY_API));
 }
 
 #[test]
@@ -80,7 +80,7 @@ fn hvac_tick_heats_when_cold() {
     let mut args = Vec::new();
     args.extend_from_slice(&env());
     args.extend_from_slice(&[3, 0, 0]);
-    let e = subrust::call(HVAC, &mem, &chk, &mut inst, &mut host, "tick", &args, FUEL);
+    let e = rustic_script::call(HVAC, &mem, &chk, &mut inst, &mut host, "tick", &args, FUEL);
     assert_eq!(e, SR_OK, "trap {:#06x} at {}..{}", inst.trap_code, inst.trap_lo, inst.trap_hi);
 
     assert!(host.calls.contains(&"relay_send(hvac, 0, true)".to_string()), "{:?}", host.calls);
@@ -97,7 +97,7 @@ fn hvac_idle_when_sensor_unknown() {
     let mut args = Vec::new();
     args.extend_from_slice(&env());
     args.extend_from_slice(&[3, 0, 0]);
-    let e = subrust::call(HVAC, &mem, &chk, &mut inst, &mut host, "tick", &args, FUEL);
+    let e = rustic_script::call(HVAC, &mem, &chk, &mut inst, &mut host, "tick", &args, FUEL);
     assert_eq!(e, SR_OK);
 
     assert!(host.calls.contains(&"relay_send(hvac, 0, false)".to_string()), "{:?}", host.calls);
@@ -124,7 +124,7 @@ fn hvac_command_sets_mode() {
     let mut args = Vec::new();
     args.extend_from_slice(&[3, 0, 0]);
     args.push(cmd_id as u64);
-    let e = subrust::call(HVAC, &mem, &chk, &mut inst, &mut host, "command", &args, FUEL);
+    let e = rustic_script::call(HVAC, &mem, &chk, &mut inst, &mut host, "command", &args, FUEL);
     assert_eq!(e, SR_OK);
     assert_eq!(inst.result(), &[1, 0, 0]);
 }

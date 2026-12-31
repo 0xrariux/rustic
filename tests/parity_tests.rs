@@ -1,10 +1,10 @@
 
 use std::process::Command;
 
-use subrust::apis::TEST_API;
-use subrust::machine::{Instance, INSTANCE_INIT};
-use subrust::platform::{Platform, SrErr, SR_OK};
-use subrust::{Chk, CHK_INIT, MEM_INIT};
+use rustic_script::apis::TEST_API;
+use rustic_script::machine::{Instance, INSTANCE_INIT};
+use rustic_script::platform::{Platform, SrErr, SR_OK};
+use rustic_script::{Chk, CHK_INIT, MEM_INIT};
 
 const SHIMS: &str = "
 // ---- parity shims: the TEST_API host, compiled ----
@@ -43,7 +43,7 @@ impl<'a> Platform for PrintHost<'a> {
 fn interp(src: &str) -> (String, bool) {
     let mut mem = Box::new(MEM_INIT);
     let mut chk = Box::new(CHK_INIT);
-    let ok = subrust::check_source(src, &mut mem, &mut chk, &TEST_API);
+    let ok = rustic_script::check_source(src, &mut mem, &mut chk, &TEST_API);
     if !ok && mem.diag_n > 0 {
         let d = mem.diags[0];
         panic!(
@@ -57,7 +57,7 @@ fn interp(src: &str) -> (String, bool) {
         chk: &chk,
         out: String::new(),
     };
-    let e = subrust::call(src, &mem, &chk, &mut inst, &mut host, "main", &[], 10_000_000);
+    let e = rustic_script::call(src, &mem, &chk, &mut inst, &mut host, "main", &[], 10_000_000);
     (host.out, e != SR_OK)
 }
 

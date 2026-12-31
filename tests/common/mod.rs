@@ -2,10 +2,10 @@
 use std::io::Write as _;
 use std::process::{Command, Stdio};
 
-use subrust::apis::{BOOT_API, BOOT_WORDS};
-use subrust::machine::{Instance, INSTANCE_INIT};
-use subrust::platform::{Platform, SrErr, SR_OK};
-use subrust::{CHK_INIT, MEM_INIT};
+use rustic_script::apis::{BOOT_API, BOOT_WORDS};
+use rustic_script::machine::{Instance, INSTANCE_INIT};
+use rustic_script::platform::{Platform, SrErr, SR_OK};
+use rustic_script::{CHK_INIT, MEM_INIT};
 
 /// The BOOT_API host: flat word memory, byte input, byte output.
 pub struct BootHost {
@@ -106,9 +106,9 @@ fn f_to_i(a: u64) -> u64 { (f64::from_bits(a) as i64) as u64 }
 pub fn interp_boot(src: &str, input: &[u8]) -> (Vec<u8>, bool) {
     let mut mem = Box::new(MEM_INIT);
     let mut chk = Box::new(CHK_INIT);
-    let ok = subrust::check_source(src, &mut mem, &mut chk, &BOOT_API);
+    let ok = rustic_script::check_source(src, &mut mem, &mut chk, &BOOT_API);
     if !ok {
-        let d = if mem.diag_n > 0 { mem.diags[0] } else { subrust::diag::DIAG_NONE };
+        let d = if mem.diag_n > 0 { mem.diags[0] } else { rustic_script::diag::DIAG_NONE };
         panic!(
             "SR-seed program failed to check: {:#06x} at {}..{}\n----\n{src}",
             d.code, d.span.lo, d.span.hi
@@ -116,7 +116,7 @@ pub fn interp_boot(src: &str, input: &[u8]) -> (Vec<u8>, bool) {
     }
     let mut inst: Box<Instance> = Box::new(INSTANCE_INIT);
     let mut host = BootHost::new(input);
-    let e = subrust::call(src, &mem, &chk, &mut inst, &mut host, "main", &[], 500_000_000);
+    let e = rustic_script::call(src, &mem, &chk, &mut inst, &mut host, "main", &[], 500_000_000);
     (host.out, e != SR_OK)
 }
 

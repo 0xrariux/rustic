@@ -16,7 +16,7 @@ here=$(cd "$(dirname "$0")/../.." && pwd)   # repo root (…/subrust)
 cd "$here"
 : "${TMPDIR:=/tmp}"
 export TMPDIR
-SUB="$here/target/release/subrust"
+SUB="$here/target/release/rustic-script"
 SELF="$here/self"
 SHIMS="$here/tests/common/mod.rs"
 

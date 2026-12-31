@@ -1,14 +1,14 @@
 
-use subrust::apis::HVAC_API;
-use subrust::check::*;
-use subrust::diag::*;
-use subrust::platform::EMPTY_API;
-use subrust::{Chk, Mem, CHK_INIT, MEM_INIT};
+use rustic_script::apis::HVAC_API;
+use rustic_script::check::*;
+use rustic_script::diag::*;
+use rustic_script::platform::EMPTY_API;
+use rustic_script::{Chk, Mem, CHK_INIT, MEM_INIT};
 
 fn try_check(src: &str) -> (bool, Box<Mem>, Box<Chk>) {
     let mut mem = Box::new(MEM_INIT);
     let mut chk = Box::new(CHK_INIT);
-    let ok = subrust::check_source(src, &mut mem, &mut chk, &EMPTY_API);
+    let ok = rustic_script::check_source(src, &mut mem, &mut chk, &EMPTY_API);
     (ok, mem, chk)
 }
 
@@ -683,7 +683,7 @@ fn host_fn_arg_types_enforced() {
     let src = "fn f() { sensor(42); }";
     let mut mem = Box::new(MEM_INIT);
     let mut chk = Box::new(CHK_INIT);
-    let ok = subrust::check_source(src, &mut mem, &mut chk, &HVAC_API);
+    let ok = rustic_script::check_source(src, &mut mem, &mut chk, &HVAC_API);
     assert!(!ok);
     assert_eq!(mem.diags[0].code, E_TYPE_MISMATCH);
 }
@@ -693,7 +693,7 @@ fn host_name_collision() {
     let src = "fn sensor(a: i64) -> i64 { a } fn f() { }";
     let mut mem = Box::new(MEM_INIT);
     let mut chk = Box::new(CHK_INIT);
-    let ok = subrust::check_source(src, &mut mem, &mut chk, &HVAC_API);
+    let ok = rustic_script::check_source(src, &mut mem, &mut chk, &HVAC_API);
     assert!(!ok);
     assert_eq!(mem.diags[0].code, E_DUP_NAME);
 }

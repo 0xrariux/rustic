@@ -1,7 +1,7 @@
 
-use subrust::ast::*;
-use subrust::check::*;
-use subrust::{Chk, Mem, NODE_NIL};
+use rustic_script::ast::*;
+use rustic_script::check::*;
+use rustic_script::{Chk, Mem, NODE_NIL};
 
 pub const IMG_MAGIC: u64 = 0x0000_5352_3169_0001;
 const NIL: u64 = u64::MAX;

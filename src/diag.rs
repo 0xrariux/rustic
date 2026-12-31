@@ -107,7 +107,7 @@ pub const E_T_NO_ENTRY: u16 = 0x0406;
 pub const E_T_ASSERT: u16 = 0x0407;
 pub const E_T_INTERNAL: u16 = 0x040F;
 
-/// Static message for a code. Hosts with a renderer (subrust-cli) compose
+/// Static message for a code. Hosts with a renderer (rustic-script) compose
 /// richer text from the args; this is the fallback.
 pub fn diag_text(code: u16) -> &'static str {
     match code {
@@ -118,12 +118,12 @@ pub fn diag_text(code: u16) -> &'static str {
 
         E_UNEXPECTED_CHAR => "unexpected character",
         E_UNTERMINATED_STRING => "unterminated string literal",
-        E_BAD_ESCAPE => "unsupported escape (subrust allows \\n \\r \\t \\0 \\\\ \\\" \\')",
+        E_BAD_ESCAPE => "unsupported escape (Rustic allows \\n \\r \\t \\0 \\\\ \\\" \\')",
         E_UNTERMINATED_COMMENT => "unterminated block comment",
         E_DOC_COMMENT => "doc comments are not in the subset; use regular `//` comments",
         E_BAD_NUMBER => "malformed number literal",
         E_BAD_SUFFIX => "unsupported literal suffix (i8 u8 i16 u16 i32 u32 i64 u64 isize usize f64)",
-        E_CHAR_LITERAL => "character literals are not in subrust v0.1",
+        E_CHAR_LITERAL => "character literals are not in Rustic v0.1",
         E_NON_ASCII => "non-ASCII is only allowed inside string literals and comments",
         E_STR_TOO_LONG => "string literal too long",
 
@@ -132,21 +132,21 @@ pub fn diag_text(code: u16) -> &'static str {
         E_EXPECTED_EXPR => "expected an expression",
         E_EXPECTED_TYPE => "expected a type",
         E_EXPECTED_PATTERN => "expected a pattern: integer, string, `true`, `false` or `_`",
-        E_RESERVED_KEYWORD => "reserved Rust keyword; not in the subrust subset",
+        E_RESERVED_KEYWORD => "reserved Rust keyword; not in the Rustic subset",
         E_TOO_DEEP => "too deeply nested (static depth limit)",
         E_CHAINED_COMPARISON => "comparison operators cannot be chained; add parentheses",
         E_STRUCT_LIT_HERE => "struct literals are not allowed here; wrap in parentheses",
         E_RANGE_HERE => "range expressions are only allowed in `for` loop heads",
-        E_METHOD_CALL => "method calls are not in subrust v0.1; use a free function",
+        E_METHOD_CALL => "method calls are not in Rustic v0.1; use a free function",
         E_CALL_NOT_NAME => "only named functions can be called",
         E_BAD_ATTR => "the only supported attribute is `#[derive(...)]` on a struct",
-        E_BAD_DERIVE => "unsupported derive (subrust v0.1: Clone, Copy)",
-        E_TUPLE => "tuples are not in subrust v0.1",
-        E_STRUCT_UPDATE => "struct update syntax (`..base`) is not in subrust v0.1",
+        E_BAD_DERIVE => "unsupported derive (Rustic v0.1: Clone, Copy)",
+        E_TUPLE => "tuples are not in Rustic v0.1",
+        E_STRUCT_UPDATE => "struct update syntax (`..base`) is not in Rustic v0.1",
 
         E_DUP_NAME => "this name is already defined",
         E_UNDEFINED => "undefined name",
-        E_FN_AS_VALUE => "functions are not values in subrust v0.1; call it",
+        E_FN_AS_VALUE => "functions are not values in Rustic v0.1; call it",
         E_UNKNOWN_FN => "unknown function",
         E_ARG_COUNT => "wrong number of arguments",
         E_TYPE_MISMATCH => "type mismatch",
@@ -165,9 +165,9 @@ pub fn diag_text(code: u16) -> &'static str {
         E_ASSIGN_IMMUTABLE => "cannot assign: binding is not declared `mut`",
         E_BREAK_OUTSIDE_LOOP => "`break`/`continue` outside of a loop",
         E_CONST_CYCLE => "constant definition cycle",
-        E_NOT_CONST => "expression is not constant-evaluable in subrust v0.1",
+        E_NOT_CONST => "expression is not constant-evaluable in Rustic v0.1",
         E_CONST_TYPE => "constants must have a scalar type in v0.1 (int, f64, bool, &str)",
-        E_MISSING_DERIVE => "structs and enums must carry #[derive(Clone, Copy)] in subrust v0.1",
+        E_MISSING_DERIVE => "structs and enums must carry #[derive(Clone, Copy)] in Rustic v0.1",
         E_FRAME_TOO_BIG => "function needs too much stack space",
         E_TOO_MANY_ITEMS => "program too large: a checker table is full",
         E_NO_ELSE => "this `if` is used as a value, so it needs an `else`",

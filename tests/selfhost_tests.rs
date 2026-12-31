@@ -1,8 +1,8 @@
 
-use subrust::apis::TEST_API;
-use subrust::machine::{Instance, INSTANCE_INIT};
-use subrust::platform::{Platform, SrErr, SR_OK};
-use subrust::{Chk, CHK_INIT, MEM_INIT};
+use rustic_script::apis::TEST_API;
+use rustic_script::machine::{Instance, INSTANCE_INIT};
+use rustic_script::platform::{Platform, SrErr, SR_OK};
+use rustic_script::{Chk, CHK_INIT, MEM_INIT};
 
 const LEX_SR: &str = include_str!("../self/lex.rs");
 
@@ -25,7 +25,7 @@ impl Platform for PrintHost {
 fn selfhost_lexer_checks_and_runs() {
     let mut mem = Box::new(MEM_INIT);
     let mut chk = Box::new(CHK_INIT);
-    let ok = subrust::check_source(LEX_SR, &mut mem, &mut chk, &TEST_API);
+    let ok = rustic_script::check_source(LEX_SR, &mut mem, &mut chk, &TEST_API);
     assert!(
         ok,
         "the adapted real lexer must type-check under subrust; first diag {:#06x}",
@@ -35,7 +35,7 @@ fn selfhost_lexer_checks_and_runs() {
 
     let mut inst: Box<Instance> = Box::new(INSTANCE_INIT);
     let mut host = PrintHost { out: String::new() };
-    let e = subrust::call(LEX_SR, &mem, &chk, &mut inst, &mut host, "main", &[], 100_000_000);
+    let e = rustic_script::call(LEX_SR, &mem, &chk, &mut inst, &mut host, "main", &[], 100_000_000);
     assert_eq!(e, SR_OK, "the adapted lexer must run without trapping");
 
     let lines: Vec<&str> = host.out.lines().collect();
@@ -58,7 +58,7 @@ const PARSE_SAMPLE: &str = "fn f(x: i64) -> i64 { if x > 0 { x } else { 0 - x } 
 fn selfhost_parser_checks_and_runs() {
     let mut mem = Box::new(MEM_INIT);
     let mut chk = Box::new(CHK_INIT);
-    let ok = subrust::check_source(PARSE_SR, &mut mem, &mut chk, &TEST_API);
+    let ok = rustic_script::check_source(PARSE_SR, &mut mem, &mut chk, &TEST_API);
     assert!(
         ok,
         "the adapted real parser must type-check under subrust; first diag {:#06x} at {}",
@@ -67,12 +67,12 @@ fn selfhost_parser_checks_and_runs() {
     );
     let mut inst: Box<Instance> = Box::new(INSTANCE_INIT);
     let mut host = PrintHost { out: String::new() };
-    let e = subrust::call(PARSE_SR, &mem, &chk, &mut inst, &mut host, "main", &[], 200_000_000);
+    let e = rustic_script::call(PARSE_SR, &mem, &chk, &mut inst, &mut host, "main", &[], 200_000_000);
     assert_eq!(e, SR_OK, "the adapted parser must run without trapping");
 
     let mut nmem = Box::new(MEM_INIT);
-    assert!(subrust::lex::lex(PARSE_SAMPLE, &mut nmem), "native lex");
-    assert!(subrust::parse::parse(PARSE_SAMPLE, &mut nmem), "native parse");
+    assert!(rustic_script::lex::lex(PARSE_SAMPLE, &mut nmem), "native lex");
+    assert!(rustic_script::parse::parse(PARSE_SAMPLE, &mut nmem), "native parse");
 
     let lines: Vec<&str> = host.out.lines().collect();
     assert_eq!(lines[0], "true", "interpreted parser lexes cleanly");
@@ -92,7 +92,7 @@ const CHECK_SR: &str = include_str!("../self/check.rs");
 fn selfhost_checker_checks_and_runs() {
     let mut mem = Box::new(MEM_INIT);
     let mut chk = Box::new(CHK_INIT);
-    let ok = subrust::check_source(CHECK_SR, &mut mem, &mut chk, &TEST_API);
+    let ok = rustic_script::check_source(CHECK_SR, &mut mem, &mut chk, &TEST_API);
     assert!(
         ok,
         "the adapted real checker must type-check under subrust; first diag {:#06x} at {}",
@@ -101,7 +101,7 @@ fn selfhost_checker_checks_and_runs() {
     );
     let mut inst: Box<Instance> = Box::new(INSTANCE_INIT);
     let mut host = PrintHost { out: String::new() };
-    let e = subrust::call(CHECK_SR, &mem, &chk, &mut inst, &mut host, "main", &[], 2_000_000_000);
+    let e = rustic_script::call(CHECK_SR, &mem, &chk, &mut inst, &mut host, "main", &[], 2_000_000_000);
     assert_eq!(e, SR_OK, "the adapted checker must run without trapping");
     let lines: Vec<&str> = host.out.lines().collect();
     assert_eq!(lines[0], "true", "interpreted checker lexes cleanly");

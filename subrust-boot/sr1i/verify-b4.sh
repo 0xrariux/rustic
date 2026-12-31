@@ -18,7 +18,7 @@ set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 cd "$here"
 : "${TMPDIR:=/tmp}"
-SUB="$here/../target/release/subrust"
+SUB="$here/../target/release/rustic-script"
 SHIMS="$here/../tests/common/mod.rs"
 SELF="$here/../self"
 EXPECT="TTT01"

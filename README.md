@@ -1,4 +1,6 @@
-# subrust
+# Rustic
+
+Local fork of [Subrust](https://github.com/orbitalhigh/subrust) at `aa6e7e48142e7f5c3e3bf30d65a0a89eb05b89d0`. The package and CLI are named `rustic-script`, the crate `rustic_script`.
 
 A tiny, dependency-free interpreter for a strict subset of Rust — every accepted program is valid Rust and behaves identically under rustc.
 
@@ -42,17 +44,17 @@ compiled behavior or safety:
 ## Use as a library
 
 ```rust
-use subrust::{CHK_INIT, MEM_INIT};
-use subrust::apis::TEST_API;
+use rustic_script::{CHK_INIT, MEM_INIT};
+use rustic_script::apis::TEST_API;
 
 let src = "fn main() { print_u64(2 + 2); }";
 let mut mem = Box::new(MEM_INIT);
 let mut chk = Box::new(CHK_INIT);
-assert!(subrust::check_source(src, &mut mem, &mut chk, &TEST_API));
+assert!(rustic_script::check_source(src, &mut mem, &mut chk, &TEST_API));
 ```
 
 A program is loaded with `check_source` (lex + parse + type-check against a host
-API), then run through the resumable machine (`subrust::call`), which suspends on
+API), then run through the resumable machine (`rustic_script::call`), which suspends on
 every host call so the embedder stays in control of all effects. Values cross the
 boundary as untagged `u64` slots; there is no ambient clock, RNG, filesystem, or
 network.
@@ -60,12 +62,12 @@ network.
 ## Command-line tool
 
 ```
-cargo install subrust
-subrust check  file.rs [api]   # type-check against a host API (none|test|hvac)
-subrust run    file.rs         # run main() with print_* host functions
-subrust lex    file.rs         # dump tokens
-subrust ast    file.rs         # dump the parsed tree
-subrust emit   file.rs boot    # serialize a checked program to a portable image
+cargo install --path .
+rustic-script check  file.rs [api]   # type-check against a host API (none|test|hvac)
+rustic-script run    file.rs         # run main() with print_* host functions
+rustic-script lex    file.rs         # dump tokens
+rustic-script ast    file.rs         # dump the parsed tree
+rustic-script emit   file.rs boot    # serialize a checked program to a portable image
 ```
 
 ## The example: a house HVAC controller

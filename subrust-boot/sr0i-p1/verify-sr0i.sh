@@ -82,7 +82,7 @@ done
 # THE PRIZE: the two-level stack seed -> P1pp-sr0i -> sr1i -> program, no C.
 # sr1i.rs is the meta-circular SR-seed interpreter; feed it a subrust-emitted
 # image and require the P1pp sr0i to match the C sr0i running the same.
-SUB="$PWD/../target/release/subrust"
+SUB="$PWD/../target/release/rustic-script"
 if [ -x "$SUB" ] && [ -f sr1i/sr1i.rs ]; then
     "$SUB" emit ../tests/seed/recurse.rs boot > "$TMPDIR/pz.img" 2>/dev/null || true
     if [ -s "$TMPDIR/pz.img" ]; then

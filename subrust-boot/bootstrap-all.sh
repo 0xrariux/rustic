@@ -79,11 +79,11 @@ p_sr0ip1() { sh sr0i-p1/verify-sr0i.sh; }        # C-FREE P1pp sr0i == frozen C 
 p_subrust_build() { cd "$here/.."; cargo build --release -q; cd "$here"; }
 
 p_example() {   # full subrust (rustc-built): check + run the hvac script
-    "$here/../target/release/subrust" check "$here/../tests/data/hvac.rs" hvac
+    "$here/../target/release/rustic-script" check "$here/../tests/data/hvac.rs" hvac
 }
 
 p_sr1i() {   # two-level stack: seed-sr0i -> sr1i -> recurse.rs, from the seed
-    "$here/../target/release/subrust" emit "$here/../tests/seed/recurse.rs" boot > "$TMPDIR/recurse.img"
+    "$here/../target/release/rustic-script" emit "$here/../tests/seed/recurse.rs" boot > "$TMPDIR/recurse.img"
     out=$(sr0i/sr0i sr1i/sr1i.rs < "$TMPDIR/recurse.img")
     [ "$out" = "$(cat "$here/../tests/seed/recurse.out")" ]
 }

@@ -1,12 +1,11 @@
 [package]
-name = "subrust"
+name = "rustic-script"
 version = "0.1.1"
 edition = "2021"
 rust-version = "1.74"
-description = "Subrust is a no_std, no alloc, self-hosted embeddable Subset-of-Rust interpreter."
+publish = false
+description = "Rustic is a no_std, no alloc, self-hosted embeddable Subset-of-Rust interpreter."
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/orbitalhigh/subrust"
-homepage = "https://github.com/orbitalhigh/subrust"
 readme = "README.md"
 keywords = ["interpreter", "rust-subset", "no_std", "sandbox", "scripting"]
 categories = ["compilers", "no-std", "embedded"]
@@ -17,11 +16,11 @@ default = ["profile-host"]
 profile-host = []
 
 [lib]
-name = "subrust"
+name = "rustic_script"
 path = "src/lib.rs"
 
 [[bin]]
-name = "subrust"
+name = "rustic-script"
 path = "src/main.rs"
 
 [dependencies]

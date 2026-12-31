@@ -1,11 +1,11 @@
 
-use subrust::ast::*;
-use subrust::diag::*;
-use subrust::{Mem, MEM_INIT, NODE_NIL};
+use rustic_script::ast::*;
+use rustic_script::diag::*;
+use rustic_script::{Mem, MEM_INIT, NODE_NIL};
 
 fn parse_ok(src: &str) -> Box<Mem> {
     let mut mem = Box::new(MEM_INIT);
-    let ok = subrust::parse_source(src, &mut mem);
+    let ok = rustic_script::parse_source(src, &mut mem);
     if !ok && mem.diag_n > 0 {
         let d = mem.diags[0];
         panic!(
@@ -19,7 +19,7 @@ fn parse_ok(src: &str) -> Box<Mem> {
 
 fn parse_err(src: &str) -> (u16, Box<Mem>) {
     let mut mem = Box::new(MEM_INIT);
-    let ok = subrust::parse_source(src, &mut mem);
+    let ok = rustic_script::parse_source(src, &mut mem);
     assert!(!ok, "expected a parse error for {src:?}");
     assert!(mem.diag_n > 0);
     (mem.diags[0].code, mem)
@@ -292,7 +292,7 @@ fn const_item() {
 fn item_recovery_continues() {
 
     let mut mem = Box::new(MEM_INIT);
-    let ok = subrust::parse_source("trait E { } fn ok() { }", &mut mem);
+    let ok = rustic_script::parse_source("trait E { } fn ok() { }", &mut mem);
     assert!(!ok);
     assert_eq!(mem.diags[0].code, E_RESERVED_KEYWORD);
     assert_eq!(mem.root_n, 1);

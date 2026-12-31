@@ -340,6 +340,10 @@ fn message(src: &str, d: Diag) -> String {
 fn message_ck(src: &str, mem: &Mem, chk: &Chk, api: &HostDef, d: Diag) -> String {
     let tl = |t: u32| ty_label(src, mem, chk, api, t as u16);
     match d.code {
+        E_DUP_NAME | E_DUP_FIELD if d.b > d.a => {
+            let (line, col, _) = locate(src, d.a);
+            format!("{} (first declared at {line}:{col})", diag_text(d.code))
+        }
         E_TYPE_MISMATCH => format!("type mismatch: expected `{}`, found `{}`", tl(d.a), tl(d.b)),
         E_ARG_COUNT => format!("wrong number of arguments: expected {}, found {}", d.a, d.b),
         E_BAD_CAST => format!("cannot cast `{}` to `{}`", tl(d.a), tl(d.b)),

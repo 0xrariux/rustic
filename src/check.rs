@@ -706,6 +706,25 @@ fn name_taken(src: &str, mem: &Mem, chk: &Chk, host: &HostDef, t: u32) -> bool {
     false
 }
 
+// Only compare siblings in this declaration. A fresh let may shadow a binding.
+fn unique_member(src: &str, mem: &mut Mem, first: u32, current: u32, code: u16) {
+    let name = mem.node(current).a;
+    let t = mem.tok(name);
+    if t.kind == T_UNDERSCORE {
+        return;
+    }
+    let mut prev = first;
+    while prev != current && prev != NODE_NIL {
+        let p = mem.node(prev);
+        if tok_eq(src, mem, p.a, name) {
+            let at = mem.tok(p.a);
+            mem.diag(code, t.pos, t.pos + t.len as u32, at.pos, at.pos + at.len as u32);
+            return;
+        }
+        prev = p.link;
+    }
+}
+
 fn collect_struct(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, it: u32) {
     let n = mem.node(it);
     if name_taken(src, mem, chk, host, n.a) {
@@ -1217,6 +1236,7 @@ fn size_struct(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, k: usize
     let mut f = chk.structs[k].first_field;
     while f != NODE_NIL {
         let fnode = mem.node(f);
+        unique_member(src, mem, chk.structs[k].first_field, f, E_DUP_FIELD);
         let ft = ty_of(src, mem, chk, host, fnode.e);
         let ft = if ft == TY_STR {
 
@@ -1266,6 +1286,7 @@ fn sig_fn(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, k: usize) {
     let mut p = f.first_param;
     while p != NODE_NIL {
         let pn = mem.node(p);
+        unique_member(src, mem, f.first_param, p, E_DUP_NAME);
         let pt = ty_of(src, mem, chk, host, pn.e);
         chk.ty[p as usize] = pt;
         p = pn.link;

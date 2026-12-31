@@ -1954,3 +1954,50 @@ fn main() {
 "#,
     );
 }
+
+/// A negative case must reach the intended diagnostic on both front ends.
+fn rejected(name: &str, src: &str, code: u16, rust_error: &str) -> rustic_script::Diag {
+    let mut mem = Box::new(MEM_INIT);
+    let mut chk = Box::new(CHK_INIT);
+    assert!(!rustic_script::check_source(src, &mut mem, &mut chk, &TEST_API), "{src}");
+    let d = mem.diags[0];
+    assert_eq!(d.code, code, "{src} at {}", d.span.lo);
+    assert!(d.span.lo < d.span.hi && d.span.hi as usize <= src.len());
+    let dir = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
+    let file = dir.join(format!("invalid_{name}.rs"));
+    std::fs::write(&file, src).unwrap();
+    let out = Command::new("rustc")
+        .args(["--edition=2021", "-C", "overflow-checks=yes", "--crate-type=lib",
+               "--emit=metadata", "--out-dir"])
+        .arg(&dir).arg(file).output().unwrap();
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(!out.status.success() && err.contains(rust_error), "{src}\n{err}");
+    d
+}
+
+use rustic_script::diag::*;
+
+#[test]
+fn ticket3_fields() {
+    let src = "#[derive(Clone, Copy)] struct S { x: u32, x: u32 }";
+    let d = rejected("fields", src, E_DUP_FIELD, "E0124");
+    assert_eq!(d.span.lo as usize, src.rfind("x:").unwrap());
+    assert_eq!(d.a as usize, src.find("x:").unwrap());
+}
+
+#[test]
+fn ticket3_parameters() {
+    for (name, src) in [
+        ("params", "fn f(x: u32, mut x: u32) {}"),
+        ("method_params", "#[derive(Clone, Copy)] struct S {} impl S { fn m(&self, x: i32, x: i32) {} }"),
+    ] {
+        let d = rejected(name, src, E_DUP_NAME, "E0415");
+        assert_eq!(d.span.lo as usize, src.rfind("x:").unwrap());
+        assert_eq!(d.a as usize, src.find("x:").unwrap());
+    }
+    parity("shadowing", r#"
+        fn f(x: i64, _: i64, _: i64) -> i64 { let x = x + 1; x }
+        fn g(x: i64) -> i64 { x }
+        fn main() { print_i64(g(f(41, 0, 0))); }
+    "#);
+}

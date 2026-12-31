@@ -2272,3 +2272,8 @@ fn main() {
 }
 "#);
 }
+
+#[test]
+fn parity_wide_workload() {
+    parity("wide_workload", include_str!("data/wide.rs"));
+}

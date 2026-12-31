@@ -153,7 +153,13 @@ pub fn compile<'a>(
 }
 
 fn supported(t: u16) -> bool {
-    scalar(t) || aggregate(t) || ty_is_ref(t) || ty_is_slice(t) || t == TY_UNIT || t == TY_NEVER
+    scalar(t)
+        || ty_is_128(t)
+        || aggregate(t)
+        || ty_is_ref(t)
+        || ty_is_slice(t)
+        || t == TY_UNIT
+        || t == TY_NEVER
 }
 
 impl Compiler<'_, '_> {
@@ -264,11 +270,11 @@ impl Compiler<'_, '_> {
                     .fields;
                 for field in fields {
                     let h = field.ty;
-                    if h.kind == HT_ARR && scalar(h.elem) {
+                    if h.kind == HT_ARR && (scalar(h.elem) || ty_is_128(h.elem)) {
                         for _ in 0..h.len {
                             self.layout(id, h.elem, depth + 1)?;
                         }
-                    } else if scalar(h.kind) {
+                    } else if scalar(h.kind) || ty_is_128(h.kind) {
                         self.layout(id, h.kind, depth + 1)?;
                     } else {
                         return Err(self.error(id, UNSUPPORTED));
@@ -287,6 +293,9 @@ impl Compiler<'_, '_> {
                     self.layout(id, a.elem, depth + 1)?;
                 }
             }
+        } else if ty_is_128(t) {
+            self.emit(id, Op::Slot, TY_U64, 0)?;
+            self.emit(id, Op::Slot, TY_U64, 0)?;
         } else if ty_is_slice(t) {
             // Neither half is an external argument. Only the script can
             // produce an address/length pair.
@@ -409,7 +418,16 @@ impl Compiler<'_, '_> {
                 if r as usize >= self.chk.val_n {
                     return Err(self.error(id, INVALID));
                 }
-                self.literal(id, t, self.chk.vals[r as usize])?;
+                if ty_is_128(t) {
+                    let k = r as usize;
+                    if k + 1 >= self.chk.val_n {
+                        return Err(self.error(id, INVALID));
+                    }
+                    self.literal(id, TY_U64, self.chk.vals[k])?;
+                    self.literal(id, TY_U64, self.chk.vals[k + 1])?;
+                } else {
+                    self.literal(id, t, self.chk.vals[r as usize])?;
+                }
             }
             N_NAME if r & RES_CONST != 0 => {
                 let k = (r & RES_MASK) as usize;
@@ -447,7 +465,16 @@ impl Compiler<'_, '_> {
             N_UNARY => {
                 self.value(n.e, t)?;
                 if r != 1 {
-                    self.emit(id, Unary(n.x), t, 0)?;
+                    self.emit(
+                        id,
+                        if ty_is_128(t) {
+                            WideUnary(n.x)
+                        } else {
+                            Unary(n.x)
+                        },
+                        t,
+                        0,
+                    )?;
                 }
             }
             N_BINARY if n.x == OP_AND || n.x == OP_OR => {
@@ -471,7 +498,8 @@ impl Compiler<'_, '_> {
                 self.value(n.d, lhs)?;
                 // A checked scalar literal has no effects. Carry its exact
                 // bits in the operation and keep the binary expression span.
-                if scalar(rhs)
+                if !ty_is_128(lhs)
+                    && scalar(rhs)
                     && matches!(
                         self.mem.node(n.e).kind,
                         N_LIT_INT | N_LIT_FLOAT | N_LIT_BYTE | N_PATHCONST
@@ -484,13 +512,34 @@ impl Compiler<'_, '_> {
                     self.immediate(id, BinaryImmediate(n.x), lhs, self.chk.vals[k])?;
                 } else {
                     self.value(n.e, rhs)?;
-                    self.emit(id, Binary(n.x), lhs, 0)?;
+                    if shift {
+                        self.shift_count(id, lhs, rhs)?;
+                    }
+                    self.emit(
+                        id,
+                        if ty_is_128(lhs) {
+                            WideBinary(n.x)
+                        } else {
+                            Binary(n.x)
+                        },
+                        lhs,
+                        0,
+                    )?;
                 }
             }
             N_CAST => {
                 let from = self.ty(n.d);
                 self.value(n.d, from)?;
-                self.emit(id, Cast(from), t, 0)?;
+                self.emit(
+                    id,
+                    if ty_is_128(from) || ty_is_128(t) {
+                        WideCast(from)
+                    } else {
+                        Cast(from)
+                    },
+                    t,
+                    0,
+                )?;
             }
             N_ASSIGN => {
                 let target = self.ty(n.d);
@@ -500,6 +549,9 @@ impl Compiler<'_, '_> {
                     target
                 };
                 self.value(n.e, rhs)?;
+                if matches!(n.x, OP_SHL | OP_SHR) {
+                    self.shift_count(id, target, rhs)?;
+                }
                 if self.mem.node(n.d).kind == N_NAME {
                     self.emit(id, Store(n.x), target, self.res(n.d))?;
                 } else {
@@ -560,7 +612,17 @@ impl Compiler<'_, '_> {
                 if n.c == 1 {
                     self.value(n.b, self.ty(n.b))?;
                 }
-                self.emit(id, Primitive((r & RES_PRIM_MASK) as u16), recv, n.c)?;
+                let op = (r & RES_PRIM_MASK) as u16;
+                if ty_is_128(recv) {
+                    let count = if n.c == 0 {
+                        0
+                    } else {
+                        self.chk.size_of(self.ty(n.b))
+                    };
+                    self.emit(id, WidePrimitive(op), recv, count)?;
+                } else {
+                    self.emit(id, Primitive(op), recv, n.c)?;
+                }
             }
             N_METHOD if r & !(RES_MPLACE | 0xffff) == 0 => self.call(id, n, t, r)?,
             N_STRUCT_LIT => self.structure(id, n, t)?,
@@ -624,6 +686,19 @@ impl Compiler<'_, '_> {
             N_DOT | N_INDEX => self.project(id, n, false)?,
             N_MATCH => self.match_expr(id, n, t)?,
             _ => return Err(self.error(id, UNSUPPORTED)),
+        }
+        Ok(())
+    }
+
+    // A wide RHS must not silently lose its high half on smaller shifts.
+    // Normalize to the target width so compound stores use the same path.
+    fn shift_count(&mut self, id: u32, lhs: u16, rhs: u16) -> Result<()> {
+        match (ty_is_128(lhs), ty_is_128(rhs)) {
+            (true, false) => self.literal(id, TY_U64, 0)?,
+            (false, true) => {
+                self.emit(id, Op::NarrowShift, TY_U64, 0)?;
+            }
+            _ => {}
         }
         Ok(())
     }
@@ -810,9 +885,9 @@ impl Compiler<'_, '_> {
             }
             HT_ARR if ty_is_arr(t) => {
                 let a = self.chk.ainfo(t);
-                scalar(h.elem) && a.elem == h.elem && a.len == h.len
+                (scalar(h.elem) || ty_is_128(h.elem)) && a.elem == h.elem && a.len == h.len
             }
-            _ => t == h.kind && (scalar(t) || t == TY_UNIT),
+            _ => t == h.kind && (scalar(t) || ty_is_128(t) || t == TY_UNIT),
         }
     }
 
@@ -844,7 +919,7 @@ impl Compiler<'_, '_> {
                 arg = self.mem.node(arg).link;
             }
             self.emit(id, Op::Host((self.height - base) as u16), ret, index as u32)?;
-            if aggregate(ret) {
+            if aggregate(ret) || ty_is_128(ret) {
                 self.layout(id, ret, 0)?;
             }
         } else {
@@ -957,6 +1032,9 @@ impl Compiler<'_, '_> {
         let vt = self.ty(id);
         let slot = self.res(id);
         let inclusive = n.x & FLAG_INCLUSIVE != 0;
+        let wide = ty_is_128(vt);
+        let dup = if wide { WideDup } else { Dup };
+        let compare = |op| if wide { WideBinary(op) } else { Binary(op) };
         if n.kind == N_FOR {
             self.value(n.b, vt)?;
             self.declare(id, vt)?;
@@ -967,9 +1045,9 @@ impl Compiler<'_, '_> {
         if n.kind == N_WHILE {
             self.value(n.d, TY_BOOL)?;
         } else if n.kind == N_FOR {
-            self.emit(id, Dup, vt, 0)?;
+            self.emit(id, dup, vt, 0)?;
             self.emit(id, Load, vt, slot)?;
-            self.emit(id, Binary(if inclusive { OP_GE } else { OP_GT }), vt, 0)?;
+            self.emit(id, compare(if inclusive { OP_GE } else { OP_GT }), vt, 0)?;
         }
         if n.kind != N_LOOP {
             self.jumps.breaks = self.emit(id, Branch(false), TY_BOOL, NODE_NIL)?;
@@ -978,12 +1056,15 @@ impl Compiler<'_, '_> {
         self.patch(self.jumps.continues);
         if n.kind == N_FOR {
             if inclusive {
-                self.emit(id, Dup, vt, 0)?;
+                self.emit(id, dup, vt, 0)?;
                 self.emit(id, Load, vt, slot)?;
-                self.emit(id, Binary(OP_EQ), vt, 0)?;
+                self.emit(id, compare(OP_EQ), vt, 0)?;
                 self.jumps.breaks = self.emit(id, Branch(true), TY_BOOL, self.jumps.breaks)?;
             }
-            self.emit(id, Small, vt, 1)?;
+            self.emit(id, Small, TY_U64, 1)?;
+            if wide {
+                self.emit(id, Small, TY_U64, 0)?;
+            }
             self.emit(id, Store(OP_ADD), vt, slot)?;
         }
         self.emit(id, Jump, TY_UNIT, head)?;

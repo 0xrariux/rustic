@@ -127,6 +127,22 @@ fn vpop(inst: &mut Instance) -> u64 {
     inst.vstack[inst.v_n]
 }
 
+/// Rust casts with at least one wide operand. In particular cast directly
+/// to f32 to avoid rounding an integer twice through an f64 intermediate.
+pub(crate) fn cast_wide(bits: u128, from: u16, to: u16) -> u128 {
+    if ty_is_float(from) {
+        let x = if from == TY_F32 { f32::from_bits(bits as u32) as f64 } else { f64::from_bits(bits as u64) };
+        return if ty_is_signed(to) { x as i128 as u128 } else { x as u128 };
+    }
+    let v = if !ty_is_128(from) && ty_is_signed(from) { bits as i64 as i128 as u128 } else { bits };
+    match to {
+        TY_F32 => (if ty_is_signed(from) { (v as i128) as f32 } else { v as f32 }).to_bits() as u128,
+        TY_F64 => (if ty_is_signed(from) { (v as i128) as f64 } else { v as f64 }).to_bits() as u128,
+        TY_I128 | TY_U128 => v,
+        _ => cast_bits(v as u64, TY_U64, to) as u128,
+    }
+}
+
 /// Pop a 128-bit value (2 slots: lo pushed first, hi on top).
 fn vpop128(inst: &mut Instance) -> u128 {
     let hi = vpop(inst);
@@ -585,35 +601,12 @@ fn step(mem: &Mem, chk: &Chk, inst: &mut Instance) {
                 return;
             }
 
-            if ty_is_float(from) {
-                let v = vpop(inst);
-                let x = if from == TY_F32 { f32::from_bits(v as u32) as f64 } else { f64::from_bits(v) };
-
-                let r: u128 = if ty_is_signed(to) { (x as i128) as u128 } else { x as u128 };
-                vpush128(inst, r, n);
-                return;
-            }
-            let sv: u128 = if ty_is_128(from) {
-                vpop128(inst)
-            } else {
-                let raw = vpop(inst);
-                if ty_is_signed(from) { (raw as i64) as i128 as u128 } else { raw as u128 }
-            };
-            if to == TY_F32 {
-                let x = if ty_is_signed(from) { (sv as i128) as f32 } else { sv as f32 };
-                vpush(inst, x.to_bits() as u64, n);
-                return;
-            }
-            if to == TY_F64 {
-                let x = if ty_is_signed(from) { (sv as i128) as f64 } else { sv as f64 };
-                vpush(inst, x.to_bits(), n);
-                return;
-            }
+            let bits = if ty_is_128(from) { vpop128(inst) } else { vpop(inst) as u128 };
+            let result = cast_wide(bits, from, to);
             if ty_is_128(to) {
-                vpush128(inst, sv, n);
+                vpush128(inst, result, n);
             } else {
-
-                vpush(inst, cast_bits(sv as u64, crate::check::TY_U64, to), n);
+                vpush(inst, result as u64, n);
             }
         }
 
@@ -968,7 +961,7 @@ fn step(mem: &Mem, chk: &Chk, inst: &mut Instance) {
             }
             if c.step == 1 {
 
-                let size = 1;
+                let size = chk.size_of(chk.ty[i]);
                 if !store_frame(inst, inst.frame_base + chk.res[i], size, n) {
                     return;
                 }
@@ -979,6 +972,32 @@ fn step(mem: &Mem, chk: &Chk, inst: &mut Instance) {
             if c.step == 2 {
                 inst.cstack[ci].a = inst.v_n as u32;
                 inst.cstack[ci].step = 3;
+                return;
+            }
+            if ty_is_128(chk.ty[i]) {
+                let k = (inst.frame_base + chk.res[i]) as usize;
+                let var = inst.frames[k] as u128 | (inst.frames[k + 1] as u128) << 64;
+                let hi = inst.vstack[inst.v_n - 2] as u128 | (inst.vstack[inst.v_n - 1] as u128) << 64;
+                let inclusive = n.x & FLAG_INCLUSIVE != 0;
+                let mut err = CeErr { any: false };
+                let signed = ty_is_signed(chk.ty[i]);
+                if c.step == 3 {
+                    let op = if inclusive { OP_LE } else { OP_LT };
+                    if ce_bin128(op, var, hi, signed, &mut err) != 0 {
+                        inst.cstack[ci].step = 4;
+                        push_eval(mem, chk, inst, n.e, n);
+                        return;
+                    }
+                } else if !inclusive || var != hi {
+                    let next = ce_bin128(OP_ADD, var, 1, signed, &mut err);
+                    if err.any { trap(inst, E_T_ARITH, n); return; }
+                    inst.frames[k] = next as u64;
+                    inst.frames[k + 1] = (next >> 64) as u64;
+                    inst.cstack[ci].step = 3;
+                    return;
+                }
+                inst.v_n -= 2;
+                inst.c_n -= 1;
                 return;
             }
             if c.step == 3 {
@@ -1078,7 +1097,26 @@ fn step(mem: &Mem, chk: &Chk, inst: &mut Instance) {
                 return;
             }
 
-            let rhs = vpop(inst);
+            let wide_rhs = ty_is_128(chk.ty[n.e as usize]);
+            if ty_is_128(pt) {
+                let rhs = if wide_rhs { vpop128(inst) } else { vpop(inst) as u128 };
+                let k = addr as usize;
+                if k + 1 >= inst.frame_top as usize {
+                    trap(inst, E_T_INTERNAL, n);
+                    return;
+                }
+                let cur = inst.frames[k] as u128 | (inst.frames[k + 1] as u128) << 64;
+                let mut err = CeErr { any: false };
+                let r = ce_bin128(n.x, cur, rhs, ty_is_signed(pt), &mut err);
+                if err.any {
+                    trap(inst, E_T_ARITH, n);
+                    return;
+                }
+                inst.frames[k] = r as u64;
+                inst.frames[k + 1] = (r >> 64) as u64;
+                return;
+            }
+            let rhs = if wide_rhs { vpop128(inst).min(u64::MAX as u128) as u64 } else { vpop(inst) };
             let cur = inst.frames[addr as usize];
             let mut err = CeErr { any: false };
             let r = ce_bin(n.x, cur, rhs, pt, &mut err);

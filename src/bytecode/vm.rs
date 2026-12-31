@@ -271,6 +271,13 @@ impl<'a> Vm<'a> {
                         } else {
                             ce_bin(op, *d, v[self.sp], ty, &mut err)
                         };
+                    } else if op != 0 && ty_is_128(ty) {
+                        let lhs = wide(&self.buf.locals, dest);
+                        let rhs = wide(v, self.sp);
+                        let result = ce_bin128(op, lhs, rhs, ty_is_signed(ty), &mut err);
+                        if !err.any {
+                            put_wide(&mut self.buf.locals, dest, result);
+                        }
                     } else {
                         self.buf.locals[dest..dest + count]
                             .copy_from_slice(&v[self.sp..self.sp + count]);
@@ -385,6 +392,74 @@ impl<'a> Vm<'a> {
                     self.sp += count;
                 }
                 Unreachable | Slot => return self.fail(E_T_INTERNAL, ins.span),
+                WideDup => {
+                    if self.sp + 2 > CAP_VSTACK {
+                        return self.fail(E_T_STACK, ins.span);
+                    }
+                    v.copy_within(self.sp - 2..self.sp, self.sp);
+                    self.sp += 2;
+                }
+                NarrowShift => {
+                    self.sp -= 1;
+                    if v[self.sp] != 0 {
+                        v[self.sp - 1] = u64::MAX;
+                    }
+                }
+                WideUnary(op) => {
+                    let x = un_op128(op, wide(v, self.sp - 2), &mut err);
+                    put_wide(v, self.sp - 2, x);
+                }
+                WideBinary(op) => {
+                    self.sp -= 4;
+                    let result = ce_bin128(
+                        op,
+                        wide(v, self.sp),
+                        wide(v, self.sp + 2),
+                        ty_is_signed(ty),
+                        &mut err,
+                    );
+                    if op >= OP_EQ {
+                        v[self.sp] = result as u64;
+                        self.sp += 1;
+                    } else {
+                        put_wide(v, self.sp, result);
+                        self.sp += 2;
+                    }
+                }
+                WideCast(from) => {
+                    self.sp -= 1 + ty_is_128(from) as usize;
+                    let bits = if ty_is_128(from) {
+                        wide(v, self.sp)
+                    } else {
+                        v[self.sp] as u128
+                    };
+                    let result = crate::machine::cast_wide(bits, from, ty);
+                    if ty_is_128(ty) {
+                        if self.sp + 2 > CAP_VSTACK {
+                            return self.fail(E_T_STACK, ins.span);
+                        }
+                        put_wide(v, self.sp, result);
+                        self.sp += 2;
+                    } else {
+                        v[self.sp] = result as u64;
+                        self.sp += 1;
+                    }
+                }
+                WidePrimitive(op) => {
+                    self.sp -= arg;
+                    let a = wide(v, self.sp - 2);
+                    let b = match arg {
+                        0 => 0,
+                        1 => v[self.sp] as u128,
+                        _ => wide(v, self.sp),
+                    };
+                    let x = if prim_is_sat(op as u32) {
+                        sat_prim128(op as u32, a, b, ty_is_signed(ty))
+                    } else {
+                        wrap_prim128(op as u32, a, b)
+                    };
+                    put_wide(v, self.sp - 2, x);
+                }
                 Unary(op) => {
                     let top = &mut v[self.sp - 1];
                     *top = un_op(op, *top, ty, &mut err);
@@ -475,4 +550,13 @@ impl<'a> Vm<'a> {
             }
         }
     }
+}
+
+fn wide(slots: &[u64], i: usize) -> u128 {
+    slots[i] as u128 | (slots[i + 1] as u128) << 64
+}
+
+fn put_wide(slots: &mut [u64], i: usize, x: u128) {
+    slots[i] = x as u64;
+    slots[i + 1] = (x >> 64) as u64;
 }

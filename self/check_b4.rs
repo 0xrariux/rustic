@@ -261,7 +261,6 @@ struct HostDef {
     structs: [HostStructDef; HCAP_HSTRUCTS], struct_n: usize,
     fns: [HostFnDef; HCAP_HFNS], fn_n: usize,
 }
-// (host_ty_size is defined by the checker body)
 // empty host: no names, so this is dead but must type-check
 fn host_name(id: u32) -> &[u8] { let _ = id; b"" }
 const H_TY0: HostTy = HostTy { kind: 0, sname: 0, elem: 0, len: 0 };
@@ -3638,8 +3637,7 @@ fn tok_is(src: &str, mem: &Mem, t: u32, s: &[u8]) -> bool {
     bytes_eq(tok_bytes(src, mem.tok(t)), s)
 }
 
-// Integer type id named by token `t` (i128/u128 excluded — 2-slot, pending
-// machine support). TY_ERR if not a supported int type name.
+// Integer type id named by token `t`, or TY_ERR for an unknown name.
 fn int_ty_named(src: &str, mem: &Mem, t: u32) -> u16 {
     let w = tok_bytes(src, mem.tok(t));
     if bytes_eq(w, b"i8") { return TY_I8; }
@@ -3735,16 +3733,6 @@ pub fn check(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef) -> bool {
         }
     }
     mem.diag_n == before && !mem.overflow
-}
-
-fn host_ty_size(t: &HostTy) -> u32 {
-    if t.kind == TY_UNIT {
-        return 0;
-    }
-    if t.kind == HT_ARR {
-        return t.len;
-    }
-    1
 }
 
 // Does ident token `t` name an existing struct/const/fn/host fn?
@@ -4324,19 +4312,6 @@ fn host_ty(_src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, t: &HostTy,
     if t.kind == HT_ARR {
         return intern_arr(mem, chk, t.elem, t.len, at);
     }
-    if t.kind == HT_STRUCT {
-        let mut i = 0;
-        while i < chk.struct_n {
-            let s = chk.structs[i];
-            if s.host > 0 && bytes_eq(host_name(host.structs[(s.host - 1) as usize].name),
-                                       host_name(t.sname)) {
-                return TY_STRUCT0 + i as u16;
-            }
-            i += 1;
-        }
-        ndiag(mem, E_UNKNOWN_TYPE, at, 0, 0);
-        return TY_ERR;
-    }
     t.kind
 }
 
@@ -4712,7 +4687,7 @@ fn finalize_int(src: &str, mem: &mut Mem, chk: &mut Chk, node: u32, t: u16) {
         }
         N_NAME => {
 
-            resolve_int_local(src, mem, chk, n.a, t);
+            resolve_int_local(src, mem, chk, node, t);
             chk.ty[i] = t;
         }
         _ => {
@@ -4725,16 +4700,30 @@ fn finalize_int(src: &str, mem: &mut Mem, chk: &mut Chk, node: u32, t: u16) {
 // If `name_tok` names a still-polymorphic integer `let` local (bound `TY_INTLIT`
 // pending inference), fix its type to `t` and finalize its recorded
 // initializer (decoding + range-checking it at the real type). No-op otherwise.
-fn resolve_int_local(src: &str, mem: &mut Mem, chk: &mut Chk, name_tok: u32, t: u16) {
-    let li = local_find(src, mem, chk, name_tok);
-    if li == usize::MAX || chk.locals[li].ty != TY_INTLIT {
-        return;
+fn resolve_int_local(src: &str, mem: &mut Mem, chk: &mut Chk, node: u32, t: u16) {
+    let li = local_find(src, mem, chk, mem.node(node).a);
+    if li == usize::MAX { return; }
+    if chk.locals[li].ty == TY_INTLIT {
+        chk.locals[li].ty = t;
+        let binding = chk.locals[li].init;
+        if binding != NODE_NIL {
+            // Inference can increase a one-slot binding to two slots after
+            // subsequent locals have been allocated. Do not overlap them.
+            if ty_is_128(t) {
+                let slot = chk.locals[li].slot;
+                let base = if slot + 1 == chk.next_slot { slot } else { chk.next_slot };
+                chk.next_slot = base.saturating_add(2);
+                if chk.next_slot > FRAME_MAX {
+                    ndiag(mem, E_FRAME_TOO_BIG, mem.node(binding), 0, 0);
+                }
+                chk.locals[li].slot = base;
+                chk.res[binding as usize] = base;
+                chk.ty[binding as usize] = t;
+            }
+            finalize_int(src, mem, chk, mem.node(binding).e, t);
+        }
     }
-    chk.locals[li].ty = t;
-    let init = chk.locals[li].init;
-    if init != NODE_NIL {
-        finalize_int(src, mem, chk, init, t);
-    }
+    chk.res[node as usize] = chk.locals[li].slot;
 }
 
 // A pending float carries its source token until a width is known. In
@@ -5443,7 +5432,7 @@ fn default_pending_ints(src: &str, mem: &mut Mem, chk: &mut Chk) {
             let init = chk.locals[k].init;
             chk.locals[k].ty = TY_I32;
             if init != NODE_NIL {
-                finalize_int(src, mem, chk, init, TY_I32);
+                finalize_int(src, mem, chk, mem.node(init).e, TY_I32);
             }
         }
     }
@@ -6780,6 +6769,11 @@ fn ck_pattern(src: &str, mem: &mut Mem, chk: &mut Chk, pat: u32, st: u16, saw_wi
                 ndiag(mem, E_NEG_UNSIGNED, p, 0, 0);
                 return;
             }
+            // The pattern table currently stores only one slot per arm.
+            if ty_is_128(st) {
+                ndiag(mem, E_PATTERN_TYPE, p, st as u32, 0);
+                return;
+            }
             let mag = int_mag(src, mem, chk, p.a, p);
             if !int_range_ok(mag, neg, st) {
                 ndiag(mem, E_LIT_OUT_OF_RANGE, p, 0, 0);
@@ -6915,7 +6909,7 @@ fn ck_assign(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, node: u32)
             return TY_ERR;
         }
         let target = if ty_is_int(vt) && vt != TY_INTLIT { vt } else { TY_I32 };
-        resolve_int_local(src, mem, chk, mem.node(n.d).a, target);
+        resolve_int_local(src, mem, chk, n.d, target);
         // Compound assignments use the place's width in both engines.
         chk.ty[n.d as usize] = target;
         pt = target;
@@ -7025,7 +7019,7 @@ fn ck_stmt(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, s: u32) {
                 chk.locals[chk.local_n - 1].init = s;
             }
             if t == TY_INTLIT {
-                chk.locals[chk.local_n - 1].init = n.e;
+                chk.locals[chk.local_n - 1].init = s;
             }
 
             if (ty_is_ref(t) || ty_is_slice(t)) && mem.tok(n.a).kind != T_UNDERSCORE {

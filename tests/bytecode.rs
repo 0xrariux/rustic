@@ -366,7 +366,7 @@ fn unsupported_before_any_effect() {
     let file = dir.join("vm_unsupported.rs");
     std::fs::write(
         &file,
-        "fn main() { print_u64(42); }\nfn unused() { let a = 1u128; }",
+        "fn main() { print_u64(42); }\nfn unused(x:u128) { let a = match x { _ => 1u64 }; }",
     )
     .unwrap();
     for cmd in ["run", "bench"] {
@@ -825,3 +825,6 @@ fn detached_byte_slices() {
     assert_eq!(vm.start(0, &[], FUEL), RAN_DONE);
     assert_eq!(vm.result(), &[115]);
 }
+
+#[path = "support/wide.rs"]
+mod wide;

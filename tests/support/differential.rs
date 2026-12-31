@@ -34,86 +34,8 @@ pub fn compare(
 ) -> SrErr {
     let mut ast = Box::new(INSTANCE_INIT);
     let mut code = vec![EMPTY; code_capacity(mem, chk)];
-    let prog = match compile(mem, chk, api, &mut code) {
-        Ok(p) => p,
-        Err(e) => {
-            // Keep the accepted corpus pinned. For programs outside the
-            // prototype, require an explicit unsupported diagnostic and
-            // continue the original AST vs rustc parity check.
-            assert_eq!(
-                e.reason, "unsupported construct in bytecode engine",
-                "{name}: {e:?}"
-            );
-            assert!(e.hi > e.lo && e.hi as usize <= src.len());
-            assert!(
-                !matches!(
-                    name,
-                    "aggregates"
-                        | "assign_expr"
-                        | "assoc_consts"
-                        | "associated_names"
-                        | "byte_patterns"
-                        | "cast_precedence"
-                        | "casts"
-                        | "chacha_qr"
-                        | "checker_frame_budget"
-                        | "const_aggregates"
-                        | "const_array_in_fn"
-                        | "const_patterns"
-                        | "consts"
-                        | "control"
-                        | "core_architecture"
-                        | "dot"
-                        | "f32_generated"
-                        | "f64_bits"
-                        | "flip"
-                        | "floats"
-                        | "generated"
-                        | "index_deref"
-                        | "inference"
-                        | "inferred_assignment"
-                        | "integers"
-                        | "loan_end"
-                        | "methods"
-                        | "methods_nested"
-                        | "new_empty"
-                        | "point"
-                        | "pub"
-                        | "pub_fn_impl"
-                        | "refs_mut_trap"
-                        | "return"
-                        | "seed"
-                        | "self_type"
-                        | "shadowing"
-                        | "trap_div"
-                        | "trap_oob"
-                        | "trap_overflow"
-                        | "trap_shift"
-                        | "subslice"
-                        | "subslice_oob"
-                        | "slices"
-                        | "slices_mut"
-                        | "slices_mut_oob"
-                        | "slices_oob"
-                        | "str_bytes"
-                        | "bytestr"
-                        | "empty_slice"
-                        | "open_slice"
-                        | "reborrow"
-                        | "return_borrow"
-                        | "let_inference"
-                        | "recursive_parser"
-                        | "mini_lexer"
-                        | "lexer_helpers"
-                        | "lexer_strings"
-                        | "lexer_suffixes_ops"
-                        | "tuples"
-                ),
-                "{name}: {e:?}"
-            );
-            return call(src, mem, chk, &mut ast, host, "main", &[], fuel);
-        }
-    };
+    // Every accepted source in this corpus must execute in both engines.
+    let prog = compile(mem, chk, api, &mut code).unwrap_or_else(|e| panic!("{name}: {e:?}"));
     let mut stack = Box::new(STACKS_INIT);
     let mut vm = Vm::new(&prog, &mut stack);
     let state = vm.start(fn_find_name(src, mem, chk, "main"), &[], fuel);

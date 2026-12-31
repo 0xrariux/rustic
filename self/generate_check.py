@@ -183,9 +183,11 @@ for decl, repl in [
 # structs must be Copy in the subset (the real Chk/CeErr are never copied)
 check_body = check_body.replace("pub struct Chk {", "#[derive(Clone, Copy)]\npub struct Chk {")
 check_body = check_body.replace("pub struct CeErr {", "#[derive(Clone, Copy)]\npub struct CeErr {")
-# The seed always uses EMPTY_HOST and never registers host structures.
-# Omit their two unreachable loops so emit_self still fits CAP_NODES.
+# Neither the empty seed API nor the stream API of emit_self registers
+# host structures. Omit dead structure handling to fit CAP_NODES.
 for func, begin, end in [
+    ("fn host_ty_size(", "fn host_ty_size(", "// Does ident token"),
+    ("fn host_ty(", "    if t.kind == HT_STRUCT {", "    t.kind\n}"),
     ("pub fn check(", "    let mut h = 0;", "    let mut it = mem.root_first;"),
     ("fn field_lookup(", "    if info.host > 0 {", "    let mut f = info.first_field;"),
 ]:
@@ -245,7 +247,6 @@ struct HostDef {
     structs: [HostStructDef; HCAP_HSTRUCTS], struct_n: usize,
     fns: [HostFnDef; HCAP_HFNS], fn_n: usize,
 }
-// (host_ty_size is defined by the checker body)
 // empty host: no names, so this is dead but must type-check
 fn host_name(id: u32) -> &[u8] { let _ = id; b"" }
 const H_TY0: HostTy = HostTy { kind: 0, sname: 0, elem: 0, len: 0 };

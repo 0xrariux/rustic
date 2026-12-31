@@ -22,6 +22,12 @@ enum Op {
     BinaryImmediate(u16),
     Cast(u16),
     Primitive(u16),
+    WideUnary(u16),
+    WideBinary(u16),
+    WideCast(u16),
+    WidePrimitive(u16),
+    WideDup,
+    NarrowShift,
     Jump,
     Branch(bool),
     Call(u16),
@@ -91,6 +97,12 @@ impl Instruction {
             Store(_) | Pop | InitField | Return => (n, 0),
             Assert | Branch(_) => (1, 0),
             Dup => (1, 2),
+            WideDup => (2, 4),
+            WideUnary(_) => (2, 2),
+            WideBinary(op) => (4, if op >= OP_EQ { 1 } else { 2 }),
+            WideCast(from) => (1 + ty_is_128(from) as usize, n),
+            WidePrimitive(_) => (2 + self.arg as usize, 2),
+            NarrowShift => (2, 1),
             Binary(_) | IndexAddress => (2, 1),
             Unary(_) | Cast(_) | Offset | BinaryImmediate(_) => (1, 1),
             Primitive(_) => (1 + self.arg as usize, 1),
@@ -107,7 +119,7 @@ impl Instruction {
     }
 
     fn descriptors(self) -> usize {
-        if matches!(self.op, Op::Host(_)) && aggregate(self.ty) {
+        if matches!(self.op, Op::Host(_)) && (aggregate(self.ty) || ty_is_128(self.ty)) {
             self.extra as usize
         } else {
             0
@@ -143,7 +155,9 @@ pub fn code_capacity(mem: &Mem, chk: &Chk) -> usize {
     let mut bytes = false;
     for (i, n) in mem.nodes[..mem.node_n].iter().enumerate() {
         count = count.saturating_add(match n.kind {
-            N_FOR => 12,
+            N_FOR => 14,
+            N_LIT_INT | N_PATHCONST if ty_is_128(chk.ty[i]) => 1,
+            N_BINARY | N_ASSIGN if matches!(n.x, OP_SHL | OP_SHR) => 1,
             N_LIT_BSTR => {
                 bytes = true;
                 1
@@ -159,10 +173,15 @@ pub fn code_capacity(mem: &Mem, chk: &Chk) -> usize {
             N_ARM => 2,
             N_PAT_INT | N_PAT_BYTE | N_PAT_ENUM | N_PAT_CONST | N_PAT_BOOL | N_PAT_STR => 2,
             N_PARAM => chk.size_of(chk.ty[i]).saturating_sub(1) as usize,
-            N_CALL if chk.res[i] & RES_HOST != 0 && aggregate(chk.ty[i]) => {
+            N_CALL
+                if chk.res[i] & RES_HOST != 0 && (aggregate(chk.ty[i]) || ty_is_128(chk.ty[i])) =>
+            {
                 chk.size_of(chk.ty[i]) as usize
             }
-            N_NAME if chk.res[i] & RES_CONST != 0 && aggregate(chk.ty[i]) => {
+            N_NAME
+                if chk.res[i] & RES_CONST != 0
+                    && (aggregate(chk.ty[i]) || ty_is_128(chk.ty[i])) =>
+            {
                 chk.size_of(chk.ty[i]).saturating_sub(1) as usize
             }
             _ => 0,

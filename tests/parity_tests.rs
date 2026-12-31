@@ -1,7 +1,11 @@
+#[cfg(feature = "bytecode")]
+#[path = "support/differential.rs"]
+mod differential;
 
 use std::process::Command;
 
 use rustic_script::apis::TEST_API;
+#[cfg(not(feature = "bytecode"))]
 use rustic_script::machine::{Instance, INSTANCE_INIT};
 use rustic_script::platform::{Platform, SrErr, SR_OK};
 use rustic_script::{Chk, CHK_INIT, MEM_INIT};
@@ -42,7 +46,7 @@ impl<'a> Platform for PrintHost<'a> {
 }
 
 /// Interpret main(); returns (stdout, trapped).
-fn interp(src: &str) -> (String, bool) {
+fn interp(_name: &str, src: &str) -> (String, bool) {
     let mut mem = Box::new(MEM_INIT);
     let mut chk = Box::new(CHK_INIT);
     let ok = rustic_script::check_source(src, &mut mem, &mut chk, &TEST_API);
@@ -54,11 +58,15 @@ fn interp(src: &str) -> (String, bool) {
         );
     }
     assert!(ok);
+    #[cfg(not(feature = "bytecode"))]
     let mut inst: Box<Instance> = Box::new(INSTANCE_INIT);
     let mut host = PrintHost {
         chk: &chk,
         out: String::new(),
     };
+    #[cfg(feature = "bytecode")]
+    let e = crate::differential::compare(_name, src, &mem, &chk, &TEST_API, &mut host, 10_000_000);
+    #[cfg(not(feature = "bytecode"))]
     let e = rustic_script::call(src, &mem, &chk, &mut inst, &mut host, "main", &[], 10_000_000);
     (host.out, e != SR_OK)
 }
@@ -106,7 +114,7 @@ fn compiled(name: &str, src: &str) -> (String, bool) {
 
 /// The parity assertion: identical stdout, identical trap/panic outcome.
 fn parity(name: &str, src: &str) {
-    let (iout, itrap) = interp(src);
+    let (iout, itrap) = interp(name, src);
     let (cout, ctrap) = compiled(name, src);
     assert_eq!(iout, cout, "stdout diverged on {name}");
     assert_eq!(itrap, ctrap, "trap outcome diverged on {name}");
@@ -2246,8 +2254,11 @@ fn ticket8_host_round_trip() {
     let mut mem = Box::new(MEM_INIT);
     let mut chk = Box::new(CHK_INIT);
     assert!(rustic_script::check_source(src, &mut mem, &mut chk, &API));
-    let mut inst = Box::new(INSTANCE_INIT);
-    assert_eq!(rustic_script::call(src, &mem, &chk, &mut inst, &mut Flip, "main", &[], 500), SR_OK);
+    #[cfg(feature = "bytecode")]
+    let status = differential::compare("flip", src, &mem, &chk, &API, &mut Flip, 500);
+    #[cfg(not(feature = "bytecode"))]
+    let status = rustic_script::call(src, &mem, &chk, &mut Box::new(INSTANCE_INIT), &mut Flip, "main", &[], 500);
+    assert_eq!(status, SR_OK);
     assert_eq!(compiled("flip", &format!("{src} fn flip(x: f32) -> f32 {{ -x }}")), (String::new(), false));
 }
 

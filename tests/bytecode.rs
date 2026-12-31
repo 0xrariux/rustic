@@ -1,0 +1,440 @@
+#![cfg(feature = "bytecode")]
+
+use rustic_script::{apis::TEST_API, bytecode::*, check::*, diag::*, platform::*, *};
+use std::process::Command;
+
+const FUEL: u64 = 100_000;
+const API: HostDef = HostDef {
+    structs: &[],
+    fns: &[
+        HostFnDef {
+            name: "sample",
+            params: &[ht(TY_U64)],
+            ret: ht(TY_U64),
+        },
+        HostFnDef {
+            name: "event",
+            params: &[ht(TY_U64), ht(TY_BOOL)],
+            ret: ht(TY_UNIT),
+        },
+    ],
+};
+
+#[derive(Default, Debug, PartialEq)]
+struct Trace(Vec<(u16, Vec<u64>)>);
+
+impl Platform for Trace {
+    fn host_call(&mut self, id: u16, args: &[u64], ret: &mut [u64]) -> SrErr {
+        self.0.push((id, args.to_vec()));
+        if !ret.is_empty() {
+            ret[0] = args[0] + 1;
+        }
+        SR_OK
+    }
+}
+
+fn checked(src: &str, api: &HostDef) -> (Box<Mem>, Box<Chk>) {
+    let mut m = Box::new(MEM_INIT);
+    let mut c = Box::new(CHK_INIT);
+    assert!(
+        check_source(src, &mut m, &mut c, api),
+        "check {:x} at {} in {src}",
+        m.diags[0].code,
+        m.diags[0].span.lo
+    );
+    (m, c)
+}
+
+fn native(name: &str, src: &str) -> (bool, String) {
+    let dir = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
+    let file = dir.join(format!("vm_{name}.rs"));
+    let bin = dir.join(format!("vm_{name}"));
+    std::fs::write(&file, src).unwrap();
+    let out = Command::new("rustc")
+        .args([
+            "--edition=2021",
+            "-C",
+            "overflow-checks=yes",
+            "-A",
+            "warnings",
+        ])
+        .arg(&file)
+        .arg("-o")
+        .arg(&bin)
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let out = Command::new(bin).output().unwrap();
+    (out.status.success(), String::from_utf8(out.stdout).unwrap())
+}
+
+const SHIMS: &str = r#"
+fn sample(x:u64) -> u64 { println!("0 {x}"); x + 1 }
+fn event(x:u64, ok:bool) { println!("1 {x} {}", ok as u64); }
+"#;
+
+// Each routine is checked and lowered just once. The same VM is reused for
+// all entry arguments, including a successful call following a trap.
+fn compare(name: &str, src: &str, cases: &[(u64, u16)]) {
+    let (m, c) = checked(src, &API);
+    let fi = fn_find_name(src, &m, &c, "demo");
+    let mut code = vec![EMPTY; 4096];
+    let prog = compile(&m, &c, &API, &mut code).unwrap();
+    let mut stack = Box::new(STACKS_INIT);
+    let mut vm = Vm::new(&prog, &mut stack);
+    let mut ast = Box::new(INSTANCE_INIT);
+    for &(arg, error) in cases {
+        let mut a = Trace::default();
+        let mut b = Trace::default();
+        let status = call(src, &m, &c, &mut ast, &mut a, "demo", &[arg], FUEL);
+        assert_eq!(status, vm.call(fi, &[arg], FUEL, &mut b));
+        assert_eq!(a, b);
+        assert_eq!(vm.trap.code, error);
+        let mut output = String::new();
+        for (id, args) in &b.0 {
+            output.push_str(&id.to_string());
+            for v in args {
+                output.push_str(&format!(" {v}"));
+            }
+            output.push('\n');
+        }
+        if error == 0 {
+            assert_eq!(status, SR_OK);
+            assert_eq!(ast.result(), vm.result());
+            output.push_str(&format!("result {}\n", vm.result()[0]));
+        } else {
+            assert_eq!(status, SR_E_TRAP);
+            assert_eq!(ast.trap_code, error);
+            assert_eq!(
+                (ast.trap_lo, ast.trap_hi),
+                (vm.trap.span.lo, vm.trap.span.hi)
+            );
+            if error == E_T_ASSERT {
+                assert_eq!(vm.trap_msg, ast.trap_msg);
+            }
+            assert!(vm.result().is_empty());
+        }
+        let harness = format!(
+            r#"{src}
+            {SHIMS}
+            fn main() {{ println!("result {{}}",demo({arg})); }}"#
+        );
+        assert_eq!(native(name, &harness), (error == 0, output));
+    }
+}
+
+#[test]
+fn arithmetic_branches_loops_and_returns() {
+    compare(
+        "loops",
+        r#"
+        const OFFSET: u64 = 7;
+        fn fib(x: u64) -> u64 {
+            if x < 2 { return x; }
+            fib(x - 1) + fib(x - 2)
+        }
+        fn demo(x: u64) -> u64 {
+            let mut s = OFFSET;
+            for k in 0u64..=x {
+                if k == 1 { continue; }
+                if k > 8 { break; }
+                s += fib(k);
+            }
+            let mut i: u64 = 0;
+            while i < x { i += 1; if i % 2 == 0 { continue; } s ^= i; }
+            loop { if s > 3 { break; } s += 1; }
+            if (s & 1) == 1 { (s << 1) | 1 } else { s >> 1 }
+        }
+    "#,
+        &[(0, 0), (3, 0), (10, 0)],
+    );
+}
+
+#[test]
+fn host_order_and_short_circuit() {
+    compare(
+        "order",
+        r#"
+        fn diff(a: u64, b: u64) -> u64 { b - a }
+        fn demo(x: u64) -> u64 {
+            let a = diff(sample(x), sample(x + 2));
+            event(sample(a), x != 0 && sample(x) > 2);
+            event(a, x == 0 || sample(7) == 8);
+            sample(a) + sample(x)
+        }
+    "#,
+        &[(0, 0), (2, 0), (42, 0)],
+    );
+}
+
+#[test]
+fn fixed_widths_and_float_bits() {
+    compare(
+        "floats",
+        r#"
+        fn demo(x: u64) -> u64 {
+            let y = (x as u8).wrapping_add(2u8);
+            let f = (y as f32 + 1.0000000596046448f32) * 0.125;
+            event(f.to_bits() as u64, !f.is_nan());
+            let a = f32::from_bits(f.to_bits());
+            let b: i16 = -10;
+            (a as f64 + (b + y as i16) as f64).to_bits()
+        }
+    "#,
+        &[(0, 0), (255, 0)],
+    );
+}
+
+#[test]
+fn runtime_error_locations_and_reset() {
+    compare(
+        "traps",
+        r#"
+        fn demo(x: u64) -> u64 {
+            event(x, true);
+            assert!(x != 7, "seven");
+            let n = 84 / x;
+            if x > 10 { return x + u64::MAX; }
+            sample(n)
+        }
+    "#,
+        &[
+            (0, E_T_ARITH),
+            (2, 0),
+            (7, E_T_ASSERT),
+            (11, E_T_ARITH),
+            (3, 0),
+        ],
+    );
+}
+
+#[test]
+fn host_suspend_resume_and_failure() {
+    let src = "fn demo(x: u64) -> u64 { event(x, true); sample(x) + sample(x + 1) }";
+    let (m, c) = checked(src, &API);
+    let mut buf = [EMPTY; 64];
+    let prog = compile(&m, &c, &API, &mut buf).unwrap();
+    let mut stack = Box::new(STACKS_INIT);
+    let mut vm = Vm::new(&prog, &mut stack);
+    assert_eq!(vm.start(0, &[5], FUEL), RAN_HOST);
+    assert_eq!(vm.request(), Some((1, &[5, 1][..], 0)));
+    let fuel = vm.remaining();
+    assert_eq!(vm.resume(&[]), RAN_HOST);
+    assert!(vm.remaining() < fuel);
+    assert_eq!(vm.request(), Some((0, &[5][..], 1)));
+    assert_eq!(vm.resume(&[10]), RAN_HOST);
+    assert_eq!(vm.request(), Some((0, &[6][..], 1)));
+    assert_eq!(vm.resume(&[32]), RAN_DONE);
+    assert_eq!(vm.result(), &[42]);
+    assert!(vm.request().is_none());
+    assert_eq!(vm.resume(&[]), RAN_TRAP);
+    assert_eq!(vm.trap.code, E_T_HOST);
+    assert_eq!(vm.start(0, &[5], FUEL), RAN_HOST);
+    assert_eq!(vm.resume(&[1]), RAN_TRAP);
+    assert_eq!(vm.trap.code, E_T_HOST);
+    assert_eq!(vm.start(0, &[], FUEL), RAN_TRAP);
+    assert_eq!(vm.start(99, &[], FUEL), RAN_TRAP);
+    assert_eq!(vm.trap.code, E_T_NO_ENTRY);
+    struct Fail(u32);
+    impl Platform for Fail {
+        fn host_call(&mut self, _: u16, _: &[u64], _: &mut [u64]) -> SrErr {
+            self.0 += 1;
+            SR_E_HOST
+        }
+    }
+    let mut fail = Fail(0);
+    assert_eq!(vm.call(0, &[5], FUEL, &mut fail), SR_E_HOST);
+    assert_eq!(fail.0, 1);
+    assert_eq!(vm.trap.code, E_T_HOST);
+    assert!(vm.request().is_none());
+}
+
+#[test]
+fn budget_and_call_depth() {
+    let src = "fn spin() { loop {} } fn f(n:u64) -> u64 { if n == 0 { 0 } else { f(n-1) } }";
+    let (m, c) = checked(src, &EMPTY_API);
+    let mut code = [EMPTY; 64];
+    let prog = compile(&m, &c, &EMPTY_API, &mut code).unwrap();
+    let mut stack = Box::new(STACKS_INIT);
+    let mut vm = Vm::new(&prog, &mut stack);
+    for budget in [0, 1, 1000] {
+        assert_eq!(vm.start(0, &[], budget), RAN_TRAP);
+        assert_eq!(vm.trap.code, E_T_FUEL);
+        assert_eq!(vm.remaining(), 0);
+    }
+    let mut ast = Box::new(INSTANCE_INIT);
+    for arg in [CALL_DEPTH_MAX as u64, CALL_DEPTH_MAX as u64 + 1] {
+        let status = machine::start(&m, &c, &mut ast, 1, &[arg], FUEL);
+        assert_eq!(status, vm.start(1, &[arg], FUEL));
+        if arg == CALL_DEPTH_MAX as u64 {
+            assert_eq!(vm.result(), &[0]);
+        } else {
+            assert_eq!(vm.trap.code, E_T_STACK);
+            assert_eq!(vm.trap.code, ast.trap_code);
+        }
+    }
+}
+
+#[test]
+fn code_and_dynamic_stack_capacity() {
+    // At depth 34, the 500-slot frame exhausts the shared frame arena.
+    let mut src = String::from("fn recurse(x: u64) -> u64 {");
+    for i in 0..499 {
+        src.push_str(&format!("let a{i} = x;"));
+    }
+    src.push_str("recurse(x) }");
+    let (m, c) = checked(&src, &EMPTY_API);
+    let mut small = [EMPTY; 1];
+    let error = compile(&m, &c, &EMPTY_API, &mut small).err().unwrap();
+    assert!(error.reason.contains("capacity") && error.lo < error.hi);
+    let mut large = vec![EMPTY; 2048];
+    let prog = compile(&m, &c, &EMPTY_API, &mut large).unwrap();
+    let mut stack = Box::new(STACKS_INIT);
+    let mut vm = Vm::new(&prog, &mut stack);
+    assert_eq!(vm.start(0, &[1], FUEL), RAN_TRAP);
+    assert_eq!(vm.trap.code, E_T_STACK);
+    assert!(vm.remaining() > FUEL - 40_000);
+}
+
+#[test]
+fn value_stack_capacity() {
+    // Many live arguments across recursive calls, with small enough frames.
+    let mut src = String::from("fn collect(");
+    for i in 0..48 {
+        src.push_str(&format!("a{i}:u64,"));
+    }
+    src.push_str("last:u64)->u64 {last} fn rec()->u64 {collect(");
+    src.push_str(&"1,".repeat(48));
+    src.push_str("rec())}");
+    let (m, c) = checked(&src, &EMPTY_API);
+    let mut code = [EMPTY; 128];
+    let prog = compile(&m, &c, &EMPTY_API, &mut code).unwrap();
+    let mut stack = Box::new(STACKS_INIT);
+    let mut vm = Vm::new(&prog, &mut stack);
+    assert_eq!(vm.start(1, &[], FUEL), RAN_TRAP);
+    assert_eq!(vm.trap.code, E_T_STACK);
+    assert!(vm.remaining() > FUEL - 2400);
+}
+
+#[test]
+fn benchmark_corpus_matches_native_and_both_engines() {
+    for name in ["compute", "decisions", "host"] {
+        let file = format!("tests/data/{name}.rs");
+        let src = std::fs::read_to_string(&file).unwrap();
+        let (m, c) = checked(&src, &TEST_API);
+        let mut code = [EMPTY; 512];
+        let prog = compile(&m, &c, &TEST_API, &mut code).unwrap();
+        let mut stack = Box::new(STACKS_INIT);
+        let mut vm = Vm::new(&prog, &mut stack);
+        let mut ast = Box::new(INSTANCE_INIT);
+        let mut a = Trace::default();
+        let mut b = Trace::default();
+        let fi = fn_find_name(&src, &m, &c, "main");
+        assert_eq!(
+            call(&src, &m, &c, &mut ast, &mut a, "main", &[], FUEL),
+            SR_OK
+        );
+        assert_eq!(vm.call(fi, &[], FUEL, &mut b), SR_OK);
+        assert_eq!(a, b);
+        let (ok, out) = native(
+            name,
+            &format!(
+                r#"{src}
+            fn print_u64(x:u64) {{println!("{{x}}")}}
+            fn print_bool(x:bool) {{println!("{{x}}")}}"#
+            ),
+        );
+        assert!(ok);
+        for engine in ["ast", "bytecode"] {
+            let got = Command::new(env!("CARGO_BIN_EXE_rustic-script"))
+                .args(["run", &file, "--engine", engine])
+                .output()
+                .unwrap();
+            assert!(got.status.success());
+            assert_eq!(String::from_utf8(got.stdout).unwrap(), out);
+        }
+    }
+}
+
+#[test]
+fn unsupported_before_any_effect() {
+    let dir = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
+    let file = dir.join("vm_unsupported.rs");
+    std::fs::write(
+        &file,
+        "fn main() { print_u64(42); }\nfn unused() { let a = [1u64, 2]; }",
+    )
+    .unwrap();
+    for cmd in ["run", "bench"] {
+        let out = Command::new(env!("CARGO_BIN_EXE_rustic-script"))
+            .args([cmd, "--engine", "bytecode"])
+            .arg(&file)
+            .arg("test")
+            .output()
+            .unwrap();
+        let err = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(out.status.code(), Some(1));
+        assert!(err.contains("unsupported") && err.contains(":2:"), "{err}");
+        assert!(out.stdout.is_empty());
+    }
+}
+
+#[test]
+fn nested_for_and_inferred_locals() {
+    compare(
+        "nested",
+        r#"
+        fn demo(x:u64) -> u64 {
+            let mut n = 0;
+            for k in 254u8..=255 {
+                for j in 0u64..x {
+                    if j == 1 { continue; }
+                    if j == 2 { break; }
+                    n += 1;
+                    if j == x - 1 { return n as u64 + k as u64; }
+                }
+            }
+            n as u64
+        }"#,
+        &[(0, 0), (1, 0), (6, 0)],
+    );
+}
+
+#[test]
+fn rejects_bad_slot_and_type() {
+    let src = "fn identity(x:u64) -> u64 { x }";
+    let (m, mut c) = checked(src, &EMPTY_API);
+    let load = m.nodes[..m.node_n]
+        .iter()
+        .position(|n| n.kind == ast::N_NAME)
+        .unwrap();
+    let mut code = [EMPTY; 16];
+    let slot = c.res[load];
+    c.res[load] = FRAME_MAX + 1;
+    let err = compile(&m, &c, &EMPTY_API, &mut code).err().unwrap();
+    assert_eq!(&src[err.lo as usize..err.hi as usize], "x");
+    c.res[load] = slot;
+    c.ty[load] = TY_BOOL;
+    assert!(compile(&m, &c, &EMPTY_API, &mut code).is_err());
+}
+
+#[test]
+fn cli_rejects_bad_selection() {
+    for flags in [
+        &["--engine"][..],
+        &["--engine=vm"],
+        &["--engine", "ast", "--engine=bytecode"],
+    ] {
+        let out = Command::new(env!("CARGO_BIN_EXE_rustic-script"))
+            .args(["run", "tests/data/host.rs", "test"])
+            .args(flags)
+            .output()
+            .unwrap();
+        assert_eq!(out.status.code(), Some(2));
+        assert!(out.stdout.is_empty());
+    }
+}

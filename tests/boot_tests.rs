@@ -1,3 +1,6 @@
+#[cfg(feature = "bytecode")]
+#[path = "support/differential.rs"]
+mod differential;
 
 mod common;
 

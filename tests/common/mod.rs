@@ -3,6 +3,7 @@ use std::io::Write as _;
 use std::process::{Command, Stdio};
 
 use rustic_script::apis::{BOOT_API, BOOT_WORDS};
+#[cfg(not(feature = "bytecode"))]
 use rustic_script::machine::{Instance, INSTANCE_INIT};
 use rustic_script::platform::{Platform, SrErr, SR_OK};
 use rustic_script::{CHK_INIT, MEM_INIT};
@@ -117,8 +118,12 @@ pub fn interp_boot(src: &str, input: &[u8]) -> (Vec<u8>, bool) {
             d.code, d.span.lo, d.span.hi
         );
     }
+    #[cfg(not(feature = "bytecode"))]
     let mut inst: Box<Instance> = Box::new(INSTANCE_INIT);
     let mut host = BootHost::new(input);
+    #[cfg(feature = "bytecode")]
+    let e = crate::differential::compare("seed", src, &mem, &chk, &BOOT_API, &mut host, 500_000_000);
+    #[cfg(not(feature = "bytecode"))]
     let e = rustic_script::call(src, &mem, &chk, &mut inst, &mut host, "main", &[], 500_000_000);
     (host.out, e != SR_OK)
 }

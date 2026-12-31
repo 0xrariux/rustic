@@ -11,5 +11,7 @@ jobs:
       - run: cargo build --release
       - run: cargo test --workspace
       - run: cargo test --workspace --release
+      - run: cargo test --workspace --features bytecode
+      - run: cargo test --workspace --release --features bytecode
       - run: sh self/regenerate.sh && git diff --exit-code -- self
       - run: sh scripts/check-host-bootstrap.sh

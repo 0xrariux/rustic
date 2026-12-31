@@ -1,3 +1,6 @@
+#[cfg(feature = "bytecode")]
+#[path = "support/differential.rs"]
+mod differential;
 
 #[allow(dead_code)] // Only the two seed runner helpers are used in this binary.
 mod common;
@@ -6,6 +9,7 @@ use std::fmt::Write as _;
 use std::process::Command;
 
 use rustic_script::apis::TEST_API;
+#[cfg(not(feature = "bytecode"))]
 use rustic_script::machine::{Instance, INSTANCE_INIT};
 use rustic_script::platform::{Platform, SrErr, SR_OK};
 use rustic_script::{Chk, CHK_INIT, MEM_INIT};
@@ -438,7 +442,7 @@ impl<'a> Platform for PrintHost<'a> {
     }
 }
 
-fn interp(src: &str) -> (String, bool) {
+fn interp(_name: &str, src: &str) -> (String, bool) {
     let mut mem = Box::new(MEM_INIT);
     let mut chk = Box::new(CHK_INIT);
     let ok = rustic_script::check_source(src, &mut mem, &mut chk, &TEST_API);
@@ -449,11 +453,15 @@ fn interp(src: &str) -> (String, bool) {
             d.code, d.span.lo, d.span.hi
         );
     }
+    #[cfg(not(feature = "bytecode"))]
     let mut inst: Box<Instance> = Box::new(INSTANCE_INIT);
     let mut host = PrintHost {
         chk: &chk,
         out: String::new(),
     };
+    #[cfg(feature = "bytecode")]
+    let e = crate::differential::compare(_name, src, &mem, &chk, &TEST_API, &mut host, 100_000_000);
+    #[cfg(not(feature = "bytecode"))]
     let e = rustic_script::call(src, &mem, &chk, &mut inst, &mut host, "main", &[], 100_000_000);
     (host.out, e != SR_OK)
 }
@@ -498,7 +506,7 @@ fn compiled(name: &str, src: &str) -> (String, bool) {
 
 fn fuzz_batch(seed: u64, n_cases: usize) {
     let src = gen_batch(seed, n_cases);
-    let (iout, itrap) = interp(&src);
+    let (iout, itrap) = interp("generated", &src);
     let (cout, ctrap) = compiled(&format!("s{seed}"), &src);
     if iout != cout || itrap != ctrap {
 
@@ -783,5 +791,5 @@ fn f32_generated_bits() {
         writeln!(src, "print_u64(({mantissa}e{exp}f32 {op} 1.125).to_bits() as u64);").unwrap();
     }
     src.push_str("}\n");
-    assert_eq!(interp(&src), compiled("f32_generated", &src));
+    assert_eq!(interp("f32_generated", &src), compiled("f32_generated", &src));
 }

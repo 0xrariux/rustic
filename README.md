@@ -28,6 +28,17 @@ L’exemple vérifie que le déplacement de `Point` donne 42. Il se termine sile
 | `cargo run --release -- bench tests/data/hvac.rs hvac 20000` | Appeler `tick` avec des capteurs simulés |
 | `cargo run --release -- emit tests/seed/recurse.rs boot > target/recurse.img` | Produire une image pour `sr1i` |
 
+## Branche expérimentale
+
+Sur `experiment/bytecode`, la fonctionnalité Cargo `bytecode` ajoute une VM à pile pour les scripts scalaires. Le moteur AST reste le choix par défaut. Les deux commandes suivantes doivent produire les mêmes neuf lignes.
+
+```sh
+cargo run --features bytecode -- run tests/data/host.rs test --engine ast
+cargo run --features bytecode -- run tests/data/host.rs test --engine bytecode
+```
+
+La VM rejette les fonctionnalités absentes avant les appels hôtes, y compris les structures de `Point` et les énumérations de HVAC. Le [guide du prototype](docs/bytecode.md) décrit les limites, la réutilisation d’un programme compilé et les essais avec ou sans la fonctionnalité. Les [mesures comparatives](docs/benchmarks.md) donnent les coûts de compilation, les seuils par scénario et les tailles en mémoire.
+
 ## Intégration
 
 La bibliothèque conserve `#![no_std]`, `#![forbid(unsafe_code)]`, des tableaux de taille fixe et zéro dépendance. L’hôte fournit les espaces de travail. `Mem` contient les jetons, les nœuds et les diagnostics. `Chk` contient les types, les résolutions et les valeurs. L’hôte peut choisir de les placer sur le tas comme dans le CLI. Prévoir une pile suffisante pour leur initialisation en debug.

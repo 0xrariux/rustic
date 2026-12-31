@@ -679,3 +679,59 @@ fn immediate_rhs_preserves_all_bits_overflow_and_budget() {
     assert_eq!(vm.remaining(), 0);
     assert_eq!(vm.result(), &[0x8000000000000002]);
 }
+
+#[test]
+fn resize_and_reuse_after_failed_lowering() {
+    let large = r#"
+        const A:[u64;512]=[42;512];
+        fn take(a:[u64;512])->u64 { a[511] }
+        fn main() { print_u64(take(A)); }
+    "#;
+    let (mut m, mut c) = checked(large, &TEST_API);
+    let mut code = vec![EMPTY; initial_capacity(&m, &c)];
+    let error = compile(&m, &c, &TEST_API, &mut code).err().unwrap();
+    assert!(error.out_of_space() && error.lo < error.hi);
+    code.resize(code_capacity(&m, &c), EMPTY);
+    let mut stack = Box::new(STACKS_INIT);
+    let mut host = Trace::default();
+    for (source, api) in [
+        (large, &TEST_API),
+        ("fn f(b:bool)->bool{!b}", &EMPTY_API),
+        ("fn bad(){let x:bool = 5;}", &EMPTY_API),
+        ("fn f(x:u32)->u32{let p=&x; p+1}", &EMPTY_API),
+        (large, &TEST_API),
+    ] {
+        if !check_source(source, &mut m, &mut c, api) {
+            assert!(source.contains("bad"));
+            assert!(compile(&m, &c, api, &mut code).is_err());
+            continue;
+        }
+        let p = compile(&m, &c, api, &mut code).unwrap();
+        let mut vm = Vm::new(&p, &mut stack);
+        if source == large {
+            assert_eq!(vm.call(1, &[], FUEL, &mut host), SR_OK);
+        } else {
+            assert_eq!(vm.start(1, &[], FUEL), RAN_TRAP);
+            assert_eq!(vm.trap.code, E_T_NO_ENTRY);
+            if source.contains("bool") {
+                assert_eq!(vm.start(0, &[2], FUEL), RAN_TRAP);
+                assert_eq!(vm.start(0, &[1], FUEL), RAN_DONE);
+                assert_eq!(vm.result(), &[0]);
+            } else {
+                assert_eq!(vm.start(0, &[41], FUEL), RAN_DONE);
+                assert_eq!(vm.result(), &[42]);
+            }
+        }
+    }
+    assert_eq!(host.0, [(1, vec![42]), (1, vec![42])]);
+    let path = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("vm_resize.rs");
+    std::fs::write(&path, large).unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_rustic-script"))
+        .arg("run")
+        .arg(path)
+        .args(["test", "--engine", "bytecode"])
+        .output()
+        .unwrap();
+    assert!(out.status.success());
+    assert_eq!(out.stdout, b"42\n");
+}

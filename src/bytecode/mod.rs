@@ -78,6 +78,7 @@ fn aggregate(t: u16) -> bool {
 }
 
 impl Instruction {
+    #[inline]
     fn effect(self) -> (usize, usize) {
         use Op::*;
         let n = self.extra as usize;
@@ -116,31 +117,40 @@ pub struct CompileError {
     pub reason: &'static str,
 }
 
-#[derive(Clone, Copy, Default)]
-struct Entry {
-    pc: u32,
-    frame: u16,
-    args: u16,
+impl CompileError {
+    pub fn out_of_space(&self) -> bool {
+        self.reason == CAPACITY
+    }
+}
+const CAPACITY: &str = "bytecode instruction capacity exceeded";
+
+/// Cheap first reservation for growable host buffers. Retry with
+/// code_capacity on out_of_space. No instruction is run during compilation.
+pub fn initial_capacity(mem: &Mem, chk: &Chk) -> usize {
+    mem.node_n + 2 * chk.fn_n
 }
 
-/// Bounded reservation used by the CLI and the differential harness. Arrays
-/// may occupy many slots despite a short spelling. Keep the original absolute
-/// code limit even for a script with many uses of a large aggregate constant.
+/// Space for one header per function and one record per ordinary node.
+/// Control flow, flattened ABI layouts and constants can emit extra records.
 /// Embedders may supply any buffer length and handle a capacity diagnostic.
 pub fn code_capacity(mem: &Mem, chk: &Chk) -> usize {
-    let mut count = 4 * mem.node_n + chk.fn_n;
-    if chk.arr_n != 0 || chk.struct_n != 0 {
-        for (i, n) in mem.nodes[..mem.node_n].iter().enumerate() {
-            if n.kind == N_PARAM
-                || (n.kind == N_CALL && chk.res[i] & RES_HOST != 0)
-                || (n.kind == N_NAME && chk.res[i] & RES_CONST != 0)
-            {
-                let t = chk.ty[i];
-                if aggregate(t) {
-                    count = count.saturating_add(chk.size_of(t) as usize);
-                }
+    let mut count = initial_capacity(mem, chk);
+    for (i, n) in mem.nodes[..mem.node_n].iter().enumerate() {
+        count = count.saturating_add(match n.kind {
+            N_FOR => 12,
+            N_IF | N_WHILE | N_DOT | N_INDEX | N_METHOD => 1,
+            N_BINARY if matches!(n.x, OP_AND | OP_OR) => 2,
+            N_ARM => 2,
+            N_PAT_INT | N_PAT_BYTE | N_PAT_ENUM | N_PAT_CONST | N_PAT_BOOL | N_PAT_STR => 2,
+            N_PARAM => chk.size_of(chk.ty[i]).saturating_sub(1) as usize,
+            N_CALL if chk.res[i] & RES_HOST != 0 && aggregate(chk.ty[i]) => {
+                chk.size_of(chk.ty[i]) as usize
             }
-        }
+            N_NAME if chk.res[i] & RES_CONST != 0 && aggregate(chk.ty[i]) => {
+                chk.size_of(chk.ty[i]).saturating_sub(1) as usize
+            }
+            _ => 0,
+        });
     }
     count.min(4 * crate::CAP_NODES + CAP_FNS)
 }
@@ -149,8 +159,8 @@ pub fn code_capacity(mem: &Mem, chk: &Chk) -> usize {
 /// Resolve public entry indices with fn_find_name before recycling the checker.
 pub struct Program<'a> {
     code: &'a [Instruction],
-    entries: [Entry; CAP_FNS],
-    functions: usize,
+    // Non-executable prefix, kept separate from all jump destinations.
+    entries: &'a [Instruction],
     strings: usize,
     descriptors: usize,
 }
@@ -165,7 +175,7 @@ impl Program<'_> {
     }
     /// Total bytes used in the code buffer, including ABI descriptors.
     pub fn code_bytes(&self) -> usize {
-        core::mem::size_of_val(self.code)
+        core::mem::size_of_val(self.code) + core::mem::size_of_val(self.entries)
     }
 }
 

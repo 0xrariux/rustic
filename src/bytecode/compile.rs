@@ -43,6 +43,21 @@ pub fn compile<'a>(
     api: &HostDef,
     code: &'a mut [Instruction],
 ) -> Result<Program<'a>> {
+    // The immutable entry table lives in the caller's buffer. Only active
+    // entries are written, and returning Program never copies a capacity.
+    let first = mem.node(mem.root_first);
+    if mem.diag_n != 0 || mem.overflow || chk.fn_n > CAP_FNS || chk.fn_n > code.len() {
+        return Err(CompileError {
+            lo: first.lo,
+            hi: first.hi,
+            reason: if chk.fn_n > code.len() {
+                CAPACITY
+            } else {
+                INVALID
+            },
+        });
+    }
+    let (entries, code) = code.split_at_mut(chk.fn_n);
     let mut c = Compiler {
         mem,
         chk,
@@ -57,9 +72,6 @@ pub fn compile<'a>(
         ret: TY_UNIT,
         jumps: NO_LOOP,
     };
-    if mem.diag_n != 0 || mem.overflow || chk.fn_n > CAP_FNS {
-        return Err(c.error(mem.root_first, INVALID));
-    }
     let mut item = mem.root_first;
     while item != NODE_NIL {
         let n = mem.node(item);
@@ -70,7 +82,6 @@ pub fn compile<'a>(
         }
         item = n.link;
     }
-    let mut entries = [Entry::default(); CAP_FNS];
     for (fi, f) in chk.fns[..chk.fn_n].iter().enumerate() {
         c.frame = f.frame as usize;
         if c.frame > c.vars.len() || !supported(f.ret) {
@@ -99,10 +110,12 @@ pub fn compile<'a>(
             return Err(c.error(f.node, INVALID));
         }
         let start = c.pc;
-        entries[fi] = Entry {
-            pc: start as u32,
-            frame: f.frame as u16,
-            args: (start - params) as u16,
+        entries[fi] = Instruction {
+            op: Op::Slot,
+            arg: start as u32,
+            extra: f.frame,
+            height: (start - params) as u16,
+            ..EMPTY
         };
         let body = mem.node(f.node).e;
         c.value(body, f.ret)?;
@@ -112,7 +125,6 @@ pub fn compile<'a>(
     Ok(Program {
         code: &c.code[..c.pc],
         entries,
-        functions: chk.fn_n,
         strings: chk.str_n,
         descriptors: c.descriptors,
     })
@@ -139,8 +151,10 @@ impl Compiler<'_, '_> {
     }
 
     fn width(&self, t: u16) -> usize {
-        if t == TY_NEVER {
+        if t == TY_NEVER || t == TY_UNIT {
             0
+        } else if scalar(t) {
+            1
         } else {
             self.chk.size_of(t) as usize
         }
@@ -162,7 +176,7 @@ impl Compiler<'_, '_> {
 
     fn emit(&mut self, node: u32, op: Op, ty: u16, arg: u32) -> Result<u32> {
         if self.pc >= self.code.len() {
-            return Err(self.error(node, "bytecode instruction capacity exceeded"));
+            return Err(self.error(node, CAPACITY));
         }
         let n = self.mem.node(node);
         let ins = Instruction {

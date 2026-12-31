@@ -359,6 +359,12 @@ pub const CHK_INIT: Chk = Chk {
 
 impl Chk {
     pub fn reset(&mut self) {
+        self.reset_nodes(CAP_NODES);
+    }
+
+    // Only the parsed prefix is reachable. bin_operand initializes both
+    // columns itself when it appends a synthetic dereference operand.
+    fn reset_nodes(&mut self, nodes: usize) {
 
         self.struct_n = 0;
         self.enum_n = 0;
@@ -380,7 +386,7 @@ impl Chk {
         self.in_const = false;
         self.sizing_done = false;
         let mut i = 0;
-        while i < CAP_NODES {
+        while i < nodes {
             self.ty[i] = TY_ERR;
             self.res[i] = 0;
             i += 1;
@@ -569,7 +575,7 @@ fn ndiag(mem: &mut Mem, code: u16, n: Node, a: u32, b: u32) {
 /// Returns true if there were no errors.
 pub fn check(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef) -> bool {
     let before = mem.diag_n;
-    chk.reset();
+    chk.reset_nodes(mem.node_n);
 
     let mut h = 0;
     while h < host.structs.len() {

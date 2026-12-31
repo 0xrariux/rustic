@@ -96,16 +96,23 @@ impl Checked<'_> {
             #[cfg(feature = "bytecode")]
             Engine::Bytecode => {
                 let start = std::time::Instant::now();
-                let capacity = bc::code_capacity(self.mem, self.chk);
+                let mut capacity = bc::initial_capacity(self.mem, self.chk);
                 let mut instructions = vec![bc::EMPTY; capacity];
                 let alloc = start.elapsed();
                 let start = std::time::Instant::now();
-                let program = bc::compile(self.mem, self.chk, self.api, &mut instructions)
-                    .unwrap_or_else(|e| {
-                        let (line, col, text) = locate(self.src, e.lo);
-                        eprintln!("{}:{line}:{col}: bytecode: {}\n{text}", self.path, e.reason);
-                        exit(1);
-                    });
+                let program = match bc::compile(self.mem, self.chk, self.api, &mut instructions) {
+                    Err(e) if e.out_of_space() => {
+                        capacity = bc::code_capacity(self.mem, self.chk);
+                        instructions.resize(capacity, bc::EMPTY);
+                        bc::compile(self.mem, self.chk, self.api, &mut instructions)
+                    }
+                    result => result,
+                }
+                .unwrap_or_else(|e| {
+                    let (line, col, text) = locate(self.src, e.lo);
+                    eprintln!("{}:{line}:{col}: bytecode: {}\n{text}", self.path, e.reason);
+                    exit(1);
+                });
                 let generation = start.elapsed();
                 let mut stacks = Box::new(bc::STACKS_INIT);
                 let mut vm = Runner::Bytecode(bc::Vm::new(&program, &mut stacks));

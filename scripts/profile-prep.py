@@ -26,6 +26,8 @@ def build(path, repeat):
             'feature="bytecode"', path/'src/lib.rs', '-o', lib], check=True)
     exe = path / ('repeat' if repeat else 'normal')
     flags = ['--cfg', 'repeat_validation'] if repeat else []
+    if 'pub fn initial_capacity(' in (path/'src/bytecode/mod.rs').read_text():
+        flags.extend(['--cfg', 'growable'])
     sp.run([*rust, 'scripts/profile-prep.rs', '--extern', f'rustic_script={lib}',
             *flags, '-o', exe], check=True)
     return exe

@@ -108,12 +108,12 @@ impl<'a> Vm<'a> {
         self.trap = DIAG_NONE;
         self.trap_msg = NODE_NIL;
         let prog = self.program;
-        if fi >= prog.functions {
+        if fi >= prog.entries.len() {
             return self.fail(E_T_NO_ENTRY, SPAN_NONE);
         }
         let entry = prog.entries[fi];
-        let pc = entry.pc as usize;
-        if args.len() != entry.args as usize {
+        let pc = entry.arg as usize;
+        if args.len() != entry.height as usize {
             return self.fail(E_T_HOST, prog.code[pc].span);
         }
         for (&v, &slot) in args.iter().zip(&prog.code[pc - args.len()..pc]) {
@@ -121,7 +121,7 @@ impl<'a> Vm<'a> {
                 return self.fail(E_T_HOST, slot.span);
             }
         }
-        let end = entry.frame as usize;
+        let end = entry.extra as usize;
         self.buf.locals[..args.len()].copy_from_slice(args);
         self.buf.locals[args.len()..end].fill(0);
         self.frame.end = end;
@@ -180,7 +180,7 @@ impl<'a> Vm<'a> {
 
     /// Pump the same Platform interface as the tree interpreter.
     pub fn call(&mut self, fi: usize, args: &[u64], fuel: u64, host: &mut dyn Platform) -> SrErr {
-        if fi >= self.program.functions {
+        if fi >= self.program.entries.len() {
             self.start(fi, args, fuel);
             return SR_E_LINK;
         }
@@ -393,7 +393,7 @@ impl<'a> Vm<'a> {
                 }
                 Call(argc) => {
                     let fp = self.frame.end;
-                    let end = fp + program.entries[arg].frame as usize;
+                    let end = fp + program.entries[arg].extra as usize;
                     if self.depth == CALL_DEPTH_MAX || end > CAP_FRAME_MEM {
                         return self.fail(E_T_STACK, ins.span);
                     }
@@ -404,7 +404,7 @@ impl<'a> Vm<'a> {
                     self.buf.locals[fp + argc as usize..end].fill(0);
                     self.sp = base;
                     self.frame = Frame {
-                        pc: program.entries[arg].pc as usize,
+                        pc: program.entries[arg].arg as usize,
                         fp,
                         base,
                         end,

@@ -3216,6 +3216,7 @@ pub const RES_CONST: u32 = 0x8000_0000;
 pub const RES_HOST: u32 = 0x8000_0000;
 pub const RES_MASK: u32 = 0x7FFF_FFFF;
 
+pub const RES_BIN_BORROW: u32 = 1;
 pub const RES_MPLACE: u32 = 0x4000_0000;
 pub const RES_MFN_MASK: u32 = 0x3FFF_FFFF;
 
@@ -5633,15 +5634,59 @@ fn ck_ex(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef, node: u32, ex
     t
 }
 
+// Lower only the shared-reference implementations of primitive operators.
+// A fresh &expr can use expr directly, including literal temporaries. For
+// reference variables insert an ordinary typed dereference at the use site.
+fn bin_operand(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef,
+               id: u32, guide: u16, by_ref: &mut bool) -> u16 {
+    let n = mem.node(id);
+    if n.kind == N_REFOF && n.x & FLAG_MUT == 0 {
+        let mut inner = mem.node(n.e);
+        inner.link = n.link;
+        mem.nodes[id as usize] = inner;
+        *by_ref = true;
+        return ck_expr(src, mem, chk, host, id, guide);
+    }
+    let ty = ck_expr(src, mem, chk, host, id, guide);
+    if !ty_is_ref(ty) {
+        return ty;
+    }
+    let r = chk.rinfo(ty);
+    if r.mutable != 0 {
+        ndiag(mem, E_BAD_OPERAND, n, 0, ty as u32);
+        return TY_ERR;
+    }
+    let mut deref = nd(N_DEREF, n.lo, n.hi);
+    deref.e = mem.push_node(n);
+    if deref.e == NODE_NIL {
+        return TY_ERR;
+    }
+    chk.ty[deref.e as usize] = ty;
+    chk.res[deref.e as usize] = chk.res[id as usize];
+    deref.link = n.link;
+    mem.nodes[id as usize] = deref;
+    chk.ty[id as usize] = r.pointee;
+    chk.res[id as usize] = 0;
+    *by_ref = true;
+    r.pointee
+}
+
 // Unify binary operands with literal adaptation. Returns operand type.
-fn ck_operands(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef, at: Node,
+fn ck_operands(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef, node: u32, at: Node,
                lhs: u32, rhs: u32, guide: u16) -> u16 {
-    let l = ck_expr(src, mem, chk, host, lhs, guide);
+    let mut lr = false;
+    let mut rr = false;
+    let l = bin_operand(src, mem, chk, host, lhs, guide, &mut lr);
+    if lr { chk.res[node as usize] = RES_BIN_BORROW; }
     if l == TY_ERR {
         return TY_ERR;
     }
     let rguide = if l == TY_INTLIT { guide } else { l };
-    let r = ck_expr(src, mem, chk, host, rhs, rguide);
+    let r = bin_operand(src, mem, chk, host, rhs, rguide, &mut rr);
+    if at.x >= OP_EQ && lr != rr {
+        ndiag(mem, E_TYPE_MISMATCH, at, l as u32, r as u32);
+        return TY_ERR;
+    }
     if r == TY_ERR {
         return TY_ERR;
     }
@@ -5841,7 +5886,9 @@ fn ck_expr_inner(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef, node:
                 return TY_BOOL;
             }
             if op == OP_SHL || op == OP_SHR {
-                let l = ck_expr(src, mem, chk, host, n.d, expected);
+                let mut by_ref = false;
+                let l = bin_operand(src, mem, chk, host, n.d, expected, &mut by_ref);
+                if by_ref { chk.res[i] = RES_BIN_BORROW; }
                 if l == TY_ERR {
                     return TY_ERR;
                 }
@@ -5857,7 +5904,7 @@ fn ck_expr_inner(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef, node:
                     ndiag(mem, E_BAD_OPERAND, n, op as u32, l as u32);
                     return TY_ERR;
                 }
-                let r = ck_expr(src, mem, chk, host, n.e, TY_ANY);
+                let r = bin_operand(src, mem, chk, host, n.e, TY_ANY, &mut by_ref);
                 if r == TY_ERR {
                     return TY_ERR;
                 }
@@ -5871,7 +5918,7 @@ fn ck_expr_inner(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef, node:
             let is_cmp = op == OP_EQ || op == OP_NE || op == OP_LT || op == OP_LE
                 || op == OP_GT || op == OP_GE;
             let guide = if is_cmp { TY_ANY } else { expected };
-            let t = ck_operands(src, mem, chk, host, n, n.d, n.e, guide);
+            let t = ck_operands(src, mem, chk, host, node, n, n.d, n.e, guide);
             if t == TY_ERR {
                 return TY_ERR;
             }

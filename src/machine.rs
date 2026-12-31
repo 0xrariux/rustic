@@ -554,7 +554,13 @@ fn step(mem: &Mem, chk: &Chk, inst: &mut Instance) {
                 }
                 return;
             }
-            let b = vpop(inst);
+            let b = if ty_is_128(chk.ty[n.e as usize]) {
+                // A shift count may be wider than its left operand.
+                let count = vpop128(inst);
+                if count > u64::MAX as u128 { u64::MAX } else { count as u64 }
+            } else {
+                vpop(inst)
+            };
             let a = vpop(inst);
             let mut err = CeErr { any: false };
             let r = ce_bin(n.x, a, b, ot, &mut err);

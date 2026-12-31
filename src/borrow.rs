@@ -76,9 +76,6 @@ struct Pass<'a> {
 }
 
 pub(crate) fn validate(mem: &mut Mem, chk: &Chk) {
-    if chk.ref_n == 0 && chk.slice_n == 0 {
-        return;
-    }
     let mut pass = Pass {
         mem,
         chk,
@@ -380,8 +377,15 @@ impl Pass<'_> {
                 }
             }
             N_BINARY => {
-                self.expr(n.d);
+                let base = self.count;
+                if self.res(id) == RES_BIN_BORROW {
+                    let p = self.place(n.d);
+                    self.retain(p, n.d, NONE, false, false);
+                } else {
+                    self.expr(n.d);
+                }
                 self.expr(n.e);
+                self.count = base;
             }
             N_UNARY | N_EXPR_STMT | N_ARM => {
                 self.expr(n.e);

@@ -2132,3 +2132,43 @@ fn ticket2_reference_provenance() {
     rejected("via_call", "fn id(x: &i64) -> &i64 { x } fn bad(p: &i64) -> &i64 { let x = 1i64; id(&x) }",
              E_REF_ESCAPES, "E0515");
 }
+
+#[test]
+fn ticket4_forward() {
+    parity("forward", r#"
+        fn f(a: &u32, b: &u32) -> u32 { a + b }
+        fn left(a: &u32, b: u32) -> u32 { a + b }
+        fn right(a: u32, b: &u32) -> u32 { a + b }
+        fn main() {
+            let a = 20u32;
+            let b = 22u32;
+            print_u64(f(&a, &b) as u64);
+            print_u64(left(&a, b) as u64);
+            print_u64(right(a, &b) as u64);
+            print_u64((&22u32 - &20u32) as u64);
+            print_u64((&b * a / &b % &b) as u64);
+            print_u64(((&a | &b) ^ (a & &b)) as u64);
+            let shift = 2u8;
+            print_u64(((&a << &shift) >> &shift) as u64);
+            print_bool(&a < &b);
+            print_bool(&a == &b);
+            let t = true;
+            print_bool(&t ^ false);
+            let x = 1.5f64;
+            print_f64(3.0 / &x);
+            let w = 3u128;
+            print_u64((&w * &w) as u64);
+            print_u64((&a << &w) as u64);
+        }
+    "#);
+}
+
+#[test]
+fn ticket4_rejections() {
+    rejected("forward_conflict", "fn f() { let mut x = 1i64; let y = &x + { x = 0; x }; }", E_BORROW_CONFLICT, "E0506");
+    rejected("mut_op", "fn f(a: u32, b: &mut u32) -> u32 { a + b }", E_BAD_OPERAND, "E0277");
+    rejected("mixed_op", "fn f(a: u32, b: &i32) -> u32 { a + b }", E_TYPE_MISMATCH, "E0277");
+    rejected("mixed_cmp", "fn f(a: u32, b: &u32) -> bool { a == b }", E_TYPE_MISMATCH, "E0308");
+    rejected("short_ref", "fn f(a: bool, b: &bool) -> bool { a && b }", E_TYPE_MISMATCH, "E0308");
+    rejected("no_auto", "fn f(a: &u32) -> u32 { a }", E_TYPE_MISMATCH, "E0308");
+}

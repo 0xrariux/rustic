@@ -28,16 +28,22 @@ L’exemple vérifie que le déplacement de `Point` donne 42. Il se termine sile
 | `cargo run --release -- bench tests/data/hvac.rs hvac 20000` | Appeler `tick` avec des capteurs simulés |
 | `cargo run --release -- emit tests/seed/recurse.rs boot > target/recurse.img` | Produire une image pour `sr1i` |
 
-## Branche expérimentale
+## Jalon 3 sur la branche expérimentale
 
-Sur `experiment/bytecode`, la fonctionnalité Cargo `bytecode` ajoute une VM à pile pour les scripts scalaires. Le moteur AST reste le choix par défaut. Les deux commandes suivantes doivent produire les mêmes neuf lignes.
+La branche `experiment/bytecode-m3` apporte une VM à pile avec structures, tableaux fixes, emprunts, énumérations et `match`. La fonctionnalité Cargo `bytecode` est facultative. L’AST reste le choix par défaut. La branche `experiment/bytecode` garde la version et les mesures du jalon 2.
 
 ```sh
-cargo run --features bytecode -- run tests/data/host.rs test --engine ast
-cargo run --features bytecode -- run tests/data/host.rs test --engine bytecode
+cargo build --release --features bytecode
+for engine in ast bytecode
+do
+    target/release/rustic-script run examples/demo.rs none --engine "$engine"
+    target/release/rustic-script run tests/data/hvac.rs hvac --engine "$engine"
+done
+cargo test --workspace --features bytecode
+python3 scripts/bench-bytecode.py --baseline docs/bytecode.csv
 ```
 
-La VM rejette les fonctionnalités absentes avant les appels hôtes, y compris les structures de `Point` et les énumérations de HVAC. Le [guide du prototype](docs/bytecode.md) décrit les limites, la réutilisation d’un programme compilé et les essais avec ou sans la fonctionnalité. Les [mesures comparatives](docs/benchmarks.md) donnent les coûts de compilation, les seuils par scénario et les tailles en mémoire.
+`Point` vérifie le résultat 42 et se termine silencieusement. La simulation HVAC appelle `init` puis `tick` et affiche `tick returned [3, 0, 1], host calls 4`. Elle ne pilote aucun équipement. Le [guide de la VM](docs/bytecode.md) présente la séparation de la mémoire, les limites et la comparaison de 1 590 appels HVAC avec Rust natif. Les [mesures](docs/benchmarks.md) donnent les régressions observées et les seuils de rentabilité.
 
 ## Intégration
 

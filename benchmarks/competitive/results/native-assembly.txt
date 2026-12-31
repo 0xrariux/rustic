@@ -1,0 +1,137 @@
+cargo rustc --release --no-default-features --locked --offline --bin bench-native -- --emit=asm
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+SHA-256 du binaire chronométré 85bc222e3e3454feea3069a6e1994478ff4de9f9cc58aebccfaf588e3b0cb34e
+
+Entier
+	mov	w10, #109
+	mov	x27, #58087
+	movk	x27, #34455, lsl #16
+	movk	x27, #32880, lsl #32
+	movk	x27, #32775, lsl #48
+mov	w11, #65521
+LBB18_52:
+	ldr	x13, [x19, x9, lsl #3]
+	mov	w12, #89
+LBB18_53:
+	madd	x13, x13, x10, x12
+	smulh	x14, x13, x27
+	add	x14, x14, x13
+	asr	x15, x14, #15
+	add	x14, x15, x14, lsr #63
+	msub	x13, x14, x11, x13
+	add	x12, x12, #1
+	cmp	x12, #189
+	b.ne	LBB18_53
+	add	x8, x13, x8
+	add	x9, x9, #1
+	cmp	x9, #256
+	b.ne	LBB18_52
+	add	x9, sp, #80
+	stp	xzr, xzr, [sp, #88]
+
+Physique
+	movi.2d	v1, #0000000000000000
+	mov	w8, #64
+LBB13_20:
+fmul	d1, d1, d8
+	fsub	d2, d9, d0
+	fmul	d2, d2, d10
+	fadd	d1, d1, d2
+	fmul	d2, d1, d11
+	fadd	d0, d0, d2
+	subs	x8, x8, #1
+	b.ne	LBB13_20
+	stp	xzr, xzr, [x25, #8]
+	str	d0, [sp, #256]
+	; InlineAsm Start
+	; InlineAsm End
+	ldp	x8, x9, [sp, #256]
+	str	x8, [sp, #144]
+	str	x9, [sp, #176]
+
+Appels séquentiels
+bl	__RNvCslN6tdIBLiKg_11competitive1h
+	bl	__RNvCslN6tdIBLiKg_11competitive1h
+	bl	__RNvCslN6tdIBLiKg_11competitive1h
+	bl	__RNvCslN6tdIBLiKg_11competitive1h
+	bl	__RNvCslN6tdIBLiKg_11competitive1h
+	bl	__RNvCslN6tdIBLiKg_11competitive1h
+	bl	__RNvCslN6tdIBLiKg_11competitive1h
+	bl	__RNvCslN6tdIBLiKg_11competitive1h
+	bl	__RNvCslN6tdIBLiKg_11competitive1h
+	str	x0, [sp, #224]
+	stp	xzr, xzr, [x22, #8]
+
+Décisions vectorisées
+	add	x1, sp, #2336
+	mov	w2, #2048
+	bl	_memcpy
+	movi.4s	v11, #19
+movi.4s	v10, #25
+	movi.4s	v9, #18
+	movi.4s	v8, #11
+	movi.2d	v0, #0000000000000000
+	add	x8, x28, #64
+	mov	w9, #256
+	movi.2d	v1, #0000000000000000
+	movi.2d	v2, #0000000000000000
+	movi.2d	v3, #0000000000000000
+LBB17_25:
+	sub	x10, x8, #64
+	ld2.4s	{ v4, v5 }, [x10]
+	sub	x10, x8, #32
+	ld2.4s	{ v6, v7 }, [x10]
+	mov	x10, x8
+	ld2.4s	{ v16, v17 }, [x10], #32
+	ld2.4s	{ v18, v19 }, [x10]
+	cmeq.4s	v20, v5, #0
+	cmeq.4s	v21, v7, #0
+	cmeq.4s	v22, v17, #0
+	cmeq.4s	v23, v19, #0
+	cmgt.4s	v24, v8, v4
+	cmgt.4s	v25, v8, v6
+	cmgt.4s	v26, v8, v16
+	cmgt.4s	v27, v8, v18
+	orn.16b	v24, v24, v20
+	orn.16b	v25, v25, v21
+	orn.16b	v26, v26, v22
+	orn.16b	v27, v27, v23
+	cmgt.4s	v28, v4, v9
+	cmgt.4s	v29, v6, v9
+	cmgt.4s	v30, v16, v9
+	cmgt.4s	v31, v18, v9
+	bic.16b	v20, v28, v20
+	bic.16b	v21, v29, v21
+	bic.16b	v22, v30, v22
+	bic.16b	v23, v31, v23
+	uqsub.4s	v28, v4, v10
+	uqsub.4s	v29, v6, v10
+	uqsub.4s	v30, v16, v10
+	uqsub.4s	v31, v18, v10
+	neg.4s	v28, v28
+	neg.4s	v29, v29
+	neg.4s	v30, v30
+	neg.4s	v31, v31
+	sub.4s	v4, v11, v4
+	sub.4s	v5, v11, v6
+	sub.4s	v6, v11, v16
+	sub.4s	v7, v11, v18
+	bit.16b	v4, v28, v20
+	and.16b	v4, v24, v4
+	bit.16b	v5, v29, v21
+	and.16b	v5, v25, v5
+	bit.16b	v6, v30, v22
+	and.16b	v6, v26, v6
+	bit.16b	v7, v31, v23
+	and.16b	v7, v27, v7
+	add.4s	v0, v4, v0
+	add.4s	v1, v5, v1
+	add.4s	v2, v6, v2
+	add.4s	v3, v7, v3
+	add	x8, x8, #128
+	subs	x9, x9, #16
+	b.ne	LBB17_25
+	add.4s	v0, v1, v0
+	add.4s	v0, v2, v0
+	add.4s	v0, v3, v0
+	addv.4s	s0, v0

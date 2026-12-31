@@ -1,0 +1,260 @@
+{
+  "batch_dec": {
+    "ast": 909,
+    "grain": 1369,
+    "lua": 22011,
+    "mimas": 7956,
+    "native": 1550280,
+    "rhai": 854,
+    "rune": 4449,
+    "vm": 2970
+  },
+  "batch_fp": {
+    "ast": 49,
+    "grain": 59,
+    "lua": 1048,
+    "mimas": 731,
+    "native": 5268,
+    "rhai": 36,
+    "rune": 159,
+    "vm": 187
+  },
+  "batch_int": {
+    "ast": 41,
+    "grain": 48,
+    "lua": 565,
+    "mimas": 554,
+    "native": 1568,
+    "rhai": 31,
+    "rune": 116,
+    "vm": 168
+  },
+  "cache256": {
+    "ast": 12,
+    "grain": 15,
+    "lua": 454,
+    "mimas": 105,
+    "native": 20268,
+    "rhai": 10,
+    "rune": 39,
+    "vm": 42
+  },
+  "cache32": {
+    "ast": 102,
+    "grain": 111,
+    "lua": 3169,
+    "mimas": 641,
+    "native": 57272,
+    "rhai": 77,
+    "rune": 280,
+    "vm": 313
+  },
+  "copy256": {
+    "ast": 12,
+    "grain": 15,
+    "lua": 282,
+    "mimas": 128,
+    "native": 12207,
+    "rhai": 10,
+    "rune": 42,
+    "vm": 42
+  },
+  "copy32": {
+    "ast": 98,
+    "grain": 111,
+    "lua": 1570,
+    "mimas": 730,
+    "native": 100549,
+    "rhai": 73,
+    "rune": 299,
+    "vm": 317
+  },
+  "decisions": {
+    "ast": 5712,
+    "grain": 3132,
+    "lua": 18072,
+    "mimas": 6968,
+    "native": 651647,
+    "rhai": 1803,
+    "rune": 5967,
+    "vm": 13137
+  },
+  "first": {
+    "ast": 900,
+    "grain": 309,
+    "lua": 3122,
+    "mimas": 1151,
+    "native": 677466,
+    "rhai": 213,
+    "rune": 804,
+    "vm": 1804
+  },
+  "first_var": {
+    "ast": 870,
+    "grain": 302,
+    "lua": 3144,
+    "mimas": 1173,
+    "native": 674329,
+    "rhai": 209,
+    "rune": 823,
+    "vm": 1856
+  },
+  "floor": {
+    "floor": 767420
+  },
+  "host1": {
+    "ast": 14232,
+    "grain": 3359,
+    "lua": 12855,
+    "mimas": 12850,
+    "native": 160911,
+    "rhai": 2651,
+    "rune": 8069,
+    "vm": 18723
+  },
+  "host9": {
+    "ast": 615,
+    "grain": 464,
+    "lua": 2976,
+    "mimas": 3384,
+    "native": 12132,
+    "rhai": 337,
+    "rune": 1362,
+    "vm": 1999
+  },
+  "hvac": {
+    "ast": 195,
+    "grain": 82,
+    "lua": 260,
+    "mimas": 186,
+    "native": 5275,
+    "rhai": 66,
+    "rune": 133,
+    "vm": 392
+  },
+  "integer": {
+    "ast": 35,
+    "grain": 48,
+    "lua": 613,
+    "mimas": 555,
+    "native": 1459,
+    "rhai": 30,
+    "rune": 48,
+    "vm": 143
+  },
+  "missing": {
+    "ast": 1238,
+    "grain": 409,
+    "lua": 2729,
+    "mimas": 951,
+    "native": 737106,
+    "rhai": 268,
+    "rune": 917,
+    "vm": 2764
+  },
+  "ok": {
+    "ast": 731,
+    "grain": 226,
+    "lua": 2972,
+    "mimas": 885,
+    "native": 603546,
+    "rhai": 187,
+    "rune": 584,
+    "vm": 1606
+  },
+  "ok_var": {
+    "ast": 724,
+    "grain": 232,
+    "lua": 3119,
+    "mimas": 856,
+    "native": 576111,
+    "rhai": 177,
+    "rune": 610,
+    "vm": 1525
+  },
+  "pass": {
+    "ast": 15471,
+    "grain": 5340,
+    "lua": 20135,
+    "mimas": 18074,
+    "native": 759493,
+    "rhai": 4225,
+    "rune": 8806,
+    "vm": 30406
+  },
+  "path": {
+    "ast": 196,
+    "grain": 81,
+    "lua": 272,
+    "mimas": 198,
+    "native": 5272,
+    "rhai": 63,
+    "rune": 137,
+    "vm": 365
+  },
+  "physics": {
+    "ast": 48,
+    "grain": 61,
+    "lua": 1081,
+    "mimas": 725,
+    "native": 5322,
+    "rhai": 37,
+    "rune": 155,
+    "vm": 195
+  },
+  "second": {
+    "ast": 754,
+    "grain": 242,
+    "lua": 3013,
+    "mimas": 923,
+    "native": 602492,
+    "rhai": 176,
+    "rune": 650,
+    "vm": 1580
+  },
+  "second_var": {
+    "ast": 731,
+    "grain": 243,
+    "lua": 3007,
+    "mimas": 933,
+    "native": 603210,
+    "rhai": 180,
+    "rune": 664,
+    "vm": 1619
+  },
+  "wide_first": {
+    "ast": 887,
+    "native": 672830,
+    "vm": 1710
+  },
+  "wide_first_var": {
+    "ast": 893,
+    "native": 672037,
+    "vm": 1693
+  },
+  "wide_missing": {
+    "ast": 1250,
+    "native": 712421,
+    "vm": 2563
+  },
+  "wide_ok": {
+    "ast": 569,
+    "native": 580360,
+    "vm": 958
+  },
+  "wide_ok_var": {
+    "ast": 719,
+    "native": 600400,
+    "vm": 1500
+  },
+  "wide_second": {
+    "ast": 724,
+    "native": 599508,
+    "vm": 1569
+  },
+  "wide_second_var": {
+    "ast": 752,
+    "native": 605678,
+    "vm": 1498
+  }
+}

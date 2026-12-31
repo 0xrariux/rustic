@@ -1,0 +1,2450 @@
+{
+  "date": "2026-12-31T15:27:49.821+00:00",
+  "harness": "47759786466fa48ae2926fff5a98358a8487ab8f",
+  "rows": [
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2240,
+        "ready": 7472,
+        "warm": 7488
+      },
+      "engine": "ast",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "chk": 431480,
+        "chk_active": 3236,
+        "host": 96,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "strings": 250
+      },
+      "peak_bytes": 7700480,
+      "repetition": 1
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2576,
+        "ready": 2624,
+        "warm": 2640
+      },
+      "engine": "lua",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 2736128,
+      "repetition": 1
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3712,
+        "ready": 4464,
+        "warm": 4688
+      },
+      "engine": "rhai",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 4849664,
+      "repetition": 1
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2240,
+        "ready": 6672,
+        "warm": 6672
+      },
+      "engine": "vm",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "capacity": 9528,
+        "chk": 431480,
+        "chk_active": 3236,
+        "code": 6816,
+        "data": 0,
+        "descriptors": 960,
+        "entries": 216,
+        "host": 96,
+        "instance": 149632,
+        "keep": 0,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "program": 64,
+        "storage": 7992,
+        "strings": 250
+      },
+      "peak_bytes": 6848512,
+      "repetition": 1
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2224,
+        "ready": 6640,
+        "warm": 6688
+      },
+      "engine": "vm",
+      "instances": 1,
+      "keep": true,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "capacity": 9528,
+        "chk": 431480,
+        "chk_active": 3236,
+        "code": 6816,
+        "data": 0,
+        "descriptors": 960,
+        "entries": 216,
+        "host": 96,
+        "instance": 149632,
+        "keep": 1,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "program": 64,
+        "storage": 7992,
+        "strings": 250
+      },
+      "peak_bytes": 6897664,
+      "repetition": 1
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 7472,
+        "ready": 9200,
+        "warm": 9360
+      },
+      "engine": "rune",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 9535488,
+      "repetition": 1
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3712,
+        "ready": 4704,
+        "warm": 4880
+      },
+      "engine": "grain",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 5013504,
+      "repetition": 1
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "ready": 2176,
+        "warm": 2176
+      },
+      "engine": "native",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 2244608,
+      "repetition": 1
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 7472,
+        "ready": 9104,
+        "warm": 9264
+      },
+      "engine": "rune",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 9371648,
+      "repetition": 1
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2240,
+        "ready": 6672,
+        "warm": 6672
+      },
+      "engine": "vm",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "capacity": 9528,
+        "chk": 431480,
+        "chk_active": 3236,
+        "code": 6816,
+        "data": 0,
+        "descriptors": 960,
+        "entries": 216,
+        "host": 96,
+        "instance": 149632,
+        "keep": 0,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "program": 64,
+        "storage": 7992,
+        "strings": 250
+      },
+      "peak_bytes": 6848512,
+      "repetition": 1
+    },
+    {
+      "checksum": [
+        3168000000,
+        0,
+        0,
+        0
+      ],
+      "current_KiB": {
+        "ready": 2160,
+        "warm": 2160
+      },
+      "engine": "floor",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 2228224,
+      "repetition": 1
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2240,
+        "ready": 6944,
+        "warm": 6960
+      },
+      "engine": "ast",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "chk": 431480,
+        "chk_active": 3236,
+        "host": 96,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "strings": 250
+      },
+      "peak_bytes": 7159808,
+      "repetition": 1
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3712,
+        "ready": 4464,
+        "warm": 4672
+      },
+      "engine": "rhai",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 4800512,
+      "repetition": 1
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3728,
+        "ready": 4720,
+        "warm": 4912
+      },
+      "engine": "grain",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 5029888,
+      "repetition": 1
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "ready": 7072,
+        "warm": 7152
+      },
+      "engine": "mimas",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 7323648,
+      "repetition": 1
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "ready": 2176,
+        "warm": 2176
+      },
+      "engine": "native",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 2260992,
+      "repetition": 2
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 7504,
+        "ready": 9168,
+        "warm": 9328
+      },
+      "engine": "rune",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 9617408,
+      "repetition": 2
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2240,
+        "ready": 6944,
+        "warm": 6960
+      },
+      "engine": "ast",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "chk": 431480,
+        "chk_active": 3236,
+        "host": 96,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "strings": 250
+      },
+      "peak_bytes": 7159808,
+      "repetition": 2
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2224,
+        "ready": 6656,
+        "warm": 6656
+      },
+      "engine": "vm",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "capacity": 9528,
+        "chk": 431480,
+        "chk_active": 3236,
+        "code": 6816,
+        "data": 0,
+        "descriptors": 960,
+        "entries": 216,
+        "host": 96,
+        "instance": 149632,
+        "keep": 0,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "program": 64,
+        "storage": 7992,
+        "strings": 250
+      },
+      "peak_bytes": 6832128,
+      "repetition": 2
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3696,
+        "ready": 4464,
+        "warm": 4704
+      },
+      "engine": "rhai",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 4833280,
+      "repetition": 2
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 7440,
+        "ready": 9184,
+        "warm": 9328
+      },
+      "engine": "rune",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 9371648,
+      "repetition": 2
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2576,
+        "ready": 2624,
+        "warm": 2640
+      },
+      "engine": "lua",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 2719744,
+      "repetition": 2
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2240,
+        "ready": 6656,
+        "warm": 6704
+      },
+      "engine": "vm",
+      "instances": 1,
+      "keep": true,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "capacity": 9528,
+        "chk": 431480,
+        "chk_active": 3236,
+        "code": 6816,
+        "data": 0,
+        "descriptors": 960,
+        "entries": 216,
+        "host": 96,
+        "instance": 149632,
+        "keep": 1,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "program": 64,
+        "storage": 7992,
+        "strings": 250
+      },
+      "peak_bytes": 6897664,
+      "repetition": 2
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2224,
+        "ready": 6656,
+        "warm": 6656
+      },
+      "engine": "vm",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "capacity": 9528,
+        "chk": 431480,
+        "chk_active": 3236,
+        "code": 6816,
+        "data": 0,
+        "descriptors": 960,
+        "entries": 216,
+        "host": 96,
+        "instance": 149632,
+        "keep": 0,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "program": 64,
+        "storage": 7992,
+        "strings": 250
+      },
+      "peak_bytes": 6848512,
+      "repetition": 2
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3712,
+        "ready": 4704,
+        "warm": 4880
+      },
+      "engine": "grain",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 5013504,
+      "repetition": 2
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3696,
+        "ready": 4432,
+        "warm": 4656
+      },
+      "engine": "rhai",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 4849664,
+      "repetition": 2
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3696,
+        "ready": 4704,
+        "warm": 4896
+      },
+      "engine": "grain",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 4997120,
+      "repetition": 2
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "ready": 7024,
+        "warm": 7104
+      },
+      "engine": "mimas",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 7192576,
+      "repetition": 2
+    },
+    {
+      "checksum": [
+        3168000000,
+        0,
+        0,
+        0
+      ],
+      "current_KiB": {
+        "ready": 2144,
+        "warm": 2144
+      },
+      "engine": "floor",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 2211840,
+      "repetition": 2
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2224,
+        "ready": 7456,
+        "warm": 7472
+      },
+      "engine": "ast",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "chk": 431480,
+        "chk_active": 3236,
+        "host": 96,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "strings": 250
+      },
+      "peak_bytes": 7700480,
+      "repetition": 2
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2240,
+        "ready": 7472,
+        "warm": 7488
+      },
+      "engine": "ast",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "chk": 431480,
+        "chk_active": 3236,
+        "host": 96,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "strings": 250
+      },
+      "peak_bytes": 7700480,
+      "repetition": 3
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 7456,
+        "ready": 9200,
+        "warm": 9344
+      },
+      "engine": "rune",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 9404416,
+      "repetition": 3
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3728,
+        "ready": 4704,
+        "warm": 4912
+      },
+      "engine": "grain",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 5013504,
+      "repetition": 3
+    },
+    {
+      "checksum": [
+        3168000000,
+        0,
+        0,
+        0
+      ],
+      "current_KiB": {
+        "ready": 2144,
+        "warm": 2144
+      },
+      "engine": "floor",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 2228224,
+      "repetition": 3
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2240,
+        "ready": 6944,
+        "warm": 6960
+      },
+      "engine": "ast",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "chk": 431480,
+        "chk_active": 3236,
+        "host": 96,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "strings": 250
+      },
+      "peak_bytes": 7159808,
+      "repetition": 3
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3712,
+        "ready": 4704,
+        "warm": 4864
+      },
+      "engine": "grain",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 5029888,
+      "repetition": 3
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3712,
+        "ready": 4480,
+        "warm": 4704
+      },
+      "engine": "rhai",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 4784128,
+      "repetition": 3
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2240,
+        "ready": 6672,
+        "warm": 6672
+      },
+      "engine": "vm",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "capacity": 9528,
+        "chk": 431480,
+        "chk_active": 3236,
+        "code": 6816,
+        "data": 0,
+        "descriptors": 960,
+        "entries": 216,
+        "host": 96,
+        "instance": 149632,
+        "keep": 0,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "program": 64,
+        "storage": 7992,
+        "strings": 250
+      },
+      "peak_bytes": 6848512,
+      "repetition": 3
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "ready": 2176,
+        "warm": 2176
+      },
+      "engine": "native",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 2260992,
+      "repetition": 3
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3728,
+        "ready": 4448,
+        "warm": 4672
+      },
+      "engine": "rhai",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 4816896,
+      "repetition": 3
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 7456,
+        "ready": 9184,
+        "warm": 9328
+      },
+      "engine": "rune",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 9535488,
+      "repetition": 3
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2224,
+        "ready": 6640,
+        "warm": 6688
+      },
+      "engine": "vm",
+      "instances": 1,
+      "keep": true,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "capacity": 9528,
+        "chk": 431480,
+        "chk_active": 3236,
+        "code": 6816,
+        "data": 0,
+        "descriptors": 960,
+        "entries": 216,
+        "host": 96,
+        "instance": 149632,
+        "keep": 1,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "program": 64,
+        "storage": 7992,
+        "strings": 250
+      },
+      "peak_bytes": 6897664,
+      "repetition": 3
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2240,
+        "ready": 6672,
+        "warm": 6672
+      },
+      "engine": "vm",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "capacity": 9528,
+        "chk": 431480,
+        "chk_active": 3236,
+        "code": 6816,
+        "data": 0,
+        "descriptors": 960,
+        "entries": 216,
+        "host": 96,
+        "instance": 149632,
+        "keep": 0,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "program": 64,
+        "storage": 7992,
+        "strings": 250
+      },
+      "peak_bytes": 6832128,
+      "repetition": 3
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2576,
+        "ready": 2624,
+        "warm": 2640
+      },
+      "engine": "lua",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 2736128,
+      "repetition": 3
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "ready": 7072,
+        "warm": 7152
+      },
+      "engine": "mimas",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 7110656,
+      "repetition": 3
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2240,
+        "ready": 6656,
+        "warm": 6704
+      },
+      "engine": "vm",
+      "instances": 1,
+      "keep": true,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "capacity": 9528,
+        "chk": 431480,
+        "chk_active": 3236,
+        "code": 6816,
+        "data": 0,
+        "descriptors": 960,
+        "entries": 216,
+        "host": 96,
+        "instance": 149632,
+        "keep": 1,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "program": 64,
+        "storage": 7992,
+        "strings": 250
+      },
+      "peak_bytes": 6881280,
+      "repetition": 4
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3712,
+        "ready": 4704,
+        "warm": 4912
+      },
+      "engine": "grain",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 5013504,
+      "repetition": 4
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2224,
+        "ready": 6656,
+        "warm": 6656
+      },
+      "engine": "vm",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "capacity": 9528,
+        "chk": 431480,
+        "chk_active": 3236,
+        "code": 6816,
+        "data": 0,
+        "descriptors": 960,
+        "entries": 216,
+        "host": 96,
+        "instance": 149632,
+        "keep": 0,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "program": 64,
+        "storage": 7992,
+        "strings": 250
+      },
+      "peak_bytes": 6848512,
+      "repetition": 4
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2240,
+        "ready": 6944,
+        "warm": 6960
+      },
+      "engine": "ast",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "chk": 431480,
+        "chk_active": 3236,
+        "host": 96,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "strings": 250
+      },
+      "peak_bytes": 7143424,
+      "repetition": 4
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "ready": 2176,
+        "warm": 2176
+      },
+      "engine": "native",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 2260992,
+      "repetition": 4
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2576,
+        "ready": 2624,
+        "warm": 2640
+      },
+      "engine": "lua",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 2736128,
+      "repetition": 4
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "ready": 6992,
+        "warm": 7072
+      },
+      "engine": "mimas",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 7323648,
+      "repetition": 4
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 7296,
+        "ready": 8976,
+        "warm": 9120
+      },
+      "engine": "rune",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 9519104,
+      "repetition": 4
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3712,
+        "ready": 4704,
+        "warm": 4880
+      },
+      "engine": "grain",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 5029888,
+      "repetition": 4
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3696,
+        "ready": 4480,
+        "warm": 4704
+      },
+      "engine": "rhai",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 4784128,
+      "repetition": 4
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2240,
+        "ready": 7472,
+        "warm": 7488
+      },
+      "engine": "ast",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "chk": 431480,
+        "chk_active": 3236,
+        "host": 96,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "strings": 250
+      },
+      "peak_bytes": 7700480,
+      "repetition": 4
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3696,
+        "ready": 4464,
+        "warm": 4672
+      },
+      "engine": "rhai",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 4816896,
+      "repetition": 4
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2240,
+        "ready": 6672,
+        "warm": 6672
+      },
+      "engine": "vm",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "capacity": 9528,
+        "chk": 431480,
+        "chk_active": 3236,
+        "code": 6816,
+        "data": 0,
+        "descriptors": 960,
+        "entries": 216,
+        "host": 96,
+        "instance": 149632,
+        "keep": 0,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "program": 64,
+        "storage": 7992,
+        "strings": 250
+      },
+      "peak_bytes": 6848512,
+      "repetition": 4
+    },
+    {
+      "checksum": [
+        3168000000,
+        0,
+        0,
+        0
+      ],
+      "current_KiB": {
+        "ready": 2160,
+        "warm": 2160
+      },
+      "engine": "floor",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 2228224,
+      "repetition": 4
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 7296,
+        "ready": 8976,
+        "warm": 9120
+      },
+      "engine": "rune",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 9551872,
+      "repetition": 4
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2240,
+        "ready": 6672,
+        "warm": 6672
+      },
+      "engine": "vm",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "capacity": 9528,
+        "chk": 431480,
+        "chk_active": 3236,
+        "code": 6816,
+        "data": 0,
+        "descriptors": 960,
+        "entries": 216,
+        "host": 96,
+        "instance": 149632,
+        "keep": 0,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "program": 64,
+        "storage": 7992,
+        "strings": 250
+      },
+      "peak_bytes": 6848512,
+      "repetition": 5
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3728,
+        "ready": 4512,
+        "warm": 4720
+      },
+      "engine": "rhai",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 4816896,
+      "repetition": 5
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2240,
+        "ready": 6944,
+        "warm": 6960
+      },
+      "engine": "ast",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "chk": 431480,
+        "chk_active": 3236,
+        "host": 96,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "strings": 250
+      },
+      "peak_bytes": 7159808,
+      "repetition": 5
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3712,
+        "ready": 4480,
+        "warm": 4688
+      },
+      "engine": "rhai",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 4849664,
+      "repetition": 5
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2240,
+        "ready": 6656,
+        "warm": 6704
+      },
+      "engine": "vm",
+      "instances": 1,
+      "keep": true,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "capacity": 9528,
+        "chk": 431480,
+        "chk_active": 3236,
+        "code": 6816,
+        "data": 0,
+        "descriptors": 960,
+        "entries": 216,
+        "host": 96,
+        "instance": 149632,
+        "keep": 1,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "program": 64,
+        "storage": 7992,
+        "strings": 250
+      },
+      "peak_bytes": 6881280,
+      "repetition": 5
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "ready": 2176,
+        "warm": 2176
+      },
+      "engine": "native",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 2260992,
+      "repetition": 5
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2240,
+        "ready": 7472,
+        "warm": 7488
+      },
+      "engine": "ast",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "chk": 431480,
+        "chk_active": 3236,
+        "host": 96,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "strings": 250
+      },
+      "peak_bytes": 7700480,
+      "repetition": 5
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3712,
+        "ready": 4704,
+        "warm": 4896
+      },
+      "engine": "grain",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 5062656,
+      "repetition": 5
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2240,
+        "ready": 6672,
+        "warm": 6672
+      },
+      "engine": "vm",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "capacity": 9528,
+        "chk": 431480,
+        "chk_active": 3236,
+        "code": 6816,
+        "data": 0,
+        "descriptors": 960,
+        "entries": 216,
+        "host": 96,
+        "instance": 149632,
+        "keep": 0,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "program": 64,
+        "storage": 7992,
+        "strings": 250
+      },
+      "peak_bytes": 6848512,
+      "repetition": 5
+    },
+    {
+      "checksum": [
+        3168000000,
+        0,
+        0,
+        0
+      ],
+      "current_KiB": {
+        "ready": 2160,
+        "warm": 2160
+      },
+      "engine": "floor",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 2228224,
+      "repetition": 5
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2560,
+        "ready": 2608,
+        "warm": 2624
+      },
+      "engine": "lua",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 2752512,
+      "repetition": 5
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "ready": 7072,
+        "warm": 7136
+      },
+      "engine": "mimas",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 7225344,
+      "repetition": 5
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 7520,
+        "ready": 9232,
+        "warm": 9392
+      },
+      "engine": "rune",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 9338880,
+      "repetition": 5
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 7472,
+        "ready": 9184,
+        "warm": 9344
+      },
+      "engine": "rune",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 9551872,
+      "repetition": 5
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3728,
+        "ready": 4720,
+        "warm": 4912
+      },
+      "engine": "grain",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 5029888,
+      "repetition": 5
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2240,
+        "ready": 7472,
+        "warm": 7488
+      },
+      "engine": "ast",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "chk": 431480,
+        "chk_active": 3236,
+        "host": 96,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "strings": 250
+      },
+      "peak_bytes": 7700480,
+      "repetition": 6
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3712,
+        "ready": 4704,
+        "warm": 4896
+      },
+      "engine": "grain",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 5062656,
+      "repetition": 6
+    },
+    {
+      "checksum": [
+        3168000000,
+        0,
+        0,
+        0
+      ],
+      "current_KiB": {
+        "ready": 2160,
+        "warm": 2160
+      },
+      "engine": "floor",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 2228224,
+      "repetition": 6
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 7456,
+        "ready": 9088,
+        "warm": 9248
+      },
+      "engine": "rune",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 9535488,
+      "repetition": 6
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2240,
+        "ready": 6656,
+        "warm": 6704
+      },
+      "engine": "vm",
+      "instances": 1,
+      "keep": true,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "capacity": 9528,
+        "chk": 431480,
+        "chk_active": 3236,
+        "code": 6816,
+        "data": 0,
+        "descriptors": 960,
+        "entries": 216,
+        "host": 96,
+        "instance": 149632,
+        "keep": 1,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "program": 64,
+        "storage": 7992,
+        "strings": 250
+      },
+      "peak_bytes": 6897664,
+      "repetition": 6
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2576,
+        "ready": 2624,
+        "warm": 2640
+      },
+      "engine": "lua",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 2736128,
+      "repetition": 6
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2240,
+        "ready": 6672,
+        "warm": 6672
+      },
+      "engine": "vm",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "capacity": 9528,
+        "chk": 431480,
+        "chk_active": 3236,
+        "code": 6816,
+        "data": 0,
+        "descriptors": 960,
+        "entries": 216,
+        "host": 96,
+        "instance": 149632,
+        "keep": 0,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "program": 64,
+        "storage": 7992,
+        "strings": 250
+      },
+      "peak_bytes": 6848512,
+      "repetition": 6
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "ready": 7024,
+        "warm": 7104
+      },
+      "engine": "mimas",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 7274496,
+      "repetition": 6
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3728,
+        "ready": 4704,
+        "warm": 4912
+      },
+      "engine": "grain",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 5062656,
+      "repetition": 6
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3696,
+        "ready": 4480,
+        "warm": 4704
+      },
+      "engine": "rhai",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 4800512,
+      "repetition": 6
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 7424,
+        "ready": 9168,
+        "warm": 9312
+      },
+      "engine": "rune",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 9584640,
+      "repetition": 6
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2240,
+        "ready": 6672,
+        "warm": 6672
+      },
+      "engine": "vm",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "capacity": 9528,
+        "chk": 431480,
+        "chk_active": 3236,
+        "code": 6816,
+        "data": 0,
+        "descriptors": 960,
+        "entries": 216,
+        "host": 96,
+        "instance": 149632,
+        "keep": 0,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "program": 64,
+        "storage": 7992,
+        "strings": 250
+      },
+      "peak_bytes": 6832128,
+      "repetition": 6
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3696,
+        "ready": 4464,
+        "warm": 4704
+      },
+      "engine": "rhai",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 4767744,
+      "repetition": 6
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2240,
+        "ready": 6944,
+        "warm": 6960
+      },
+      "engine": "ast",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "chk": 431480,
+        "chk_active": 3236,
+        "host": 96,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "strings": 250
+      },
+      "peak_bytes": 7159808,
+      "repetition": 6
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "ready": 2160,
+        "warm": 2160
+      },
+      "engine": "native",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 2244608,
+      "repetition": 6
+    },
+    {
+      "checksum": [
+        3168000000,
+        0,
+        0,
+        0
+      ],
+      "current_KiB": {
+        "ready": 2160,
+        "warm": 2160
+      },
+      "engine": "floor",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 2211840,
+      "repetition": 7
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "ready": 2176,
+        "warm": 2176
+      },
+      "engine": "native",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 2260992,
+      "repetition": 7
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3712,
+        "ready": 4432,
+        "warm": 4672
+      },
+      "engine": "rhai",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 4866048,
+      "repetition": 7
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3712,
+        "ready": 4432,
+        "warm": 4688
+      },
+      "engine": "rhai",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 4800512,
+      "repetition": 7
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2224,
+        "ready": 6656,
+        "warm": 6656
+      },
+      "engine": "vm",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "capacity": 9528,
+        "chk": 431480,
+        "chk_active": 3236,
+        "code": 6816,
+        "data": 0,
+        "descriptors": 960,
+        "entries": 216,
+        "host": 96,
+        "instance": 149632,
+        "keep": 0,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "program": 64,
+        "storage": 7992,
+        "strings": 250
+      },
+      "peak_bytes": 6848512,
+      "repetition": 7
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3680,
+        "ready": 4688,
+        "warm": 4864
+      },
+      "engine": "grain",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 5046272,
+      "repetition": 7
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "ready": 7024,
+        "warm": 7104
+      },
+      "engine": "mimas",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 7290880,
+      "repetition": 7
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 7408,
+        "ready": 9168,
+        "warm": 9312
+      },
+      "engine": "rune",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 9420800,
+      "repetition": 7
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2240,
+        "ready": 6672,
+        "warm": 6672
+      },
+      "engine": "vm",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "capacity": 9528,
+        "chk": 431480,
+        "chk_active": 3236,
+        "code": 6816,
+        "data": 0,
+        "descriptors": 960,
+        "entries": 216,
+        "host": 96,
+        "instance": 149632,
+        "keep": 0,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "program": 64,
+        "storage": 7992,
+        "strings": 250
+      },
+      "peak_bytes": 6848512,
+      "repetition": 7
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2224,
+        "ready": 7456,
+        "warm": 7472
+      },
+      "engine": "ast",
+      "instances": 4,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "chk": 431480,
+        "chk_active": 3236,
+        "host": 96,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "strings": 250
+      },
+      "peak_bytes": 7700480,
+      "repetition": 7
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 7424,
+        "ready": 9168,
+        "warm": 9312
+      },
+      "engine": "rune",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 9617408,
+      "repetition": 7
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 3664,
+        "ready": 4656,
+        "warm": 4832
+      },
+      "engine": "grain",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 5062656,
+      "repetition": 7
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2240,
+        "ready": 6656,
+        "warm": 6704
+      },
+      "engine": "vm",
+      "instances": 1,
+      "keep": true,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "capacity": 9528,
+        "chk": 431480,
+        "chk_active": 3236,
+        "code": 6816,
+        "data": 0,
+        "descriptors": 960,
+        "entries": 216,
+        "host": 96,
+        "instance": 149632,
+        "keep": 1,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "program": 64,
+        "storage": 7992,
+        "strings": 250
+      },
+      "peak_bytes": 6897664,
+      "repetition": 7
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2240,
+        "ready": 6944,
+        "warm": 6960
+      },
+      "engine": "ast",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {
+        "ast_instance": 163904,
+        "chk": 431480,
+        "chk_active": 3236,
+        "host": 96,
+        "mem": 1704296,
+        "mem_active": 19068,
+        "strings": 250
+      },
+      "peak_bytes": 7159808,
+      "repetition": 7
+    },
+    {
+      "checksum": [
+        4752,
+        176,
+        80,
+        14784
+      ],
+      "current_KiB": {
+        "init": 2576,
+        "ready": 2624,
+        "warm": 2640
+      },
+      "engine": "lua",
+      "instances": 1,
+      "keep": false,
+      "layout_bytes": {},
+      "peak_bytes": 2736128,
+      "repetition": 7
+    }
+  ],
+  "source": "64862efd4aa5ff845e9aaced97318d37238e6d7cbc7ed8d1440fb2b3dd67fb78"
+}

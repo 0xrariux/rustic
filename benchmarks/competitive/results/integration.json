@@ -1,0 +1,641 @@
+{
+  "ast-only": {
+    "bytes": 2939696,
+    "command": "cargo build --release --bin bench-rustic --locked --no-default-features --features ast",
+    "dependencies": {
+      "normal": {
+        "direct": [
+          "rustic-script v0.1.1"
+        ],
+        "indirect": []
+      },
+      "normal,build": {
+        "direct": [
+          "rustic-script v0.1.1"
+        ],
+        "indirect": []
+      }
+    },
+    "dylibs": [
+      "/usr/lib/libSystem.B.dylib"
+    ]
+  },
+  "floor": {
+    "bytes": 377872,
+    "command": "cargo build --release --bin bench-floor --locked --no-default-features",
+    "dependencies": {
+      "normal": {
+        "direct": [],
+        "indirect": []
+      },
+      "normal,build": {
+        "direct": [],
+        "indirect": []
+      }
+    },
+    "dylibs": [
+      "/usr/lib/libSystem.B.dylib"
+    ]
+  },
+  "grain": {
+    "bytes": 3880624,
+    "command": "cargo build --release --bin bench-grain --locked --no-default-features --features grain",
+    "dependencies": {
+      "normal": {
+        "direct": [
+          "rhai v1.28.0"
+        ],
+        "indirect": [
+          "ahash v0.8.17",
+          "bitflags v2.13.4",
+          "cfg-if v1.0.5",
+          "const-random v0.1.20",
+          "const-random-macro v0.1.18",
+          "crunchy v0.2.4",
+          "getrandom v0.4.4",
+          "libc v0.2.192",
+          "num-traits v0.2.19",
+          "once_cell v1.21.4",
+          "portable-atomic v1.15.0",
+          "proc-macro2 v1.0.113",
+          "quote v1.0.47",
+          "rhai_codegen v3.3.0",
+          "smallvec v1.16.8",
+          "smartstring v1.0.1",
+          "static_assertions v1.1.0",
+          "syn v2.0.119",
+          "thin-vec v0.2.21",
+          "tiny-keccak v2.0.2",
+          "unicode-ident v1.0.27",
+          "zerocopy v0.8.66"
+        ]
+      },
+      "normal,build": {
+        "direct": [
+          "rhai v1.28.0"
+        ],
+        "indirect": [
+          "ahash v0.8.17",
+          "autocfg v1.5.2",
+          "bitflags v2.13.4",
+          "cfg-if v1.0.5",
+          "const-random v0.1.20",
+          "const-random-macro v0.1.18",
+          "crunchy v0.2.4",
+          "getrandom v0.4.4",
+          "libc v0.2.192",
+          "num-traits v0.2.19",
+          "once_cell v1.21.4",
+          "portable-atomic v1.15.0",
+          "proc-macro2 v1.0.113",
+          "quote v1.0.47",
+          "rhai_codegen v3.3.0",
+          "smallvec v1.16.8",
+          "smartstring v1.0.1",
+          "static_assertions v1.1.0",
+          "syn v2.0.119",
+          "thin-vec v0.2.21",
+          "tiny-keccak v2.0.2",
+          "unicode-ident v1.0.27",
+          "version_check v0.9.5",
+          "zerocopy v0.8.66"
+        ]
+      }
+    },
+    "dylibs": [
+      "/usr/lib/libSystem.B.dylib",
+      "/usr/lib/libiconv.2.dylib"
+    ]
+  },
+  "lua": {
+    "C": [
+      "[mlua-sys 0.14.0] running: \"cc\" \"-O3\" \"-ffunction-sections\" \"-fdata-sections\" \"-fPIC\" \"--target=arm64-apple-macosx\" \"-mmacosx-version-min=27.3\" \"-I\" \"…/lua-5.5.1\" \"-w\" \"-fno-common\" \"-DLUA_USE_MACOSX\" \"-o\" \"…/11ada6c6b1921491-lapi.o\" \"-c\" \"…/lapi.c\"",
+      "[mlua-sys 0.14.0] cargo:rustc-link-lib=static=lua5.5"
+    ],
+    "bytes": 857120,
+    "command": "cargo build --release --bin bench-lua --locked --no-default-features --features lua -vv",
+    "dependencies": {
+      "normal": {
+        "direct": [
+          "mlua v0.12.3"
+        ],
+        "indirect": [
+          "bstr v1.14.0",
+          "cfg-if v1.0.5",
+          "either v1.19.0",
+          "libc v0.2.192",
+          "lock_api v0.4.14",
+          "maybe-dangling v0.1.2",
+          "memchr v2.8.4",
+          "mlua-sys v0.14.0",
+          "num-traits v0.2.19",
+          "parking_lot v0.12.5",
+          "parking_lot_core v0.9.12",
+          "rustc-hash v2.1.5",
+          "scopeguard v1.2.0",
+          "smallvec v1.16.8"
+        ]
+      },
+      "normal,build": {
+        "direct": [
+          "mlua v0.12.3"
+        ],
+        "indirect": [
+          "autocfg v1.5.2",
+          "bstr v1.14.0",
+          "cc v1.16.0",
+          "cfg-if v1.0.5",
+          "either v1.19.0",
+          "find-msvc-tools v0.1.18",
+          "libc v0.2.192",
+          "lock_api v0.4.14",
+          "lua-src v551.1.1",
+          "luajit-src v210.7.5+63c8f1a",
+          "maybe-dangling v0.1.2",
+          "memchr v2.8.4",
+          "mlua-sys v0.14.0",
+          "num-traits v0.2.19",
+          "parking_lot v0.12.5",
+          "parking_lot_core v0.9.12",
+          "pkg-config v0.3.34",
+          "rustc-hash v2.1.5",
+          "scopeguard v1.2.0",
+          "shlex v2.0.1",
+          "smallvec v1.16.8",
+          "which v8.0.7"
+        ]
+      }
+    },
+    "dylibs": [
+      "/usr/lib/libiconv.2.dylib",
+      "/usr/lib/libSystem.B.dylib"
+    ]
+  },
+  "mimas": {
+    "bytes": 5515536,
+    "command": "cargo build --release --bin bench-mimas --locked --no-default-features --features mimas",
+    "dependencies": {
+      "normal": {
+        "direct": [
+          "mimas v0.4.0"
+        ],
+        "indirect": [
+          "addr2line v0.27.1",
+          "adler2 v2.0.1",
+          "aho-corasick v1.1.5",
+          "backtrace v0.3.77",
+          "backtrace-ext v0.2.1",
+          "bitflags v2.13.4",
+          "camino v1.2.6",
+          "cfg-if v1.0.5",
+          "chacha20 v0.10.2",
+          "chompy v0.5.0",
+          "codespan-reporting v0.13.1",
+          "colored v2.2.0",
+          "diff v0.1.13",
+          "displaydoc v0.2.7",
+          "either v1.19.0",
+          "equivalent v1.0.3",
+          "errno v0.3.15",
+          "gc-arena v0.7.0",
+          "gc-arena-derive v0.7.0",
+          "getrandom v0.4.4",
+          "gimli v0.34.1",
+          "glam v0.32.1",
+          "hashbrown v0.17.2",
+          "heck v0.5.0",
+          "icu_collections v2.4.0",
+          "icu_locale_core v2.4.0",
+          "icu_locale_fallback v2.4.0",
+          "icu_locale_fallback_data v2.4.0",
+          "icu_provider v2.4.0",
+          "icu_segmenter v2.4.0",
+          "icu_segmenter_data v2.4.0",
+          "indexmap v2.15.0",
+          "inventory v0.3.29",
+          "is_ci v1.2.0",
+          "itertools v0.10.5",
+          "itoa v1.0.19",
+          "lazy_static v1.5.1",
+          "libc v0.2.192",
+          "litemap v0.8.3",
+          "memchr v2.8.4",
+          "miette v7.6.0",
+          "miette-derive v7.6.0",
+          "mimas-api v0.4.0",
+          "mimas-compile v0.4.0",
+          "mimas-library v0.4.0",
+          "mimas-macros v0.4.0",
+          "mimas-parse v0.4.0",
+          "mimas-shared v0.4.0",
+          "mimas-solve v0.4.0",
+          "mimas-vm v0.4.0",
+          "miniz_oxide v0.9.1",
+          "mutants v0.0.4",
+          "object v0.40.0",
+          "owo-colors v4.4.2",
+          "peekmore v1.3.0",
+          "potential_utf v0.1.6",
+          "pretty_assertions v1.4.1",
+          "proc-macro-crate v3.5.0",
+          "proc-macro2 v1.0.113",
+          "quote v1.0.47",
+          "rand v0.10.5",
+          "rand_core v0.10.1",
+          "regex v1.13.2",
+          "regex-automata v0.4.19",
+          "regex-syntax v0.8.12",
+          "rustc-demangle v0.1.28",
+          "rustc-hash v2.1.5",
+          "rustix v1.1.7",
+          "same-file v1.0.6",
+          "serde v1.0.230",
+          "serde_core v1.0.230",
+          "serde_derive v1.0.230",
+          "serde_json v1.0.158",
+          "smallvec v1.16.8",
+          "stable_deref_trait v1.2.1",
+          "static_assertions v1.1.0",
+          "supports-color v3.0.2",
+          "supports-hyperlinks v3.2.0",
+          "supports-unicode v3.0.0",
+          "syn v2.0.119",
+          "syn v3.0.14",
+          "synstructure v0.13.2",
+          "synstructure v0.14.0",
+          "termcolor v1.4.1",
+          "terminal_size v0.4.4",
+          "textwrap v0.16.4",
+          "thiserror v1.0.69",
+          "thiserror-impl v1.0.69",
+          "tinystr v0.8.5",
+          "toml_datetime v1.1.3+spec-1.1.0",
+          "toml_edit v0.25.22+spec-1.1.0",
+          "toml_parser v1.1.7+spec-1.1.0",
+          "unicode-ident v1.0.27",
+          "unicode-width v0.1.14",
+          "unicode-width v0.2.3",
+          "utf8_iter v1.1.0",
+          "utf_types v1.0.0",
+          "walkdir v2.5.1",
+          "winnow v1.0.5",
+          "writeable v0.6.4",
+          "yansi v1.0.1",
+          "yoke v0.8.4",
+          "yoke-derive v0.8.4",
+          "zerofrom v0.1.8",
+          "zerofrom-derive v0.1.8",
+          "zerotrie v0.2.5",
+          "zerovec v0.11.9",
+          "zerovec-derive v0.11.7",
+          "zmij v1.0.23"
+        ]
+      },
+      "normal,build": {
+        "direct": [
+          "mimas v0.4.0"
+        ],
+        "indirect": [
+          "addr2line v0.27.1",
+          "adler2 v2.0.1",
+          "aho-corasick v1.1.5",
+          "backtrace v0.3.77",
+          "backtrace-ext v0.2.1",
+          "bitflags v2.13.4",
+          "camino v1.2.6",
+          "cfg-if v1.0.5",
+          "chacha20 v0.10.2",
+          "chompy v0.5.0",
+          "codespan-reporting v0.13.1",
+          "colored v2.2.0",
+          "diff v0.1.13",
+          "displaydoc v0.2.7",
+          "either v1.19.0",
+          "equivalent v1.0.3",
+          "errno v0.3.15",
+          "gc-arena v0.7.0",
+          "gc-arena-derive v0.7.0",
+          "getrandom v0.4.4",
+          "gimli v0.34.1",
+          "glam v0.32.1",
+          "hashbrown v0.17.2",
+          "heck v0.5.0",
+          "icu_collections v2.4.0",
+          "icu_locale_core v2.4.0",
+          "icu_locale_fallback v2.4.0",
+          "icu_locale_fallback_data v2.4.0",
+          "icu_provider v2.4.0",
+          "icu_segmenter v2.4.0",
+          "icu_segmenter_data v2.4.0",
+          "indexmap v2.15.0",
+          "inventory v0.3.29",
+          "is_ci v1.2.0",
+          "itertools v0.10.5",
+          "itoa v1.0.19",
+          "lazy_static v1.5.1",
+          "libc v0.2.192",
+          "litemap v0.8.3",
+          "memchr v2.8.4",
+          "miette v7.6.0",
+          "miette-derive v7.6.0",
+          "mimas-api v0.4.0",
+          "mimas-compile v0.4.0",
+          "mimas-library v0.4.0",
+          "mimas-macros v0.4.0",
+          "mimas-parse v0.4.0",
+          "mimas-shared v0.4.0",
+          "mimas-solve v0.4.0",
+          "mimas-vm v0.4.0",
+          "miniz_oxide v0.9.1",
+          "mutants v0.0.4",
+          "object v0.40.0",
+          "owo-colors v4.4.2",
+          "peekmore v1.3.0",
+          "potential_utf v0.1.6",
+          "pretty_assertions v1.4.1",
+          "proc-macro-crate v3.5.0",
+          "proc-macro2 v1.0.113",
+          "quote v1.0.47",
+          "rand v0.10.5",
+          "rand_core v0.10.1",
+          "regex v1.13.2",
+          "regex-automata v0.4.19",
+          "regex-syntax v0.8.12",
+          "rustc-demangle v0.1.28",
+          "rustc-hash v2.1.5",
+          "rustix v1.1.7",
+          "same-file v1.0.6",
+          "serde v1.0.230",
+          "serde_core v1.0.230",
+          "serde_derive v1.0.230",
+          "serde_json v1.0.158",
+          "smallvec v1.16.8",
+          "stable_deref_trait v1.2.1",
+          "static_assertions v1.1.0",
+          "supports-color v3.0.2",
+          "supports-hyperlinks v3.2.0",
+          "supports-unicode v3.0.0",
+          "syn v2.0.119",
+          "syn v3.0.14",
+          "synstructure v0.13.2",
+          "synstructure v0.14.0",
+          "termcolor v1.4.1",
+          "terminal_size v0.4.4",
+          "textwrap v0.16.4",
+          "thiserror v1.0.69",
+          "thiserror-impl v1.0.69",
+          "tinystr v0.8.5",
+          "toml_datetime v1.1.3+spec-1.1.0",
+          "toml_edit v0.25.22+spec-1.1.0",
+          "toml_parser v1.1.7+spec-1.1.0",
+          "unicode-ident v1.0.27",
+          "unicode-width v0.1.14",
+          "unicode-width v0.2.3",
+          "utf8_iter v1.1.0",
+          "utf_types v1.0.0",
+          "walkdir v2.5.1",
+          "winnow v1.0.5",
+          "writeable v0.6.4",
+          "yansi v1.0.1",
+          "yoke v0.8.4",
+          "yoke-derive v0.8.4",
+          "zerofrom v0.1.8",
+          "zerofrom-derive v0.1.8",
+          "zerotrie v0.2.5",
+          "zerovec v0.11.9",
+          "zerovec-derive v0.11.7",
+          "zmij v1.0.23"
+        ]
+      }
+    },
+    "dylibs": [
+      "/usr/lib/libiconv.2.dylib",
+      "/usr/lib/libSystem.B.dylib"
+    ]
+  },
+  "native": {
+    "bytes": 477328,
+    "command": "cargo build --release --bin bench-native --locked --no-default-features",
+    "dependencies": {
+      "normal": {
+        "direct": [],
+        "indirect": []
+      },
+      "normal,build": {
+        "direct": [],
+        "indirect": []
+      }
+    },
+    "dylibs": [
+      "/usr/lib/libSystem.B.dylib"
+    ]
+  },
+  "rhai": {
+    "bytes": 3461904,
+    "command": "cargo build --release --bin bench-rhai --locked --no-default-features --features rhai-ast",
+    "dependencies": {
+      "normal": {
+        "direct": [
+          "rhai v1.28.0"
+        ],
+        "indirect": [
+          "ahash v0.8.17",
+          "bitflags v2.13.4",
+          "cfg-if v1.0.5",
+          "const-random v0.1.20",
+          "const-random-macro v0.1.18",
+          "crunchy v0.2.4",
+          "getrandom v0.4.4",
+          "libc v0.2.192",
+          "num-traits v0.2.19",
+          "once_cell v1.21.4",
+          "portable-atomic v1.15.0",
+          "proc-macro2 v1.0.113",
+          "quote v1.0.47",
+          "rhai_codegen v3.3.0",
+          "smallvec v1.16.8",
+          "smartstring v1.0.1",
+          "static_assertions v1.1.0",
+          "syn v2.0.119",
+          "thin-vec v0.2.21",
+          "tiny-keccak v2.0.2",
+          "unicode-ident v1.0.27",
+          "zerocopy v0.8.66"
+        ]
+      },
+      "normal,build": {
+        "direct": [
+          "rhai v1.28.0"
+        ],
+        "indirect": [
+          "ahash v0.8.17",
+          "autocfg v1.5.2",
+          "bitflags v2.13.4",
+          "cfg-if v1.0.5",
+          "const-random v0.1.20",
+          "const-random-macro v0.1.18",
+          "crunchy v0.2.4",
+          "getrandom v0.4.4",
+          "libc v0.2.192",
+          "num-traits v0.2.19",
+          "once_cell v1.21.4",
+          "portable-atomic v1.15.0",
+          "proc-macro2 v1.0.113",
+          "quote v1.0.47",
+          "rhai_codegen v3.3.0",
+          "smallvec v1.16.8",
+          "smartstring v1.0.1",
+          "static_assertions v1.1.0",
+          "syn v2.0.119",
+          "thin-vec v0.2.21",
+          "tiny-keccak v2.0.2",
+          "unicode-ident v1.0.27",
+          "version_check v0.9.5",
+          "zerocopy v0.8.66"
+        ]
+      }
+    },
+    "dylibs": [
+      "/usr/lib/libSystem.B.dylib",
+      "/usr/lib/libiconv.2.dylib"
+    ]
+  },
+  "rune": {
+    "bytes": 5865312,
+    "command": "cargo build --release --bin bench-rune --locked --no-default-features --features rune",
+    "dependencies": {
+      "normal": {
+        "direct": [
+          "rune v0.14.2"
+        ],
+        "indirect": [
+          "ahash v0.8.17",
+          "anyhow v1.0.105",
+          "cfg-if v1.0.5",
+          "codespan-reporting v0.11.1",
+          "critical-section v1.2.0",
+          "futures-core v0.3.34",
+          "futures-task v0.3.34",
+          "futures-util v0.3.34",
+          "itoa v1.0.19",
+          "memchr v2.8.4",
+          "musli v0.0.124",
+          "musli-core v0.0.124",
+          "musli-macros v0.0.124",
+          "num v0.4.3",
+          "num-bigint v0.4.8",
+          "num-complex v0.4.6",
+          "num-integer v0.1.47",
+          "num-iter v0.1.46",
+          "num-rational v0.4.2",
+          "num-traits v0.2.19",
+          "once_cell v1.21.4",
+          "pin-project v1.2.0",
+          "pin-project-internal v1.2.0",
+          "pin-project-lite v0.2.19",
+          "portable-atomic v1.15.0",
+          "proc-macro2 v1.0.113",
+          "quote v1.0.47",
+          "rune-alloc v0.14.2",
+          "rune-alloc-macros v0.14.2",
+          "rune-core v0.14.2",
+          "rune-macros v0.14.2",
+          "rune-tracing v0.14.2",
+          "rune-tracing-macros v0.14.2",
+          "ryu v1.0.23",
+          "serde v1.0.230",
+          "serde_core v1.0.230",
+          "serde_derive v1.0.230",
+          "slab v0.4.12",
+          "syn v2.0.119",
+          "syn v3.0.14",
+          "syntree v0.18.0",
+          "termcolor v1.4.1",
+          "twox-hash v2.1.5",
+          "unicode-ident v1.0.27",
+          "unicode-width v0.1.14",
+          "zerocopy v0.8.66"
+        ]
+      },
+      "normal,build": {
+        "direct": [
+          "rune v0.14.2"
+        ],
+        "indirect": [
+          "ahash v0.8.17",
+          "anyhow v1.0.105",
+          "autocfg v1.5.2",
+          "cfg-if v1.0.5",
+          "codespan-reporting v0.11.1",
+          "critical-section v1.2.0",
+          "futures-core v0.3.34",
+          "futures-task v0.3.34",
+          "futures-util v0.3.34",
+          "itoa v1.0.19",
+          "memchr v2.8.4",
+          "musli v0.0.124",
+          "musli-core v0.0.124",
+          "musli-macros v0.0.124",
+          "num v0.4.3",
+          "num-bigint v0.4.8",
+          "num-complex v0.4.6",
+          "num-integer v0.1.47",
+          "num-iter v0.1.46",
+          "num-rational v0.4.2",
+          "num-traits v0.2.19",
+          "once_cell v1.21.4",
+          "pin-project v1.2.0",
+          "pin-project-internal v1.2.0",
+          "pin-project-lite v0.2.19",
+          "portable-atomic v1.15.0",
+          "proc-macro2 v1.0.113",
+          "quote v1.0.47",
+          "rune-alloc v0.14.2",
+          "rune-alloc-macros v0.14.2",
+          "rune-core v0.14.2",
+          "rune-macros v0.14.2",
+          "rune-tracing v0.14.2",
+          "rune-tracing-macros v0.14.2",
+          "ryu v1.0.23",
+          "serde v1.0.230",
+          "serde_core v1.0.230",
+          "serde_derive v1.0.230",
+          "slab v0.4.12",
+          "syn v2.0.119",
+          "syn v3.0.14",
+          "syntree v0.18.0",
+          "termcolor v1.4.1",
+          "twox-hash v2.1.5",
+          "unicode-ident v1.0.27",
+          "unicode-width v0.1.14",
+          "version_check v0.9.5",
+          "zerocopy v0.8.66"
+        ]
+      }
+    },
+    "dylibs": [
+      "/usr/lib/libSystem.B.dylib"
+    ]
+  },
+  "rustic": {
+    "bytes": 3006352,
+    "command": "cargo build --release --bin bench-rustic --locked --no-default-features --features vm",
+    "dependencies": {
+      "normal": {
+        "direct": [
+          "rustic-script v0.1.1"
+        ],
+        "indirect": []
+      },
+      "normal,build": {
+        "direct": [
+          "rustic-script v0.1.1"
+        ],
+        "indirect": []
+      }
+    },
+    "dylibs": [
+      "/usr/lib/libSystem.B.dylib"
+    ]
+  }
+}

@@ -1,0 +1,90 @@
+competitive v0.1.0 (RUSTIC/benchmarks/competitive) [lua]
+├── mlua feature "default"
+│   └── mlua v0.12.3 [lua55,vendored]
+│       ├── bstr feature "std"
+│       │   ├── bstr v1.14.0 [alloc,std]
+│       │   │   └── memchr v2.8.4 [alloc,std]
+│       │   ├── bstr feature "alloc"
+│       │   │   ├── bstr v1.14.0 [alloc,std] (*)
+│       │   │   └── memchr feature "alloc"
+│       │   │       └── memchr v2.8.4 [alloc,std]
+│       │   └── memchr feature "std"
+│       │       ├── memchr v2.8.4 [alloc,std]
+│       │       └── memchr feature "alloc" (*)
+│       ├── either feature "default"
+│       │   ├── either v1.19.0 [default,std]
+│       │   └── either feature "std"
+│       │       └── either v1.19.0 [default,std]
+│       ├── libc feature "default"
+│       │   ├── libc v0.2.192 [default,std]
+│       │   └── libc feature "std"
+│       │       └── libc v0.2.192 [default,std]
+│       ├── maybe-dangling feature "default"
+│       │   └── maybe-dangling v0.1.2 [default]
+│       ├── mlua-sys feature "default"
+│       │   └── mlua-sys v0.14.0 [lua-src,lua55,luajit-src,vendored]
+│       │       └── libc feature "default" (*)
+│       │       [build-dependencies]
+│       │       ├── cc feature "default"
+│       │       │   └── cc v1.16.0 []
+│       │       │       ├── find-msvc-tools feature "default"
+│       │       │       │   └── find-msvc-tools v0.1.18 []
+│       │       │       └── shlex feature "default"
+│       │       │           ├── shlex v2.0.1 [default,std]
+│       │       │           └── shlex feature "std"
+│       │       │               └── shlex v2.0.1 [default,std]
+│       │       ├── cfg-if feature "default"
+│       │       │   └── cfg-if v1.0.5 []
+│       │       ├── lua-src feature "default"
+│       │       │   └── lua-src v551.1.1 []
+│       │       │       └── cc feature "default" (*)
+│       │       ├── luajit-src feature "default"
+│       │       │   └── luajit-src v210.7.5+63c8f1a []
+│       │       │       ├── cc feature "default" (*)
+│       │       │       └── which feature "default"
+│       │       │           ├── which v8.0.7 [default,real-sys]
+│       │       │           │   └── libc feature "default" (*)
+│       │       │           └── which feature "real-sys"
+│       │       │               └── which v8.0.7 [default,real-sys] (*)
+│       │       └── pkg-config feature "default"
+│       │           └── pkg-config v0.3.34 []
+│       ├── num-traits feature "default"
+│       │   ├── num-traits v0.2.19 [default,std]
+│       │   │   [build-dependencies]
+│       │   │   └── autocfg feature "default"
+│       │   │       └── autocfg v1.5.2 []
+│       │   └── num-traits feature "std"
+│       │       └── num-traits v0.2.19 [default,std] (*)
+│       ├── parking_lot feature "arc_lock"
+│       │   ├── parking_lot v0.12.5 [arc_lock,default]
+│       │   │   ├── lock_api feature "default"
+│       │   │   │   ├── lock_api v0.4.14 [arc_lock,atomic_usize,default]
+│       │   │   │   │   └── scopeguard v1.2.0 []
+│       │   │   │   └── lock_api feature "atomic_usize"
+│       │   │   │       └── lock_api v0.4.14 [arc_lock,atomic_usize,default] (*)
+│       │   │   └── parking_lot_core feature "default"
+│       │   │       └── parking_lot_core v0.9.12 []
+│       │   │           ├── libc feature "default" (*)
+│       │   │           ├── cfg-if feature "default" (*)
+│       │   │           └── smallvec feature "default"
+│       │   │               └── smallvec v1.16.8 []
+│       │   └── lock_api feature "arc_lock"
+│       │       └── lock_api v0.4.14 [arc_lock,atomic_usize,default] (*)
+│       ├── parking_lot feature "default"
+│       │   └── parking_lot v0.12.5 [arc_lock,default] (*)
+│       └── rustc-hash feature "default"
+│           ├── rustc-hash v2.1.5 [default,std]
+│           └── rustc-hash feature "std"
+│               └── rustc-hash v2.1.5 [default,std]
+├── mlua feature "lua55"
+│   ├── mlua v0.12.3 [lua55,vendored] (*)
+│   └── mlua-sys feature "lua55"
+│       └── mlua-sys v0.14.0 [lua-src,lua55,luajit-src,vendored] (*)
+└── mlua feature "vendored"
+    ├── mlua v0.12.3 [lua55,vendored] (*)
+    └── mlua-sys feature "vendored"
+        ├── mlua-sys v0.14.0 [lua-src,lua55,luajit-src,vendored] (*)
+        ├── mlua-sys feature "lua-src"
+        │   └── mlua-sys v0.14.0 [lua-src,lua55,luajit-src,vendored] (*)
+        └── mlua-sys feature "luajit-src"
+            └── mlua-sys v0.14.0 [lua-src,lua55,luajit-src,vendored] (*)

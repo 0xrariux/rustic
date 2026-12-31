@@ -1,0 +1,719 @@
+competitive v0.1.0 (RUSTIC/benchmarks/competitive) [mimas]
+└── mimas feature "default"
+    ├── mimas v0.4.0 [default,export-api,fancy]
+    │   ├── mimas-api feature "default"
+    │   │   └── mimas-api v0.4.0 [serde]
+    │   │       ├── mimas-shared feature "default"
+    │   │       │   └── mimas-shared v0.4.0 [fancy,serde]
+    │   │       │       ├── chompy feature "default"
+    │   │       │       │   └── chompy v0.5.0 []
+    │   │       │       │       ├── codespan-reporting feature "default"
+    │   │       │       │       │   ├── codespan-reporting v0.13.1 [default,std,termcolor]
+    │   │       │       │       │   │   ├── termcolor feature "default"
+    │   │       │       │       │   │   │   └── termcolor v1.4.1 []
+    │   │       │       │       │   │   └── unicode-width feature "default"
+    │   │       │       │       │   │       ├── unicode-width v0.2.3 [cjk,default]
+    │   │       │       │       │   │       └── unicode-width feature "cjk"
+    │   │       │       │       │   │           └── unicode-width v0.2.3 [cjk,default]
+    │   │       │       │       │   ├── codespan-reporting feature "std"
+    │   │       │       │       │   │   └── codespan-reporting v0.13.1 [default,std,termcolor] (*)
+    │   │       │       │       │   └── codespan-reporting feature "termcolor"
+    │   │       │       │       │       ├── codespan-reporting v0.13.1 [default,std,termcolor] (*)
+    │   │       │       │       │       └── codespan-reporting feature "std" (*)
+    │   │       │       │       ├── peekmore feature "default"
+    │   │       │       │       │   └── peekmore v1.3.0 [default]
+    │   │       │       │       ├── pretty_assertions feature "default"
+    │   │       │       │       │   ├── pretty_assertions v1.4.1 [default,std]
+    │   │       │       │       │   │   ├── diff feature "default"
+    │   │       │       │       │   │   │   └── diff v0.1.13 []
+    │   │       │       │       │   │   └── yansi feature "default"
+    │   │       │       │       │   │       ├── yansi v1.0.1 [alloc,default,std]
+    │   │       │       │       │   │       └── yansi feature "std"
+    │   │       │       │       │   │           ├── yansi v1.0.1 [alloc,default,std]
+    │   │       │       │       │   │           └── yansi feature "alloc"
+    │   │       │       │       │   │               └── yansi v1.0.1 [alloc,default,std]
+    │   │       │       │       │   └── pretty_assertions feature "std"
+    │   │       │       │       │       └── pretty_assertions v1.4.1 [default,std] (*)
+    │   │       │       │       └── static_assertions feature "default"
+    │   │       │       │           └── static_assertions v1.1.0 []
+    │   │       │       ├── indexmap feature "default"
+    │   │       │       │   ├── indexmap v2.15.0 [default,std]
+    │   │       │       │   │   ├── equivalent v1.0.3 []
+    │   │       │       │   │   └── hashbrown v0.17.2 []
+    │   │       │       │   └── indexmap feature "std"
+    │   │       │       │       └── indexmap v2.15.0 [default,std] (*)
+    │   │       │       ├── itertools feature "default"
+    │   │       │       │   ├── itertools v0.10.5 [default,use_alloc,use_std]
+    │   │       │       │   │   └── either v1.19.0 [std,use_std]
+    │   │       │       │   └── itertools feature "use_std"
+    │   │       │       │       ├── itertools v0.10.5 [default,use_alloc,use_std] (*)
+    │   │       │       │       ├── itertools feature "use_alloc"
+    │   │       │       │       │   └── itertools v0.10.5 [default,use_alloc,use_std] (*)
+    │   │       │       │       └── either feature "use_std"
+    │   │       │       │           ├── either v1.19.0 [std,use_std]
+    │   │       │       │           └── either feature "std"
+    │   │       │       │               └── either v1.19.0 [std,use_std]
+    │   │       │       ├── miette feature "default"
+    │   │       │       │   ├── miette v7.6.0 [default,derive,fancy,fancy-base,fancy-no-backtrace]
+    │   │       │       │   │   ├── backtrace feature "default"
+    │   │       │       │   │   │   ├── backtrace v0.3.77 [default,std]
+    │   │       │       │   │   │   │   ├── addr2line v0.27.1 []
+    │   │       │       │   │   │   │   │   └── gimli feature "read"
+    │   │       │       │   │   │   │   │       ├── gimli v0.34.1 [read,read-core]
+    │   │       │       │   │   │   │   │       └── gimli feature "read-core"
+    │   │       │       │   │   │   │   │           └── gimli v0.34.1 [read,read-core]
+    │   │       │       │   │   │   │   ├── libc v0.2.192 [std]
+    │   │       │       │   │   │   │   ├── miniz_oxide v0.9.1 []
+    │   │       │       │   │   │   │   │   └── adler2 v2.0.1 []
+    │   │       │       │   │   │   │   ├── cfg-if feature "default"
+    │   │       │       │   │   │   │   │   └── cfg-if v1.0.5 []
+    │   │       │       │   │   │   │   ├── object feature "archive"
+    │   │       │       │   │   │   │   │   └── object v0.40.0 [archive,coff,elf,macho,pe,read_core,unaligned,xcoff]
+    │   │       │       │   │   │   │   │       └── memchr v2.8.4 [alloc,std]
+    │   │       │       │   │   │   │   ├── object feature "elf"
+    │   │       │       │   │   │   │   │   └── object v0.40.0 [archive,coff,elf,macho,pe,read_core,unaligned,xcoff] (*)
+    │   │       │       │   │   │   │   ├── object feature "macho"
+    │   │       │       │   │   │   │   │   └── object v0.40.0 [archive,coff,elf,macho,pe,read_core,unaligned,xcoff] (*)
+    │   │       │       │   │   │   │   ├── object feature "pe"
+    │   │       │       │   │   │   │   │   ├── object v0.40.0 [archive,coff,elf,macho,pe,read_core,unaligned,xcoff] (*)
+    │   │       │       │   │   │   │   │   └── object feature "coff"
+    │   │       │       │   │   │   │   │       └── object v0.40.0 [archive,coff,elf,macho,pe,read_core,unaligned,xcoff] (*)
+    │   │       │       │   │   │   │   ├── object feature "read_core"
+    │   │       │       │   │   │   │   │   └── object v0.40.0 [archive,coff,elf,macho,pe,read_core,unaligned,xcoff] (*)
+    │   │       │       │   │   │   │   ├── object feature "unaligned"
+    │   │       │       │   │   │   │   │   └── object v0.40.0 [archive,coff,elf,macho,pe,read_core,unaligned,xcoff] (*)
+    │   │       │       │   │   │   │   ├── object feature "xcoff"
+    │   │       │       │   │   │   │   │   └── object v0.40.0 [archive,coff,elf,macho,pe,read_core,unaligned,xcoff] (*)
+    │   │       │       │   │   │   │   └── rustc-demangle feature "default"
+    │   │       │       │   │   │   │       └── rustc-demangle v0.1.28 []
+    │   │       │       │   │   │   └── backtrace feature "std"
+    │   │       │       │   │   │       └── backtrace v0.3.77 [default,std] (*)
+    │   │       │       │   │   ├── cfg-if feature "default" (*)
+    │   │       │       │   │   ├── backtrace-ext feature "default"
+    │   │       │       │   │   │   └── backtrace-ext v0.2.1 []
+    │   │       │       │   │   │       └── backtrace feature "default" (*)
+    │   │       │       │   │   ├── miette-derive feature "default"
+    │   │       │       │   │   │   └── miette-derive v7.6.0 (proc-macro) []
+    │   │       │       │   │   │       ├── proc-macro2 feature "default"
+    │   │       │       │   │   │       │   ├── proc-macro2 v1.0.113 [default,proc-macro]
+    │   │       │       │   │   │       │   │   └── unicode-ident feature "default"
+    │   │       │       │   │   │       │   │       └── unicode-ident v1.0.27 []
+    │   │       │       │   │   │       │   └── proc-macro2 feature "proc-macro"
+    │   │       │       │   │   │       │       └── proc-macro2 v1.0.113 [default,proc-macro] (*)
+    │   │       │       │   │   │       ├── quote feature "default"
+    │   │       │       │   │   │       │   ├── quote v1.0.47 [default,proc-macro]
+    │   │       │       │   │   │       │   │   └── proc-macro2 v1.0.113 [default,proc-macro] (*)
+    │   │       │       │   │   │       │   └── quote feature "proc-macro"
+    │   │       │       │   │   │       │       ├── quote v1.0.47 [default,proc-macro] (*)
+    │   │       │       │   │   │       │       └── proc-macro2 feature "proc-macro" (*)
+    │   │       │       │   │   │       └── syn feature "default"
+    │   │       │       │   │   │           ├── syn v2.0.119 [clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro,visit,visit-mut]
+    │   │       │       │   │   │           │   ├── proc-macro2 v1.0.113 [default,proc-macro] (*)
+    │   │       │       │   │   │           │   ├── quote v1.0.47 [default,proc-macro] (*)
+    │   │       │       │   │   │           │   └── unicode-ident feature "default" (*)
+    │   │       │       │   │   │           ├── syn feature "clone-impls"
+    │   │       │       │   │   │           │   └── syn v2.0.119 [clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro,visit,visit-mut] (*)
+    │   │       │       │   │   │           ├── syn feature "derive"
+    │   │       │       │   │   │           │   └── syn v2.0.119 [clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro,visit,visit-mut] (*)
+    │   │       │       │   │   │           ├── syn feature "parsing"
+    │   │       │       │   │   │           │   └── syn v2.0.119 [clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro,visit,visit-mut] (*)
+    │   │       │       │   │   │           ├── syn feature "printing"
+    │   │       │       │   │   │           │   └── syn v2.0.119 [clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro,visit,visit-mut] (*)
+    │   │       │       │   │   │           └── syn feature "proc-macro"
+    │   │       │       │   │   │               ├── syn v2.0.119 [clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro,visit,visit-mut] (*)
+    │   │       │       │   │   │               ├── proc-macro2 feature "proc-macro" (*)
+    │   │       │       │   │   │               └── quote feature "proc-macro" (*)
+    │   │       │       │   │   ├── owo-colors feature "default"
+    │   │       │       │   │   │   └── owo-colors v4.4.2 []
+    │   │       │       │   │   ├── supports-color feature "default"
+    │   │       │       │   │   │   └── supports-color v3.0.2 []
+    │   │       │       │   │   │       └── is_ci feature "default"
+    │   │       │       │   │   │           └── is_ci v1.2.0 []
+    │   │       │       │   │   ├── supports-hyperlinks feature "default"
+    │   │       │       │   │   │   └── supports-hyperlinks v3.2.0 []
+    │   │       │       │   │   ├── supports-unicode feature "default"
+    │   │       │       │   │   │   └── supports-unicode v3.0.0 []
+    │   │       │       │   │   ├── terminal_size feature "default"
+    │   │       │       │   │   │   └── terminal_size v0.4.4 []
+    │   │       │       │   │   │       ├── rustix feature "default"
+    │   │       │       │   │   │       │   ├── rustix v1.1.7 [alloc,default,std,termios]
+    │   │       │       │   │   │       │   │   ├── bitflags v2.13.4 [std]
+    │   │       │       │   │   │       │   │   ├── errno v0.3.15 [std]
+    │   │       │       │   │   │       │   │   │   └── libc v0.2.192 [std]
+    │   │       │       │   │   │       │   │   └── libc v0.2.192 [std]
+    │   │       │       │   │   │       │   └── rustix feature "std"
+    │   │       │       │   │   │       │       ├── rustix v1.1.7 [alloc,default,std,termios] (*)
+    │   │       │       │   │   │       │       ├── libc feature "std"
+    │   │       │       │   │   │       │       │   └── libc v0.2.192 [std]
+    │   │       │       │   │   │       │       ├── rustix feature "alloc"
+    │   │       │       │   │   │       │       │   └── rustix v1.1.7 [alloc,default,std,termios] (*)
+    │   │       │       │   │   │       │       ├── bitflags feature "std"
+    │   │       │       │   │   │       │       │   └── bitflags v2.13.4 [std]
+    │   │       │       │   │   │       │       └── errno feature "std"
+    │   │       │       │   │   │       │           ├── errno v0.3.15 [std] (*)
+    │   │       │       │   │   │       │           └── libc feature "std" (*)
+    │   │       │       │   │   │       └── rustix feature "termios"
+    │   │       │       │   │   │           └── rustix v1.1.7 [alloc,default,std,termios] (*)
+    │   │       │       │   │   ├── textwrap feature "unicode-linebreak"
+    │   │       │       │   │   │   ├── textwrap v0.16.4 [icu_segmenter,std,unicode-linebreak,unicode-width]
+    │   │       │       │   │   │   │   ├── unicode-width v0.2.3 [cjk,default]
+    │   │       │       │   │   │   │   └── icu_segmenter feature "compiled_data"
+    │   │       │       │   │   │   │       ├── icu_segmenter v2.4.0 [compiled_data]
+    │   │       │       │   │   │   │       │   ├── icu_collections v2.4.0 []
+    │   │       │       │   │   │   │       │   │   ├── displaydoc v0.2.7 (proc-macro) []
+    │   │       │       │   │   │   │       │   │   │   ├── proc-macro2 feature "default" (*)
+    │   │       │       │   │   │   │       │   │   │   ├── quote feature "default" (*)
+    │   │       │       │   │   │   │       │   │   │   └── syn feature "default"
+    │   │       │       │   │   │   │       │   │   │       ├── syn v3.0.14 [clone-impls,default,derive,extra-traits,fold,parsing,printing,proc-macro,visit]
+    │   │       │       │   │   │   │       │   │   │       │   ├── proc-macro2 v1.0.113 [default,proc-macro] (*)
+    │   │       │       │   │   │   │       │   │   │       │   ├── quote v1.0.47 [default,proc-macro] (*)
+    │   │       │       │   │   │   │       │   │   │       │   └── unicode-ident feature "default" (*)
+    │   │       │       │   │   │   │       │   │   │       ├── syn feature "clone-impls"
+    │   │       │       │   │   │   │       │   │   │       │   └── syn v3.0.14 [clone-impls,default,derive,extra-traits,fold,parsing,printing,proc-macro,visit] (*)
+    │   │       │       │   │   │   │       │   │   │       ├── syn feature "derive"
+    │   │       │       │   │   │   │       │   │   │       │   └── syn v3.0.14 [clone-impls,default,derive,extra-traits,fold,parsing,printing,proc-macro,visit] (*)
+    │   │       │       │   │   │   │       │   │   │       ├── syn feature "parsing"
+    │   │       │       │   │   │   │       │   │   │       │   └── syn v3.0.14 [clone-impls,default,derive,extra-traits,fold,parsing,printing,proc-macro,visit] (*)
+    │   │       │       │   │   │   │       │   │   │       ├── syn feature "printing"
+    │   │       │       │   │   │   │       │   │   │       │   └── syn v3.0.14 [clone-impls,default,derive,extra-traits,fold,parsing,printing,proc-macro,visit] (*)
+    │   │       │       │   │   │   │       │   │   │       └── syn feature "proc-macro"
+    │   │       │       │   │   │   │       │   │   │           ├── syn v3.0.14 [clone-impls,default,derive,extra-traits,fold,parsing,printing,proc-macro,visit] (*)
+    │   │       │       │   │   │   │       │   │   │           ├── proc-macro2 feature "proc-macro" (*)
+    │   │       │       │   │   │   │       │   │   │           └── quote feature "proc-macro" (*)
+    │   │       │       │   │   │   │       │   │   ├── utf8_iter v1.1.0 []
+    │   │       │       │   │   │   │       │   │   │   └── utf_types feature "default"
+    │   │       │       │   │   │   │       │   │   │       └── utf_types v1.0.0 []
+    │   │       │       │   │   │   │       │   │   ├── potential_utf feature "zerovec"
+    │   │       │       │   │   │   │       │   │   │   └── potential_utf v0.1.6 [alloc,writeable,zerovec]
+    │   │       │       │   │   │   │       │   │   │       ├── writeable v0.6.4 [alloc]
+    │   │       │       │   │   │   │       │   │   │       └── zerovec v0.11.9 [alloc,derive,yoke]
+    │   │       │       │   │   │   │       │   │   │           ├── yoke v0.8.4 [alloc,derive,zerofrom]
+    │   │       │       │   │   │   │       │   │   │           │   ├── stable_deref_trait v1.2.1 [alloc]
+    │   │       │       │   │   │   │       │   │   │           │   ├── yoke-derive v0.8.4 (proc-macro) []
+    │   │       │       │   │   │   │       │   │   │           │   │   ├── proc-macro2 feature "default" (*)
+    │   │       │       │   │   │   │       │   │   │           │   │   ├── quote feature "default" (*)
+    │   │       │       │   │   │   │       │   │   │           │   │   ├── syn feature "default" (*)
+    │   │       │       │   │   │   │       │   │   │           │   │   ├── syn feature "fold"
+    │   │       │       │   │   │   │       │   │   │           │   │   │   └── syn v3.0.14 [clone-impls,default,derive,extra-traits,fold,parsing,printing,proc-macro,visit] (*)
+    │   │       │       │   │   │   │       │   │   │           │   │   ├── syn feature "visit"
+    │   │       │       │   │   │   │       │   │   │           │   │   │   └── syn v3.0.14 [clone-impls,default,derive,extra-traits,fold,parsing,printing,proc-macro,visit] (*)
+    │   │       │       │   │   │   │       │   │   │           │   │   └── synstructure feature "default"
+    │   │       │       │   │   │   │       │   │   │           │   │       ├── synstructure v0.14.0 [default,proc-macro]
+    │   │       │       │   │   │   │       │   │   │           │   │       │   ├── proc-macro2 v1.0.113 [default,proc-macro] (*)
+    │   │       │       │   │   │   │       │   │   │           │   │       │   ├── quote v1.0.47 [default,proc-macro] (*)
+    │   │       │       │   │   │   │       │   │   │           │   │       │   ├── syn feature "clone-impls" (*)
+    │   │       │       │   │   │   │       │   │   │           │   │       │   ├── syn feature "derive" (*)
+    │   │       │       │   │   │   │       │   │   │           │   │       │   ├── syn feature "extra-traits"
+    │   │       │       │   │   │   │       │   │   │           │   │       │   │   └── syn v3.0.14 [clone-impls,default,derive,extra-traits,fold,parsing,printing,proc-macro,visit] (*)
+    │   │       │       │   │   │   │       │   │   │           │   │       │   ├── syn feature "parsing" (*)
+    │   │       │       │   │   │   │       │   │   │           │   │       │   ├── syn feature "printing" (*)
+    │   │       │       │   │   │   │       │   │   │           │   │       │   └── syn feature "visit" (*)
+    │   │       │       │   │   │   │       │   │   │           │   │       └── synstructure feature "proc-macro"
+    │   │       │       │   │   │   │       │   │   │           │   │           ├── synstructure v0.14.0 [default,proc-macro] (*)
+    │   │       │       │   │   │   │       │   │   │           │   │           ├── proc-macro2 feature "proc-macro" (*)
+    │   │       │       │   │   │   │       │   │   │           │   │           ├── quote feature "proc-macro" (*)
+    │   │       │       │   │   │   │       │   │   │           │   │           └── syn feature "proc-macro" (*)
+    │   │       │       │   │   │   │       │   │   │           │   └── zerofrom v0.1.8 [alloc,derive]
+    │   │       │       │   │   │   │       │   │   │           │       └── zerofrom-derive v0.1.8 (proc-macro) []
+    │   │       │       │   │   │   │       │   │   │           │           ├── proc-macro2 feature "default" (*)
+    │   │       │       │   │   │   │       │   │   │           │           ├── quote feature "default" (*)
+    │   │       │       │   │   │   │       │   │   │           │           ├── syn feature "default" (*)
+    │   │       │       │   │   │   │       │   │   │           │           ├── syn feature "fold" (*)
+    │   │       │       │   │   │   │       │   │   │           │           ├── syn feature "visit" (*)
+    │   │       │       │   │   │   │       │   │   │           │           └── synstructure feature "default" (*)
+    │   │       │       │   │   │   │       │   │   │           ├── zerofrom v0.1.8 [alloc,derive] (*)
+    │   │       │       │   │   │   │       │   │   │           └── zerovec-derive v0.11.7 (proc-macro) []
+    │   │       │       │   │   │   │       │   │   │               ├── proc-macro2 feature "default" (*)
+    │   │       │       │   │   │   │       │   │   │               ├── quote feature "default" (*)
+    │   │       │       │   │   │   │       │   │   │               ├── syn feature "default" (*)
+    │   │       │       │   │   │   │       │   │   │               └── syn feature "extra-traits" (*)
+    │   │       │       │   │   │   │       │   │   ├── zerovec feature "derive"
+    │   │       │       │   │   │   │       │   │   │   └── zerovec v0.11.9 [alloc,derive,yoke] (*)
+    │   │       │       │   │   │   │       │   │   ├── zerovec feature "yoke"
+    │   │       │       │   │   │   │       │   │   │   └── zerovec v0.11.9 [alloc,derive,yoke] (*)
+    │   │       │       │   │   │   │       │   │   ├── yoke feature "derive"
+    │   │       │       │   │   │   │       │   │   │   ├── yoke v0.8.4 [alloc,derive,zerofrom] (*)
+    │   │       │       │   │   │   │       │   │   │   ├── yoke feature "zerofrom"
+    │   │       │       │   │   │   │       │   │   │   │   └── yoke v0.8.4 [alloc,derive,zerofrom] (*)
+    │   │       │       │   │   │   │       │   │   │   └── zerofrom feature "derive"
+    │   │       │       │   │   │   │       │   │   │       └── zerofrom v0.1.8 [alloc,derive] (*)
+    │   │       │       │   │   │   │       │   │   └── zerofrom feature "derive" (*)
+    │   │       │       │   │   │   │       │   ├── icu_locale_fallback v2.4.0 [compiled_data]
+    │   │       │       │   │   │   │       │   │   ├── icu_locale_fallback_data v2.4.0 []
+    │   │       │       │   │   │   │       │   │   ├── potential_utf feature "alloc"
+    │   │       │       │   │   │   │       │   │   │   ├── potential_utf v0.1.6 [alloc,writeable,zerovec] (*)
+    │   │       │       │   │   │   │       │   │   │   ├── potential_utf feature "writeable"
+    │   │       │       │   │   │   │       │   │   │   │   └── potential_utf v0.1.6 [alloc,writeable,zerovec] (*)
+    │   │       │       │   │   │   │       │   │   │   ├── writeable feature "alloc"
+    │   │       │       │   │   │   │       │   │   │   │   └── writeable v0.6.4 [alloc]
+    │   │       │       │   │   │   │       │   │   │   └── zerovec feature "alloc"
+    │   │       │       │   │   │   │       │   │   │       └── zerovec v0.11.9 [alloc,derive,yoke] (*)
+    │   │       │       │   │   │   │       │   │   ├── potential_utf feature "zerovec" (*)
+    │   │       │       │   │   │   │       │   │   ├── zerovec feature "alloc" (*)
+    │   │       │       │   │   │   │       │   │   ├── zerovec feature "yoke" (*)
+    │   │       │       │   │   │   │       │   │   ├── icu_locale_core feature "alloc"
+    │   │       │       │   │   │   │       │   │   │   ├── icu_locale_core v2.4.0 [alloc,zerovec]
+    │   │       │       │   │   │   │       │   │   │   │   ├── displaydoc v0.2.7 (proc-macro) [] (*)
+    │   │       │       │   │   │   │       │   │   │   │   ├── litemap v0.8.3 [alloc]
+    │   │       │       │   │   │   │       │   │   │   │   ├── tinystr v0.8.5 [alloc,zerovec]
+    │   │       │       │   │   │   │       │   │   │   │   │   ├── displaydoc v0.2.7 (proc-macro) [] (*)
+    │   │       │       │   │   │   │       │   │   │   │   │   └── zerovec v0.11.9 [alloc,derive,yoke] (*)
+    │   │       │       │   │   │   │       │   │   │   │   ├── writeable v0.6.4 [alloc]
+    │   │       │       │   │   │   │       │   │   │   │   └── zerovec v0.11.9 [alloc,derive,yoke] (*)
+    │   │       │       │   │   │   │       │   │   │   ├── writeable feature "alloc" (*)
+    │   │       │       │   │   │   │       │   │   │   ├── litemap feature "alloc"
+    │   │       │       │   │   │   │       │   │   │   │   └── litemap v0.8.3 [alloc]
+    │   │       │       │   │   │   │       │   │   │   └── tinystr feature "alloc"
+    │   │       │       │   │   │   │       │   │   │       ├── tinystr v0.8.5 [alloc,zerovec] (*)
+    │   │       │       │   │   │   │       │   │   │       └── zerovec feature "alloc" (*)
+    │   │       │       │   │   │   │       │   │   ├── icu_locale_core feature "zerovec"
+    │   │       │       │   │   │   │       │   │   │   ├── icu_locale_core v2.4.0 [alloc,zerovec] (*)
+    │   │       │       │   │   │   │       │   │   │   └── tinystr feature "zerovec"
+    │   │       │       │   │   │   │       │   │   │       └── tinystr v0.8.5 [alloc,zerovec] (*)
+    │   │       │       │   │   │   │       │   │   ├── tinystr feature "alloc" (*)
+    │   │       │       │   │   │   │       │   │   ├── tinystr feature "zerovec" (*)
+    │   │       │       │   │   │   │       │   │   └── icu_provider feature "alloc"
+    │   │       │       │   │   │   │       │   │       ├── icu_provider v2.4.0 [alloc,baked]
+    │   │       │       │   │   │   │       │   │       │   ├── displaydoc v0.2.7 (proc-macro) [] (*)
+    │   │       │       │   │   │   │       │   │       │   ├── icu_locale_core v2.4.0 [alloc,zerovec] (*)
+    │   │       │       │   │   │   │       │   │       │   ├── stable_deref_trait v1.2.1 [alloc]
+    │   │       │       │   │   │   │       │   │       │   ├── writeable v0.6.4 [alloc]
+    │   │       │       │   │   │   │       │   │       │   ├── zerotrie v0.2.5 [alloc,yoke,zerofrom]
+    │   │       │       │   │   │   │       │   │       │   │   ├── displaydoc v0.2.7 (proc-macro) [] (*)
+    │   │       │       │   │   │   │       │   │       │   │   ├── zerofrom v0.1.8 [alloc,derive] (*)
+    │   │       │       │   │   │   │       │   │       │   │   └── yoke feature "derive" (*)
+    │   │       │       │   │   │   │       │   │       │   ├── zerovec feature "derive" (*)
+    │   │       │       │   │   │   │       │   │       │   ├── yoke feature "derive" (*)
+    │   │       │       │   │   │   │       │   │       │   └── zerofrom feature "derive" (*)
+    │   │       │       │   │   │   │       │   │       ├── zerovec feature "alloc" (*)
+    │   │       │       │   │   │   │       │   │       ├── yoke feature "alloc"
+    │   │       │       │   │   │   │       │   │       │   ├── yoke v0.8.4 [alloc,derive,zerofrom] (*)
+    │   │       │       │   │   │   │       │   │       │   ├── yoke feature "zerofrom" (*)
+    │   │       │       │   │   │   │       │   │       │   ├── stable_deref_trait feature "alloc"
+    │   │       │       │   │   │   │       │   │       │   │   └── stable_deref_trait v1.2.1 [alloc]
+    │   │       │       │   │   │   │       │   │       │   └── zerofrom feature "alloc"
+    │   │       │       │   │   │   │       │   │       │       └── zerofrom v0.1.8 [alloc,derive] (*)
+    │   │       │       │   │   │   │       │   │       ├── zerofrom feature "alloc" (*)
+    │   │       │       │   │   │   │       │   │       ├── icu_locale_core feature "alloc" (*)
+    │   │       │       │   │   │   │       │   │       └── zerotrie feature "alloc"
+    │   │       │       │   │   │   │       │   │           └── zerotrie v0.2.5 [alloc,yoke,zerofrom] (*)
+    │   │       │       │   │   │   │       │   ├── icu_provider v2.4.0 [alloc,baked] (*)
+    │   │       │       │   │   │   │       │   ├── icu_segmenter_data v2.4.0 []
+    │   │       │       │   │   │   │       │   ├── smallvec v1.16.8 []
+    │   │       │       │   │   │   │       │   ├── utf8_iter v1.1.0 [] (*)
+    │   │       │       │   │   │   │       │   ├── potential_utf feature "alloc" (*)
+    │   │       │       │   │   │   │       │   ├── potential_utf feature "zerovec" (*)
+    │   │       │       │   │   │   │       │   ├── zerovec feature "alloc" (*)
+    │   │       │       │   │   │   │       │   ├── zerovec feature "yoke" (*)
+    │   │       │       │   │   │   │       │   ├── zerotrie feature "yoke"
+    │   │       │       │   │   │   │       │   │   └── zerotrie v0.2.5 [alloc,yoke,zerofrom] (*)
+    │   │       │       │   │   │   │       │   └── zerotrie feature "zerofrom"
+    │   │       │       │   │   │   │       │       └── zerotrie v0.2.5 [alloc,yoke,zerofrom] (*)
+    │   │       │       │   │   │   │       ├── icu_locale_fallback feature "compiled_data"
+    │   │       │       │   │   │   │       │   ├── icu_locale_fallback v2.4.0 [compiled_data] (*)
+    │   │       │       │   │   │   │       │   └── icu_provider feature "baked"
+    │   │       │       │   │   │   │       │       └── icu_provider v2.4.0 [alloc,baked] (*)
+    │   │       │       │   │   │   │       └── icu_provider feature "baked" (*)
+    │   │       │       │   │   │   ├── textwrap feature "icu_segmenter"
+    │   │       │       │   │   │   │   └── textwrap v0.16.4 [icu_segmenter,std,unicode-linebreak,unicode-width] (*)
+    │   │       │       │   │   │   └── textwrap feature "std"
+    │   │       │       │   │   │       ├── textwrap v0.16.4 [icu_segmenter,std,unicode-linebreak,unicode-width] (*)
+    │   │       │       │   │   │       └── unicode-width feature "default" (*)
+    │   │       │       │   │   ├── textwrap feature "unicode-width"
+    │   │       │       │   │   │   └── textwrap v0.16.4 [icu_segmenter,std,unicode-linebreak,unicode-width] (*)
+    │   │       │       │   │   └── unicode-width feature "default"
+    │   │       │       │   │       ├── unicode-width v0.1.14 [cjk,default]
+    │   │       │       │   │       └── unicode-width feature "cjk"
+    │   │       │       │   │           └── unicode-width v0.1.14 [cjk,default]
+    │   │       │       │   └── miette feature "derive"
+    │   │       │       │       └── miette v7.6.0 [default,derive,fancy,fancy-base,fancy-no-backtrace] (*)
+    │   │       │       ├── mutants feature "default"
+    │   │       │       │   └── mutants v0.0.4 (proc-macro) []
+    │   │       │       ├── serde feature "default"
+    │   │       │       │   ├── serde v1.0.230 [default,derive,serde_derive,std]
+    │   │       │       │   │   ├── serde_core feature "result"
+    │   │       │       │   │   │   └── serde_core v1.0.230 [result,std]
+    │   │       │       │   │   └── serde_derive feature "default"
+    │   │       │       │   │       └── serde_derive v1.0.230 (proc-macro) [default]
+    │   │       │       │   │           ├── proc-macro2 feature "proc-macro" (*)
+    │   │       │       │   │           ├── quote feature "proc-macro" (*)
+    │   │       │       │   │           ├── syn feature "clone-impls" (*)
+    │   │       │       │   │           ├── syn feature "derive" (*)
+    │   │       │       │   │           ├── syn feature "parsing" (*)
+    │   │       │       │   │           ├── syn feature "printing" (*)
+    │   │       │       │   │           └── syn feature "proc-macro" (*)
+    │   │       │       │   └── serde feature "std"
+    │   │       │       │       ├── serde v1.0.230 [default,derive,serde_derive,std] (*)
+    │   │       │       │       └── serde_core feature "std"
+    │   │       │       │           └── serde_core v1.0.230 [result,std]
+    │   │       │       └── serde feature "derive"
+    │   │       │           ├── serde v1.0.230 [default,derive,serde_derive,std] (*)
+    │   │       │           └── serde feature "serde_derive"
+    │   │       │               └── serde v1.0.230 [default,derive,serde_derive,std] (*)
+    │   │       ├── serde feature "default" (*)
+    │   │       ├── serde feature "derive" (*)
+    │   │       ├── serde_json feature "default"
+    │   │       │   ├── serde_json v1.0.158 [default,std]
+    │   │       │   │   ├── memchr v2.8.4 [alloc,std]
+    │   │       │   │   ├── serde_core v1.0.230 [result,std]
+    │   │       │   │   ├── itoa feature "default"
+    │   │       │   │   │   └── itoa v1.0.19 []
+    │   │       │   │   └── zmij feature "default"
+    │   │       │   │       └── zmij v1.0.23 []
+    │   │       │   └── serde_json feature "std"
+    │   │       │       ├── serde_json v1.0.158 [default,std] (*)
+    │   │       │       ├── memchr feature "std"
+    │   │       │       │   ├── memchr v2.8.4 [alloc,std]
+    │   │       │       │   └── memchr feature "alloc"
+    │   │       │       │       └── memchr v2.8.4 [alloc,std]
+    │   │       │       └── serde_core feature "std" (*)
+    │   │       └── walkdir feature "default"
+    │   │           └── walkdir v2.5.1 []
+    │   │               └── same-file feature "default"
+    │   │                   └── same-file v1.0.6 []
+    │   ├── mimas-shared feature "default" (*)
+    │   ├── mimas-compile feature "default"
+    │   │   └── mimas-compile v0.4.0 []
+    │   │       ├── mimas-api feature "default" (*)
+    │   │       ├── mimas-shared feature "default" (*)
+    │   │       ├── chompy feature "default" (*)
+    │   │       ├── indexmap feature "default" (*)
+    │   │       ├── itertools feature "default" (*)
+    │   │       ├── mutants feature "default" (*)
+    │   │       ├── colored feature "default"
+    │   │       │   └── colored v2.2.0 []
+    │   │       │       └── lazy_static feature "default"
+    │   │       │           └── lazy_static v1.5.1 []
+    │   │       ├── mimas-parse feature "default"
+    │   │       │   └── mimas-parse v0.4.0 []
+    │   │       │       ├── mimas-shared feature "default" (*)
+    │   │       │       ├── chompy feature "default" (*)
+    │   │       │       ├── itertools feature "default" (*)
+    │   │       │       ├── miette feature "default" (*)
+    │   │       │       ├── mutants feature "default" (*)
+    │   │       │       ├── rustc-hash feature "default"
+    │   │       │       │   ├── rustc-hash v2.1.5 [default,std]
+    │   │       │       │   └── rustc-hash feature "std"
+    │   │       │       │       └── rustc-hash v2.1.5 [default,std]
+    │   │       │       └── thiserror feature "default"
+    │   │       │           └── thiserror v1.0.69 []
+    │   │       │               └── thiserror-impl feature "default"
+    │   │       │                   └── thiserror-impl v1.0.69 (proc-macro) []
+    │   │       │                       ├── proc-macro2 feature "default" (*)
+    │   │       │                       ├── quote feature "default" (*)
+    │   │       │                       └── syn feature "default" (*)
+    │   │       └── mimas-solve feature "default"
+    │   │           └── mimas-solve v0.4.0 []
+    │   │               ├── mimas-api feature "default" (*)
+    │   │               ├── mimas-shared feature "default" (*)
+    │   │               ├── chompy feature "default" (*)
+    │   │               ├── indexmap feature "default" (*)
+    │   │               ├── itertools feature "default" (*)
+    │   │               ├── miette feature "default" (*)
+    │   │               ├── bitflags feature "default"
+    │   │               │   └── bitflags v2.13.4 [std]
+    │   │               ├── mutants feature "default" (*)
+    │   │               ├── colored feature "default" (*)
+    │   │               ├── mimas-parse feature "default" (*)
+    │   │               └── thiserror feature "default" (*)
+    │   ├── mimas-parse feature "default" (*)
+    │   ├── mimas-solve feature "default" (*)
+    │   ├── mimas-library feature "default"
+    │   │   └── mimas-library v0.4.0 []
+    │   │       ├── mimas-api feature "default" (*)
+    │   │       ├── mimas-shared feature "default" (*)
+    │   │       ├── chompy feature "default" (*)
+    │   │       ├── itertools feature "default" (*)
+    │   │       ├── serde_json feature "default" (*)
+    │   │       ├── walkdir feature "default" (*)
+    │   │       ├── camino feature "default"
+    │   │       │   └── camino v1.2.6 []
+    │   │       ├── heck feature "default"
+    │   │       │   └── heck v0.5.0 []
+    │   │       ├── mimas-macros feature "default"
+    │   │       │   └── mimas-macros v0.4.0 (proc-macro) []
+    │   │       │       ├── proc-macro2 feature "default" (*)
+    │   │       │       ├── quote feature "default" (*)
+    │   │       │       ├── syn feature "default" (*)
+    │   │       │       ├── syn feature "full"
+    │   │       │       │   └── syn v2.0.119 [clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro,visit,visit-mut] (*)
+    │   │       │       ├── syn feature "visit-mut"
+    │   │       │       │   └── syn v2.0.119 [clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro,visit,visit-mut] (*)
+    │   │       │       └── proc-macro-crate feature "default"
+    │   │       │           └── proc-macro-crate v3.5.0 []
+    │   │       │               └── toml_edit feature "parse"
+    │   │       │                   └── toml_edit v0.25.22+spec-1.1.0 [parse]
+    │   │       │                       ├── indexmap feature "default" (*)
+    │   │       │                       ├── indexmap feature "std" (*)
+    │   │       │                       ├── toml_datetime feature "default"
+    │   │       │                       │   ├── toml_datetime v1.1.3+spec-1.1.0 [alloc,default,std]
+    │   │       │                       │   └── toml_datetime feature "std"
+    │   │       │                       │       ├── toml_datetime v1.1.3+spec-1.1.0 [alloc,default,std]
+    │   │       │                       │       └── toml_datetime feature "alloc"
+    │   │       │                       │           └── toml_datetime v1.1.3+spec-1.1.0 [alloc,default,std]
+    │   │       │                       ├── toml_parser feature "default"
+    │   │       │                       │   ├── toml_parser v1.1.7+spec-1.1.0 [alloc,default,std]
+    │   │       │                       │   │   └── winnow v1.0.5 [alloc,ascii,binary,default,parser,std]
+    │   │       │                       │   └── toml_parser feature "std"
+    │   │       │                       │       ├── toml_parser v1.1.7+spec-1.1.0 [alloc,default,std] (*)
+    │   │       │                       │       └── toml_parser feature "alloc"
+    │   │       │                       │           └── toml_parser v1.1.7+spec-1.1.0 [alloc,default,std] (*)
+    │   │       │                       └── winnow feature "default"
+    │   │       │                           ├── winnow v1.0.5 [alloc,ascii,binary,default,parser,std]
+    │   │       │                           ├── winnow feature "ascii"
+    │   │       │                           │   ├── winnow v1.0.5 [alloc,ascii,binary,default,parser,std]
+    │   │       │                           │   └── winnow feature "parser"
+    │   │       │                           │       └── winnow v1.0.5 [alloc,ascii,binary,default,parser,std]
+    │   │       │                           ├── winnow feature "binary"
+    │   │       │                           │   ├── winnow v1.0.5 [alloc,ascii,binary,default,parser,std]
+    │   │       │                           │   └── winnow feature "parser" (*)
+    │   │       │                           └── winnow feature "std"
+    │   │       │                               ├── winnow v1.0.5 [alloc,ascii,binary,default,parser,std]
+    │   │       │                               └── winnow feature "alloc"
+    │   │       │                                   └── winnow v1.0.5 [alloc,ascii,binary,default,parser,std]
+    │   │       ├── mimas-vm feature "default"
+    │   │       │   └── mimas-vm v0.4.0 [export-api]
+    │   │       │       ├── mimas-api feature "default" (*)
+    │   │       │       ├── mimas-shared feature "default" (*)
+    │   │       │       ├── miette feature "default" (*)
+    │   │       │       ├── smallvec feature "default"
+    │   │       │       │   └── smallvec v1.16.8 []
+    │   │       │       ├── mutants feature "default" (*)
+    │   │       │       ├── itoa feature "default" (*)
+    │   │       │       ├── mimas-compile feature "default" (*)
+    │   │       │       ├── mimas-parse feature "default" (*)
+    │   │       │       ├── rustc-hash feature "default" (*)
+    │   │       │       ├── thiserror feature "default" (*)
+    │   │       │       ├── mimas-solve feature "default" (*)
+    │   │       │       ├── mimas-macros feature "default" (*)
+    │   │       │       ├── gc-arena feature "default"
+    │   │       │       │   ├── gc-arena v0.7.0 [default,std]
+    │   │       │       │   │   └── gc-arena-derive feature "default"
+    │   │       │       │   │       └── gc-arena-derive v0.7.0 (proc-macro) []
+    │   │       │       │   │           ├── proc-macro2 feature "default" (*)
+    │   │       │       │   │           ├── quote feature "default" (*)
+    │   │       │       │   │           ├── syn feature "default" (*)
+    │   │       │       │   │           ├── syn feature "visit-mut" (*)
+    │   │       │       │   │           └── synstructure feature "default"
+    │   │       │       │   │               ├── synstructure v0.13.2 [default,proc-macro]
+    │   │       │       │   │               │   ├── proc-macro2 v1.0.113 [default,proc-macro] (*)
+    │   │       │       │   │               │   ├── quote v1.0.47 [default,proc-macro] (*)
+    │   │       │       │   │               │   ├── syn feature "clone-impls" (*)
+    │   │       │       │   │               │   ├── syn feature "derive" (*)
+    │   │       │       │   │               │   ├── syn feature "extra-traits"
+    │   │       │       │   │               │   │   └── syn v2.0.119 [clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro,visit,visit-mut] (*)
+    │   │       │       │   │               │   ├── syn feature "parsing" (*)
+    │   │       │       │   │               │   ├── syn feature "printing" (*)
+    │   │       │       │   │               │   └── syn feature "visit"
+    │   │       │       │   │               │       └── syn v2.0.119 [clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro,visit,visit-mut] (*)
+    │   │       │       │   │               └── synstructure feature "proc-macro"
+    │   │       │       │   │                   ├── synstructure v0.13.2 [default,proc-macro] (*)
+    │   │       │       │   │                   ├── proc-macro2 feature "proc-macro" (*)
+    │   │       │       │   │                   ├── quote feature "proc-macro" (*)
+    │   │       │       │   │                   └── syn feature "proc-macro" (*)
+    │   │       │       │   └── gc-arena feature "std"
+    │   │       │       │       └── gc-arena v0.7.0 [default,std] (*)
+    │   │       │       ├── glam feature "std"
+    │   │       │       │   └── glam v0.32.1 [std]
+    │   │       │       └── inventory feature "default"
+    │   │       │           └── inventory v0.3.29 []
+    │   │       ├── rand feature "default"
+    │   │       │   ├── rand v0.10.5 [alloc,default,std,std_rng,sys_rng,thread_rng]
+    │   │       │   │   ├── rand_core v0.10.1 []
+    │   │       │   │   ├── chacha20 feature "rng"
+    │   │       │   │   │   └── chacha20 v0.10.2 [rng]
+    │   │       │   │   │       ├── rand_core v0.10.1 []
+    │   │       │   │   │       └── cfg-if feature "default" (*)
+    │   │       │   │   └── getrandom feature "default"
+    │   │       │   │       └── getrandom v0.4.4 [std,sys_rng]
+    │   │       │   │           ├── libc v0.2.192 [std]
+    │   │       │   │           ├── cfg-if feature "default" (*)
+    │   │       │   │           └── rand_core feature "default"
+    │   │       │   │               └── rand_core v0.10.1 []
+    │   │       │   ├── rand feature "std"
+    │   │       │   │   ├── rand v0.10.5 [alloc,default,std,std_rng,sys_rng,thread_rng] (*)
+    │   │       │   │   ├── rand feature "alloc"
+    │   │       │   │   │   └── rand v0.10.5 [alloc,default,std,std_rng,sys_rng,thread_rng] (*)
+    │   │       │   │   └── getrandom feature "std"
+    │   │       │   │       └── getrandom v0.4.4 [std,sys_rng] (*)
+    │   │       │   ├── rand feature "std_rng"
+    │   │       │   │   └── rand v0.10.5 [alloc,default,std,std_rng,sys_rng,thread_rng] (*)
+    │   │       │   ├── rand feature "sys_rng"
+    │   │       │   │   ├── rand v0.10.5 [alloc,default,std,std_rng,sys_rng,thread_rng] (*)
+    │   │       │   │   ├── rand feature "getrandom"
+    │   │       │   │   │   └── rand v0.10.5 [alloc,default,std,std_rng,sys_rng,thread_rng] (*)
+    │   │       │   │   └── getrandom feature "sys_rng"
+    │   │       │   │       └── getrandom v0.4.4 [std,sys_rng] (*)
+    │   │       │   └── rand feature "thread_rng"
+    │   │       │       ├── rand v0.10.5 [alloc,default,std,std_rng,sys_rng,thread_rng] (*)
+    │   │       │       ├── rand feature "std" (*)
+    │   │       │       ├── rand feature "std_rng" (*)
+    │   │       │       └── rand feature "sys_rng" (*)
+    │   │       └── regex feature "default"
+    │   │           ├── regex v1.13.2 [default,perf,perf-backtrack,perf-cache,perf-dfa,perf-inline,perf-literal,perf-onepass,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment]
+    │   │           │   ├── aho-corasick v1.1.5 [perf-literal,std]
+    │   │           │   │   └── memchr v2.8.4 [alloc,std]
+    │   │           │   ├── memchr v2.8.4 [alloc,std]
+    │   │           │   ├── regex-syntax v0.8.12 [default,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment]
+    │   │           │   ├── regex-automata feature "alloc"
+    │   │           │   │   └── regex-automata v0.4.19 [alloc,dfa-onepass,hybrid,meta,nfa-backtrack,nfa-pikevm,nfa-thompson,perf-inline,perf-literal,perf-literal-multisubstring,perf-literal-substring,std,syntax,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment,unicode-word-boundary]
+    │   │           │   │       ├── aho-corasick v1.1.5 [perf-literal,std] (*)
+    │   │           │   │       ├── memchr v2.8.4 [alloc,std]
+    │   │           │   │       └── regex-syntax v0.8.12 [default,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment]
+    │   │           │   ├── regex-automata feature "meta"
+    │   │           │   │   ├── regex-automata v0.4.19 [alloc,dfa-onepass,hybrid,meta,nfa-backtrack,nfa-pikevm,nfa-thompson,perf-inline,perf-literal,perf-literal-multisubstring,perf-literal-substring,std,syntax,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment,unicode-word-boundary] (*)
+    │   │           │   │   ├── regex-automata feature "nfa-pikevm"
+    │   │           │   │   │   ├── regex-automata v0.4.19 [alloc,dfa-onepass,hybrid,meta,nfa-backtrack,nfa-pikevm,nfa-thompson,perf-inline,perf-literal,perf-literal-multisubstring,perf-literal-substring,std,syntax,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment,unicode-word-boundary] (*)
+    │   │           │   │   │   └── regex-automata feature "nfa-thompson"
+    │   │           │   │   │       ├── regex-automata v0.4.19 [alloc,dfa-onepass,hybrid,meta,nfa-backtrack,nfa-pikevm,nfa-thompson,perf-inline,perf-literal,perf-literal-multisubstring,perf-literal-substring,std,syntax,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment,unicode-word-boundary] (*)
+    │   │           │   │   │       └── regex-automata feature "alloc" (*)
+    │   │           │   │   └── regex-automata feature "syntax"
+    │   │           │   │       ├── regex-automata v0.4.19 [alloc,dfa-onepass,hybrid,meta,nfa-backtrack,nfa-pikevm,nfa-thompson,perf-inline,perf-literal,perf-literal-multisubstring,perf-literal-substring,std,syntax,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment,unicode-word-boundary] (*)
+    │   │           │   │       └── regex-automata feature "alloc" (*)
+    │   │           │   ├── regex-automata feature "nfa-pikevm" (*)
+    │   │           │   └── regex-automata feature "syntax" (*)
+    │   │           ├── regex feature "perf"
+    │   │           │   ├── regex v1.13.2 [default,perf,perf-backtrack,perf-cache,perf-dfa,perf-inline,perf-literal,perf-onepass,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment] (*)
+    │   │           │   ├── regex feature "perf-backtrack"
+    │   │           │   │   ├── regex v1.13.2 [default,perf,perf-backtrack,perf-cache,perf-dfa,perf-inline,perf-literal,perf-onepass,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment] (*)
+    │   │           │   │   └── regex-automata feature "nfa-backtrack"
+    │   │           │   │       ├── regex-automata v0.4.19 [alloc,dfa-onepass,hybrid,meta,nfa-backtrack,nfa-pikevm,nfa-thompson,perf-inline,perf-literal,perf-literal-multisubstring,perf-literal-substring,std,syntax,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment,unicode-word-boundary] (*)
+    │   │           │   │       └── regex-automata feature "nfa-thompson" (*)
+    │   │           │   ├── regex feature "perf-cache"
+    │   │           │   │   └── regex v1.13.2 [default,perf,perf-backtrack,perf-cache,perf-dfa,perf-inline,perf-literal,perf-onepass,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment] (*)
+    │   │           │   ├── regex feature "perf-dfa"
+    │   │           │   │   ├── regex v1.13.2 [default,perf,perf-backtrack,perf-cache,perf-dfa,perf-inline,perf-literal,perf-onepass,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment] (*)
+    │   │           │   │   └── regex-automata feature "hybrid"
+    │   │           │   │       ├── regex-automata v0.4.19 [alloc,dfa-onepass,hybrid,meta,nfa-backtrack,nfa-pikevm,nfa-thompson,perf-inline,perf-literal,perf-literal-multisubstring,perf-literal-substring,std,syntax,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment,unicode-word-boundary] (*)
+    │   │           │   │       ├── regex-automata feature "alloc" (*)
+    │   │           │   │       └── regex-automata feature "nfa-thompson" (*)
+    │   │           │   ├── regex feature "perf-inline"
+    │   │           │   │   ├── regex v1.13.2 [default,perf,perf-backtrack,perf-cache,perf-dfa,perf-inline,perf-literal,perf-onepass,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment] (*)
+    │   │           │   │   └── regex-automata feature "perf-inline"
+    │   │           │   │       └── regex-automata v0.4.19 [alloc,dfa-onepass,hybrid,meta,nfa-backtrack,nfa-pikevm,nfa-thompson,perf-inline,perf-literal,perf-literal-multisubstring,perf-literal-substring,std,syntax,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment,unicode-word-boundary] (*)
+    │   │           │   ├── regex feature "perf-literal"
+    │   │           │   │   ├── regex v1.13.2 [default,perf,perf-backtrack,perf-cache,perf-dfa,perf-inline,perf-literal,perf-onepass,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment] (*)
+    │   │           │   │   └── regex-automata feature "perf-literal"
+    │   │           │   │       ├── regex-automata v0.4.19 [alloc,dfa-onepass,hybrid,meta,nfa-backtrack,nfa-pikevm,nfa-thompson,perf-inline,perf-literal,perf-literal-multisubstring,perf-literal-substring,std,syntax,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment,unicode-word-boundary] (*)
+    │   │           │   │       ├── regex-automata feature "perf-literal-multisubstring"
+    │   │           │   │       │   └── regex-automata v0.4.19 [alloc,dfa-onepass,hybrid,meta,nfa-backtrack,nfa-pikevm,nfa-thompson,perf-inline,perf-literal,perf-literal-multisubstring,perf-literal-substring,std,syntax,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment,unicode-word-boundary] (*)
+    │   │           │   │       └── regex-automata feature "perf-literal-substring"
+    │   │           │   │           ├── regex-automata v0.4.19 [alloc,dfa-onepass,hybrid,meta,nfa-backtrack,nfa-pikevm,nfa-thompson,perf-inline,perf-literal,perf-literal-multisubstring,perf-literal-substring,std,syntax,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment,unicode-word-boundary] (*)
+    │   │           │   │           └── aho-corasick feature "perf-literal"
+    │   │           │   │               └── aho-corasick v1.1.5 [perf-literal,std] (*)
+    │   │           │   └── regex feature "perf-onepass"
+    │   │           │       ├── regex v1.13.2 [default,perf,perf-backtrack,perf-cache,perf-dfa,perf-inline,perf-literal,perf-onepass,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment] (*)
+    │   │           │       └── regex-automata feature "dfa-onepass"
+    │   │           │           ├── regex-automata v0.4.19 [alloc,dfa-onepass,hybrid,meta,nfa-backtrack,nfa-pikevm,nfa-thompson,perf-inline,perf-literal,perf-literal-multisubstring,perf-literal-substring,std,syntax,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment,unicode-word-boundary] (*)
+    │   │           │           └── regex-automata feature "nfa-thompson" (*)
+    │   │           ├── regex feature "std"
+    │   │           │   ├── regex v1.13.2 [default,perf,perf-backtrack,perf-cache,perf-dfa,perf-inline,perf-literal,perf-onepass,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment] (*)
+    │   │           │   ├── memchr feature "std" (*)
+    │   │           │   ├── aho-corasick feature "std"
+    │   │           │   │   ├── aho-corasick v1.1.5 [perf-literal,std] (*)
+    │   │           │   │   └── memchr feature "std" (*)
+    │   │           │   ├── regex-automata feature "std"
+    │   │           │   │   ├── regex-automata v0.4.19 [alloc,dfa-onepass,hybrid,meta,nfa-backtrack,nfa-pikevm,nfa-thompson,perf-inline,perf-literal,perf-literal-multisubstring,perf-literal-substring,std,syntax,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment,unicode-word-boundary] (*)
+    │   │           │   │   ├── memchr feature "std" (*)
+    │   │           │   │   ├── aho-corasick feature "std" (*)
+    │   │           │   │   ├── regex-automata feature "alloc" (*)
+    │   │           │   │   └── regex-syntax feature "std"
+    │   │           │   │       └── regex-syntax v0.8.12 [default,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment]
+    │   │           │   └── regex-syntax feature "std" (*)
+    │   │           ├── regex feature "unicode"
+    │   │           │   ├── regex v1.13.2 [default,perf,perf-backtrack,perf-cache,perf-dfa,perf-inline,perf-literal,perf-onepass,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment] (*)
+    │   │           │   ├── regex feature "unicode-age"
+    │   │           │   │   ├── regex v1.13.2 [default,perf,perf-backtrack,perf-cache,perf-dfa,perf-inline,perf-literal,perf-onepass,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment] (*)
+    │   │           │   │   ├── regex-automata feature "unicode-age"
+    │   │           │   │   │   ├── regex-automata v0.4.19 [alloc,dfa-onepass,hybrid,meta,nfa-backtrack,nfa-pikevm,nfa-thompson,perf-inline,perf-literal,perf-literal-multisubstring,perf-literal-substring,std,syntax,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment,unicode-word-boundary] (*)
+    │   │           │   │   │   └── regex-syntax feature "unicode-age"
+    │   │           │   │   │       └── regex-syntax v0.8.12 [default,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment]
+    │   │           │   │   └── regex-syntax feature "unicode-age" (*)
+    │   │           │   ├── regex feature "unicode-bool"
+    │   │           │   │   ├── regex v1.13.2 [default,perf,perf-backtrack,perf-cache,perf-dfa,perf-inline,perf-literal,perf-onepass,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment] (*)
+    │   │           │   │   ├── regex-automata feature "unicode-bool"
+    │   │           │   │   │   ├── regex-automata v0.4.19 [alloc,dfa-onepass,hybrid,meta,nfa-backtrack,nfa-pikevm,nfa-thompson,perf-inline,perf-literal,perf-literal-multisubstring,perf-literal-substring,std,syntax,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment,unicode-word-boundary] (*)
+    │   │           │   │   │   └── regex-syntax feature "unicode-bool"
+    │   │           │   │   │       └── regex-syntax v0.8.12 [default,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment]
+    │   │           │   │   └── regex-syntax feature "unicode-bool" (*)
+    │   │           │   ├── regex feature "unicode-case"
+    │   │           │   │   ├── regex v1.13.2 [default,perf,perf-backtrack,perf-cache,perf-dfa,perf-inline,perf-literal,perf-onepass,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment] (*)
+    │   │           │   │   ├── regex-automata feature "unicode-case"
+    │   │           │   │   │   ├── regex-automata v0.4.19 [alloc,dfa-onepass,hybrid,meta,nfa-backtrack,nfa-pikevm,nfa-thompson,perf-inline,perf-literal,perf-literal-multisubstring,perf-literal-substring,std,syntax,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment,unicode-word-boundary] (*)
+    │   │           │   │   │   └── regex-syntax feature "unicode-case"
+    │   │           │   │   │       └── regex-syntax v0.8.12 [default,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment]
+    │   │           │   │   └── regex-syntax feature "unicode-case" (*)
+    │   │           │   ├── regex feature "unicode-gencat"
+    │   │           │   │   ├── regex v1.13.2 [default,perf,perf-backtrack,perf-cache,perf-dfa,perf-inline,perf-literal,perf-onepass,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment] (*)
+    │   │           │   │   ├── regex-automata feature "unicode-gencat"
+    │   │           │   │   │   ├── regex-automata v0.4.19 [alloc,dfa-onepass,hybrid,meta,nfa-backtrack,nfa-pikevm,nfa-thompson,perf-inline,perf-literal,perf-literal-multisubstring,perf-literal-substring,std,syntax,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment,unicode-word-boundary] (*)
+    │   │           │   │   │   └── regex-syntax feature "unicode-gencat"
+    │   │           │   │   │       └── regex-syntax v0.8.12 [default,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment]
+    │   │           │   │   └── regex-syntax feature "unicode-gencat" (*)
+    │   │           │   ├── regex feature "unicode-perl"
+    │   │           │   │   ├── regex v1.13.2 [default,perf,perf-backtrack,perf-cache,perf-dfa,perf-inline,perf-literal,perf-onepass,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment] (*)
+    │   │           │   │   ├── regex-automata feature "unicode-perl"
+    │   │           │   │   │   ├── regex-automata v0.4.19 [alloc,dfa-onepass,hybrid,meta,nfa-backtrack,nfa-pikevm,nfa-thompson,perf-inline,perf-literal,perf-literal-multisubstring,perf-literal-substring,std,syntax,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment,unicode-word-boundary] (*)
+    │   │           │   │   │   └── regex-syntax feature "unicode-perl"
+    │   │           │   │   │       └── regex-syntax v0.8.12 [default,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment]
+    │   │           │   │   ├── regex-automata feature "unicode-word-boundary"
+    │   │           │   │   │   └── regex-automata v0.4.19 [alloc,dfa-onepass,hybrid,meta,nfa-backtrack,nfa-pikevm,nfa-thompson,perf-inline,perf-literal,perf-literal-multisubstring,perf-literal-substring,std,syntax,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment,unicode-word-boundary] (*)
+    │   │           │   │   └── regex-syntax feature "unicode-perl" (*)
+    │   │           │   ├── regex feature "unicode-script"
+    │   │           │   │   ├── regex v1.13.2 [default,perf,perf-backtrack,perf-cache,perf-dfa,perf-inline,perf-literal,perf-onepass,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment] (*)
+    │   │           │   │   ├── regex-automata feature "unicode-script"
+    │   │           │   │   │   ├── regex-automata v0.4.19 [alloc,dfa-onepass,hybrid,meta,nfa-backtrack,nfa-pikevm,nfa-thompson,perf-inline,perf-literal,perf-literal-multisubstring,perf-literal-substring,std,syntax,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment,unicode-word-boundary] (*)
+    │   │           │   │   │   └── regex-syntax feature "unicode-script"
+    │   │           │   │   │       └── regex-syntax v0.8.12 [default,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment]
+    │   │           │   │   └── regex-syntax feature "unicode-script" (*)
+    │   │           │   ├── regex feature "unicode-segment"
+    │   │           │   │   ├── regex v1.13.2 [default,perf,perf-backtrack,perf-cache,perf-dfa,perf-inline,perf-literal,perf-onepass,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment] (*)
+    │   │           │   │   ├── regex-automata feature "unicode-segment"
+    │   │           │   │   │   ├── regex-automata v0.4.19 [alloc,dfa-onepass,hybrid,meta,nfa-backtrack,nfa-pikevm,nfa-thompson,perf-inline,perf-literal,perf-literal-multisubstring,perf-literal-substring,std,syntax,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment,unicode-word-boundary] (*)
+    │   │           │   │   │   └── regex-syntax feature "unicode-segment"
+    │   │           │   │   │       └── regex-syntax v0.8.12 [default,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment]
+    │   │           │   │   └── regex-syntax feature "unicode-segment" (*)
+    │   │           │   ├── regex-automata feature "unicode"
+    │   │           │   │   ├── regex-automata v0.4.19 [alloc,dfa-onepass,hybrid,meta,nfa-backtrack,nfa-pikevm,nfa-thompson,perf-inline,perf-literal,perf-literal-multisubstring,perf-literal-substring,std,syntax,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment,unicode-word-boundary] (*)
+    │   │           │   │   ├── regex-automata feature "unicode-age" (*)
+    │   │           │   │   ├── regex-automata feature "unicode-bool" (*)
+    │   │           │   │   ├── regex-automata feature "unicode-case" (*)
+    │   │           │   │   ├── regex-automata feature "unicode-gencat" (*)
+    │   │           │   │   ├── regex-automata feature "unicode-perl" (*)
+    │   │           │   │   ├── regex-automata feature "unicode-script" (*)
+    │   │           │   │   ├── regex-automata feature "unicode-segment" (*)
+    │   │           │   │   ├── regex-automata feature "unicode-word-boundary" (*)
+    │   │           │   │   └── regex-syntax feature "unicode"
+    │   │           │   │       ├── regex-syntax v0.8.12 [default,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment]
+    │   │           │   │       ├── regex-syntax feature "unicode-age" (*)
+    │   │           │   │       ├── regex-syntax feature "unicode-bool" (*)
+    │   │           │   │       ├── regex-syntax feature "unicode-case" (*)
+    │   │           │   │       ├── regex-syntax feature "unicode-gencat" (*)
+    │   │           │   │       ├── regex-syntax feature "unicode-perl" (*)
+    │   │           │   │       ├── regex-syntax feature "unicode-script" (*)
+    │   │           │   │       └── regex-syntax feature "unicode-segment" (*)
+    │   │           │   └── regex-syntax feature "unicode" (*)
+    │   │           └── regex-syntax feature "default"
+    │   │               ├── regex-syntax v0.8.12 [default,std,unicode,unicode-age,unicode-bool,unicode-case,unicode-gencat,unicode-perl,unicode-script,unicode-segment]
+    │   │               ├── regex-syntax feature "std" (*)
+    │   │               └── regex-syntax feature "unicode" (*)
+    │   ├── mimas-macros feature "default" (*)
+    │   └── mimas-vm feature "default" (*)
+    ├── mimas feature "export-api"
+    │   ├── mimas v0.4.0 [default,export-api,fancy] (*)
+    │   └── mimas-vm feature "export-api"
+    │       ├── mimas-vm v0.4.0 [export-api] (*)
+    │       └── mimas-api feature "serde"
+    │           ├── mimas-api v0.4.0 [serde] (*)
+    │           └── mimas-shared feature "serde"
+    │               └── mimas-shared v0.4.0 [fancy,serde] (*)
+    └── mimas feature "fancy"
+        ├── mimas v0.4.0 [default,export-api,fancy] (*)
+        └── mimas-shared feature "fancy"
+            ├── mimas-shared v0.4.0 [fancy,serde] (*)
+            └── miette feature "fancy"
+                ├── miette v7.6.0 [default,derive,fancy,fancy-base,fancy-no-backtrace] (*)
+                └── miette feature "fancy-no-backtrace"
+                    ├── miette v7.6.0 [default,derive,fancy,fancy-base,fancy-no-backtrace] (*)
+                    └── miette feature "fancy-base"
+                        └── miette v7.6.0 [default,derive,fancy,fancy-base,fancy-no-backtrace] (*)

@@ -1,0 +1,23 @@
+subrust's own code is dual-licensed MIT OR Apache-2.0 (see LICENSE-*).
+
+bootstrap/vendor/ contains third-party bootstrap toolchains, vendored so the
+"rebuild from a 229-byte seed" story is reproducible offline. Each keeps its own
+upstream license (the stage0-posix / M2-Planet / mescc-tools chain is GPL-family)
+- see the license files inside each vendored directory. They are build tools for
+the optional seed rebuild and are not part of the published crate (which excludes
+bootstrap/vendor/).
+
+Rustic builds on the interpreter, static checks and bootstrap tools developed
+by the Subrust authors. The original copyright notice is in LICENSE-MIT.
+The base revision is preserved in this repository's Git history at
+aa6e7e48142e7f5c3e3bf30d65a0a89eb05b89d0. See CHANGELOG.md and
+docs/validation.md for the subsequent work on Rustic.
+
+Space Grotesk Medium and Bold in design/brand/fonts/ and the embedded
+copies in design/brand/rustic.blend are copyright 2020 The Space Grotesk
+Project Authors (https://github.com/floriankarsten/space-grotesk).
+They are distributed under the SIL Open Font License, Version 1.1.
+See design/brand/fonts/OFL.txt.
+
+The isolated comparative benchmark resolves third-party packages under
+their own terms. They are not dependencies of the Rustic core.

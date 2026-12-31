@@ -1,0 +1,295 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1150" height="701" viewBox="0 0 1150 701" role="img" aria-labelledby="title description">
+<title id="title">Du moteur neuf au premier résultat</title><desc id="description">µs, échelle logarithmique · traits de Q1 à Q3 · cercle plein pour A, carré creux pour B</desc>
+<style>text{font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="24.00" y="36.00" font-size="23" fill="#172435" text-anchor="start" font-weight="700">Du moteur neuf au premier résultat</text>
+<text x="24.00" y="62.00" font-size="14" fill="#4e6075" text-anchor="start" font-weight="450">µs, échelle logarithmique · traits de Q1 à Q3 · cercle plein pour A, carré creux pour B</text>
+<text x="22.00" y="108.00" font-size="17" fill="#172435" text-anchor="start" font-weight="700">Décisions</text>
+<line x1="121.00" y1="123.00" x2="121.00" y2="331.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="121.00" y="350.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">0,1</text>
+<line x1="169.20" y1="123.00" x2="169.20" y2="331.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="169.20" y="350.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">1</text>
+<line x1="217.40" y1="123.00" x2="217.40" y2="331.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="217.40" y="350.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">10</text>
+<line x1="265.60" y1="123.00" x2="265.60" y2="331.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="265.60" y="350.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">100</text>
+<line x1="313.80" y1="123.00" x2="313.80" y2="331.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="313.80" y="350.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">1000</text>
+<line x1="362.00" y1="123.00" x2="362.00" y2="331.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="362.00" y="350.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">10000</text>
+<text x="22.00" y="143.00" font-size="13" fill="#3f4a61" text-anchor="start" font-weight="450">Rust natif</text>
+<line x1="136.33" y1="134.00" x2="140.18" y2="134.00" stroke="#3f4a61" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="136.43" cy="134.00" r="3.5" fill="#3f4a61"><title>Rust natif · 0.209 [0.208 – 0.25]</title></circle>
+<line x1="136.33" y1="144.00" x2="143.43" y2="144.00" stroke="#3f4a61" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="136.68" y="140.50" width="7.0" height="7.0" stroke="#3f4a61" stroke-width="1.8" fill="white"><title>Rust natif · 0.25 [0.208 – 0.292]</title></rect>
+<text x="22.00" y="173.00" font-size="13" fill="#a83f00" text-anchor="start" font-weight="450">Rustic AST</text>
+<line x1="287.39" y1="164.00" x2="288.91" y2="164.00" stroke="#a83f00" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="287.85" cy="164.00" r="3.5" fill="#a83f00"><title>Rustic AST · 290 [283 – 305]</title></circle>
+<line x1="287.54" y1="174.00" x2="288.85" y2="174.00" stroke="#a83f00" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="284.60" y="170.50" width="7.0" height="7.0" stroke="#a83f00" stroke-width="1.8" fill="white"><title>Rustic AST · 293 [285 – 304]</title></rect>
+<text x="22.00" y="203.00" font-size="13" fill="#09634f" text-anchor="start" font-weight="700">Rustic VM</text>
+<line x1="286.27" y1="194.00" x2="288.25" y2="194.00" stroke="#09634f" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="287.01" cy="194.00" r="3.5" fill="#09634f"><title>Rustic VM · 278 [268 – 295]</title></circle>
+<line x1="286.59" y1="204.00" x2="288.91" y2="204.00" stroke="#09634f" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="284.10" y="200.50" width="7.0" height="7.0" stroke="#09634f" stroke-width="1.8" fill="white"><title>Rustic VM · 286 [273 – 304]</title></rect>
+<text x="22.00" y="233.00" font-size="13" fill="#794bb1" text-anchor="start" font-weight="450">Rhai AST</text>
+<line x1="284.69" y1="224.00" x2="286.34" y2="224.00" stroke="#794bb1" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="285.09" cy="224.00" r="3.5" fill="#794bb1"><title>Rhai AST · 254 [249 – 269]</title></circle>
+<line x1="285.02" y1="234.00" x2="286.97" y2="234.00" stroke="#794bb1" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="282.46" y="230.50" width="7.0" height="7.0" stroke="#794bb1" stroke-width="1.8" fill="white"><title>Rhai AST · 265 [253 – 278]</title></rect>
+<text x="22.00" y="263.00" font-size="13" fill="#3462aa" text-anchor="start" font-weight="450">Rune</text>
+<line x1="327.55" y1="254.00" x2="328.14" y2="254.00" stroke="#3462aa" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="327.78" cy="254.00" r="3.5" fill="#3462aa"><title>Rune · 1.95e+03 [1.93e+03 – 1.98e+03]</title></circle>
+<line x1="327.63" y1="264.00" x2="327.94" y2="264.00" stroke="#3462aa" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="324.33" y="260.50" width="7.0" height="7.0" stroke="#3462aa" stroke-width="1.8" fill="white"><title>Rune · 1.95e+03 [1.94e+03 – 1.97e+03]</title></rect>
+<text x="22.00" y="293.00" font-size="13" fill="#bc305c" text-anchor="start" font-weight="450">Mimas</text>
+<line x1="306.83" y1="284.00" x2="307.64" y2="284.00" stroke="#bc305c" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="307.13" cy="284.00" r="3.5" fill="#bc305c"><title>Mimas · 727 [717 – 745]</title></circle>
+<line x1="307.15" y1="294.00" x2="307.73" y2="294.00" stroke="#bc305c" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="303.87" y="290.50" width="7.0" height="7.0" stroke="#bc305c" stroke-width="1.8" fill="white"><title>Mimas · 735 [728 – 748]</title></rect>
+<text x="22.00" y="323.00" font-size="13" fill="#00799f" text-anchor="start" font-weight="450">Lua</text>
+<line x1="257.50" y1="314.00" x2="259.21" y2="314.00" stroke="#00799f" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="258.05" cy="314.00" r="3.5" fill="#00799f"><title>Lua · 69.7 [67.9 – 73.7]</title></circle>
+<line x1="258.00" y1="324.00" x2="260.00" y2="324.00" stroke="#00799f" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="255.45" y="320.50" width="7.0" height="7.0" stroke="#00799f" stroke-width="1.8" fill="white"><title>Lua · 72.8 [69.5 – 76.5]</title></rect>
+<text x="399.00" y="108.00" font-size="17" fill="#172435" text-anchor="start" font-weight="700">HVAC</text>
+<line x1="498.00" y1="123.00" x2="498.00" y2="331.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="498.00" y="350.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">0,1</text>
+<line x1="546.20" y1="123.00" x2="546.20" y2="331.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="546.20" y="350.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">1</text>
+<line x1="594.40" y1="123.00" x2="594.40" y2="331.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="594.40" y="350.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">10</text>
+<line x1="642.60" y1="123.00" x2="642.60" y2="331.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="642.60" y="350.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">100</text>
+<line x1="690.80" y1="123.00" x2="690.80" y2="331.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="690.80" y="350.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">1000</text>
+<line x1="739.00" y1="123.00" x2="739.00" y2="331.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="739.00" y="350.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">10000</text>
+<text x="399.00" y="143.00" font-size="13" fill="#3f4a61" text-anchor="start" font-weight="450">Rust natif</text>
+<line x1="525.67" y1="134.00" x2="529.90" y2="134.00" stroke="#3f4a61" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="527.89" cy="134.00" r="3.5" fill="#3f4a61"><title>Rust natif · 0.417 [0.375 – 0.459]</title></circle>
+<line x1="520.43" y1="144.00" x2="529.85" y2="144.00" stroke="#3f4a61" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="519.68" y="140.50" width="7.0" height="7.0" stroke="#3f4a61" stroke-width="1.8" fill="white"><title>Rust natif · 0.333 [0.292 – 0.458]</title></rect>
+<text x="399.00" y="173.00" font-size="13" fill="#a83f00" text-anchor="start" font-weight="450">Rustic AST</text>
+<line x1="665.92" y1="164.00" x2="667.51" y2="164.00" stroke="#a83f00" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="666.43" cy="164.00" r="3.5" fill="#a83f00"><title>Rustic AST · 312 [305 – 329]</title></circle>
+<line x1="665.61" y1="174.00" x2="667.15" y2="174.00" stroke="#a83f00" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="662.86" y="170.50" width="7.0" height="7.0" stroke="#a83f00" stroke-width="1.8" fill="white"><title>Rustic AST · 311 [300 – 323]</title></rect>
+<text x="399.00" y="203.00" font-size="13" fill="#09634f" text-anchor="start" font-weight="700">Rustic VM</text>
+<line x1="666.77" y1="194.00" x2="669.10" y2="194.00" stroke="#09634f" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="667.51" cy="194.00" r="3.5" fill="#09634f"><title>Rustic VM · 329 [317 – 355]</title></circle>
+<line x1="666.62" y1="204.00" x2="668.43" y2="204.00" stroke="#09634f" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="663.73" y="200.50" width="7.0" height="7.0" stroke="#09634f" stroke-width="1.8" fill="white"><title>Rustic VM · 324 [315 – 344]</title></rect>
+<text x="399.00" y="233.00" font-size="13" fill="#794bb1" text-anchor="start" font-weight="450">Rhai AST</text>
+<line x1="667.33" y1="224.00" x2="668.77" y2="224.00" stroke="#794bb1" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="667.52" cy="224.00" r="3.5" fill="#794bb1"><title>Rhai AST · 329 [326 – 349]</title></circle>
+<line x1="667.50" y1="234.00" x2="668.87" y2="234.00" stroke="#794bb1" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="664.52" y="230.50" width="7.0" height="7.0" stroke="#794bb1" stroke-width="1.8" fill="white"><title>Rhai AST · 337 [329 – 351]</title></rect>
+<text x="399.00" y="263.00" font-size="13" fill="#3462aa" text-anchor="start" font-weight="450">Rune</text>
+<line x1="706.61" y1="254.00" x2="706.89" y2="254.00" stroke="#3462aa" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="706.75" cy="254.00" r="3.5" fill="#3462aa"><title>Rune · 2.14e+03 [2.13e+03 – 2.16e+03]</title></circle>
+<line x1="706.65" y1="264.00" x2="707.35" y2="264.00" stroke="#3462aa" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="703.61" y="260.50" width="7.0" height="7.0" stroke="#3462aa" stroke-width="1.8" fill="white"><title>Rune · 2.18e+03 [2.13e+03 – 2.2e+03]</title></rect>
+<text x="399.00" y="293.00" font-size="13" fill="#bc305c" text-anchor="start" font-weight="450">Mimas</text>
+<line x1="694.66" y1="284.00" x2="695.87" y2="284.00" stroke="#bc305c" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="694.97" cy="284.00" r="3.5" fill="#bc305c"><title>Mimas · 1.22e+03 [1.2e+03 – 1.27e+03]</title></circle>
+<line x1="694.64" y1="294.00" x2="695.49" y2="294.00" stroke="#bc305c" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="691.61" y="290.50" width="7.0" height="7.0" stroke="#bc305c" stroke-width="1.8" fill="white"><title>Mimas · 1.23e+03 [1.2e+03 – 1.25e+03]</title></rect>
+<text x="399.00" y="323.00" font-size="13" fill="#00799f" text-anchor="start" font-weight="450">Lua</text>
+<line x1="643.76" y1="314.00" x2="644.82" y2="314.00" stroke="#00799f" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="644.55" cy="314.00" r="3.5" fill="#00799f"><title>Lua · 110 [106 – 111]</title></circle>
+<line x1="643.91" y1="324.00" x2="644.78" y2="324.00" stroke="#00799f" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="640.86" y="320.50" width="7.0" height="7.0" stroke="#00799f" stroke-width="1.8" fill="white"><title>Lua · 109 [106 – 111]</title></rect>
+<text x="776.00" y="108.00" font-size="17" fill="#172435" text-anchor="start" font-weight="700">Entier</text>
+<line x1="875.00" y1="123.00" x2="875.00" y2="331.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="875.00" y="350.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">0,1</text>
+<line x1="923.20" y1="123.00" x2="923.20" y2="331.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="923.20" y="350.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">1</text>
+<line x1="971.40" y1="123.00" x2="971.40" y2="331.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="971.40" y="350.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">10</text>
+<line x1="1019.60" y1="123.00" x2="1019.60" y2="331.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="1019.60" y="350.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">100</text>
+<line x1="1067.80" y1="123.00" x2="1067.80" y2="331.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="1067.80" y="350.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">1000</text>
+<line x1="1116.00" y1="123.00" x2="1116.00" y2="331.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="1116.00" y="350.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">10000</text>
+<text x="776.00" y="143.00" font-size="13" fill="#3f4a61" text-anchor="start" font-weight="450">Rust natif</text>
+<line x1="929.23" y1="134.00" x2="931.09" y2="134.00" stroke="#3f4a61" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="930.48" cy="134.00" r="3.5" fill="#3f4a61"><title>Rust natif · 1.42 [1.33 – 1.46]</title></circle>
+<line x1="928.56" y1="144.00" x2="930.50" y2="144.00" stroke="#3f4a61" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="925.72" y="140.50" width="7.0" height="7.0" stroke="#3f4a61" stroke-width="1.8" fill="white"><title>Rust natif · 1.33 [1.29 – 1.42]</title></rect>
+<text x="776.00" y="173.00" font-size="13" fill="#a83f00" text-anchor="start" font-weight="450">Rustic AST</text>
+<line x1="1041.15" y1="164.00" x2="1042.59" y2="164.00" stroke="#a83f00" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="1041.92" cy="164.00" r="3.5" fill="#a83f00"><title>Rustic AST · 290 [280 – 300]</title></circle>
+<line x1="1042.02" y1="174.00" x2="1043.84" y2="174.00" stroke="#a83f00" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="1039.22" y="170.50" width="7.0" height="7.0" stroke="#a83f00" stroke-width="1.8" fill="white"><title>Rustic AST · 302 [292 – 318]</title></rect>
+<text x="776.00" y="203.00" font-size="13" fill="#09634f" text-anchor="start" font-weight="700">Rustic VM</text>
+<line x1="1040.06" y1="194.00" x2="1041.53" y2="194.00" stroke="#09634f" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="1040.75" cy="194.00" r="3.5" fill="#09634f"><title>Rustic VM · 275 [266 – 285]</title></circle>
+<line x1="1040.31" y1="204.00" x2="1042.13" y2="204.00" stroke="#09634f" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="1037.42" y="200.50" width="7.0" height="7.0" stroke="#09634f" stroke-width="1.8" fill="white"><title>Rustic VM · 277 [269 – 293]</title></rect>
+<text x="776.00" y="233.00" font-size="13" fill="#794bb1" text-anchor="start" font-weight="450">Rhai AST</text>
+<line x1="1040.02" y1="224.00" x2="1041.50" y2="224.00" stroke="#794bb1" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="1040.20" cy="224.00" r="3.5" fill="#794bb1"><title>Rhai AST · 268 [265 – 285]</title></circle>
+<line x1="1040.21" y1="234.00" x2="1042.02" y2="234.00" stroke="#794bb1" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="1037.08" y="230.50" width="7.0" height="7.0" stroke="#794bb1" stroke-width="1.8" fill="white"><title>Rhai AST · 272 [268 – 292]</title></rect>
+<text x="776.00" y="263.00" font-size="13" fill="#3462aa" text-anchor="start" font-weight="450">Rune</text>
+<line x1="1081.55" y1="254.00" x2="1082.14" y2="254.00" stroke="#3462aa" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="1081.87" cy="254.00" r="3.5" fill="#3462aa"><title>Rune · 1.96e+03 [1.93e+03 – 1.98e+03]</title></circle>
+<line x1="1081.65" y1="264.00" x2="1082.41" y2="264.00" stroke="#3462aa" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="1078.58" y="260.50" width="7.0" height="7.0" stroke="#3462aa" stroke-width="1.8" fill="white"><title>Rune · 1.98e+03 [1.94e+03 – 2.01e+03]</title></rect>
+<text x="776.00" y="293.00" font-size="13" fill="#bc305c" text-anchor="start" font-weight="450">Mimas</text>
+<line x1="1060.59" y1="284.00" x2="1061.34" y2="284.00" stroke="#bc305c" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="1060.85" cy="284.00" r="3.5" fill="#bc305c"><title>Mimas · 717 [708 – 735]</title></circle>
+<line x1="1060.69" y1="294.00" x2="1061.34" y2="294.00" stroke="#bc305c" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="1057.49" y="290.50" width="7.0" height="7.0" stroke="#bc305c" stroke-width="1.8" fill="white"><title>Mimas · 722 [712 – 734]</title></rect>
+<text x="776.00" y="323.00" font-size="13" fill="#00799f" text-anchor="start" font-weight="450">Lua</text>
+<line x1="1011.88" y1="314.00" x2="1013.05" y2="314.00" stroke="#00799f" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="1012.55" cy="314.00" r="3.5" fill="#00799f"><title>Lua · 71.4 [69.2 – 73.1]</title></circle>
+<line x1="1012.11" y1="324.00" x2="1013.36" y2="324.00" stroke="#00799f" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="1009.45" y="320.50" width="7.0" height="7.0" stroke="#00799f" stroke-width="1.8" fill="white"><title>Lua · 72.8 [69.9 – 74.2]</title></rect>
+<text x="22.00" y="397.00" font-size="17" fill="#172435" text-anchor="start" font-weight="700">Physique</text>
+<line x1="121.00" y1="412.00" x2="121.00" y2="620.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="121.00" y="639.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">0,1</text>
+<line x1="169.20" y1="412.00" x2="169.20" y2="620.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="169.20" y="639.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">1</text>
+<line x1="217.40" y1="412.00" x2="217.40" y2="620.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="217.40" y="639.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">10</text>
+<line x1="265.60" y1="412.00" x2="265.60" y2="620.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="265.60" y="639.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">100</text>
+<line x1="313.80" y1="412.00" x2="313.80" y2="620.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="313.80" y="639.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">1000</text>
+<line x1="362.00" y1="412.00" x2="362.00" y2="620.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="362.00" y="639.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">10000</text>
+<text x="22.00" y="432.00" font-size="13" fill="#3f4a61" text-anchor="start" font-weight="450">Rust natif</text>
+<line x1="173.17" y1="423.00" x2="176.50" y2="423.00" stroke="#3f4a61" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="174.56" cy="423.00" r="3.5" fill="#3f4a61"><title>Rust natif · 1.29 [1.21 – 1.42]</title></circle>
+<line x1="173.17" y1="433.00" x2="175.87" y2="433.00" stroke="#3f4a61" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="171.72" y="429.50" width="7.0" height="7.0" stroke="#3f4a61" stroke-width="1.8" fill="white"><title>Rust natif · 1.33 [1.21 – 1.38]</title></rect>
+<text x="22.00" y="462.00" font-size="13" fill="#a83f00" text-anchor="start" font-weight="450">Rustic AST</text>
+<line x1="288.24" y1="453.00" x2="289.84" y2="453.00" stroke="#a83f00" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="288.60" cy="453.00" r="3.5" fill="#a83f00"><title>Rustic AST · 300 [295 – 318]</title></circle>
+<line x1="287.64" y1="463.00" x2="290.45" y2="463.00" stroke="#a83f00" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="285.27" y="459.50" width="7.0" height="7.0" stroke="#a83f00" stroke-width="1.8" fill="white"><title>Rustic AST · 302 [287 – 328]</title></rect>
+<text x="22.00" y="492.00" font-size="13" fill="#09634f" text-anchor="start" font-weight="700">Rustic VM</text>
+<line x1="286.64" y1="483.00" x2="289.11" y2="483.00" stroke="#09634f" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="287.70" cy="483.00" r="3.5" fill="#09634f"><title>Rustic VM · 287 [273 – 308]</title></circle>
+<line x1="286.79" y1="493.00" x2="288.64" y2="493.00" stroke="#09634f" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="284.19" y="489.50" width="7.0" height="7.0" stroke="#09634f" stroke-width="1.8" fill="white"><title>Rustic VM · 287 [275 – 301]</title></rect>
+<text x="22.00" y="522.00" font-size="13" fill="#794bb1" text-anchor="start" font-weight="450">Rhai AST</text>
+<line x1="286.68" y1="513.00" x2="288.09" y2="513.00" stroke="#794bb1" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="287.10" cy="513.00" r="3.5" fill="#794bb1"><title>Rhai AST · 279 [274 – 293]</title></circle>
+<line x1="286.55" y1="523.00" x2="288.54" y2="523.00" stroke="#794bb1" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="284.59" y="519.50" width="7.0" height="7.0" stroke="#794bb1" stroke-width="1.8" fill="white"><title>Rhai AST · 293 [272 – 299]</title></rect>
+<text x="22.00" y="552.00" font-size="13" fill="#3462aa" text-anchor="start" font-weight="450">Rune</text>
+<line x1="327.89" y1="543.00" x2="328.30" y2="543.00" stroke="#3462aa" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="328.03" cy="543.00" r="3.5" fill="#3462aa"><title>Rune · 1.97e+03 [1.96e+03 – 2e+03]</title></circle>
+<line x1="327.91" y1="553.00" x2="328.28" y2="553.00" stroke="#3462aa" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="324.49" y="549.50" width="7.0" height="7.0" stroke="#3462aa" stroke-width="1.8" fill="white"><title>Rune · 1.97e+03 [1.96e+03 – 2e+03]</title></rect>
+<text x="22.00" y="582.00" font-size="13" fill="#bc305c" text-anchor="start" font-weight="450">Mimas</text>
+<line x1="307.10" y1="573.00" x2="308.04" y2="573.00" stroke="#bc305c" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="307.50" cy="573.00" r="3.5" fill="#bc305c"><title>Mimas · 740 [726 – 759]</title></circle>
+<line x1="306.91" y1="583.00" x2="307.41" y2="583.00" stroke="#bc305c" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="303.72" y="579.50" width="7.0" height="7.0" stroke="#bc305c" stroke-width="1.8" fill="white"><title>Mimas · 730 [720 – 737]</title></rect>
+<text x="22.00" y="612.00" font-size="13" fill="#00799f" text-anchor="start" font-weight="450">Lua</text>
+<line x1="258.81" y1="603.00" x2="259.80" y2="603.00" stroke="#00799f" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="259.01" cy="603.00" r="3.5" fill="#00799f"><title>Lua · 73 [72.3 – 75.8]</title></circle>
+<line x1="259.37" y1="613.00" x2="261.93" y2="613.00" stroke="#00799f" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="256.88" y="609.50" width="7.0" height="7.0" stroke="#00799f" stroke-width="1.8" fill="white"><title>Lua · 77.9 [74.2 – 83.9]</title></rect>
+<text x="399.00" y="397.00" font-size="17" fill="#172435" text-anchor="start" font-weight="700">9 appels hôtes</text>
+<line x1="498.00" y1="412.00" x2="498.00" y2="620.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="498.00" y="639.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">0,1</text>
+<line x1="546.20" y1="412.00" x2="546.20" y2="620.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="546.20" y="639.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">1</text>
+<line x1="594.40" y1="412.00" x2="594.40" y2="620.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="594.40" y="639.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">10</text>
+<line x1="642.60" y1="412.00" x2="642.60" y2="620.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="642.60" y="639.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">100</text>
+<line x1="690.80" y1="412.00" x2="690.80" y2="620.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="690.80" y="639.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">1000</text>
+<line x1="739.00" y1="412.00" x2="739.00" y2="620.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="739.00" y="639.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">10000</text>
+<text x="399.00" y="432.00" font-size="13" fill="#3f4a61" text-anchor="start" font-weight="450">Rust natif</text>
+<line x1="547.87" y1="423.00" x2="550.16" y2="423.00" stroke="#3f4a61" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="549.41" cy="423.00" r="3.5" fill="#3f4a61"><title>Rust natif · 1.17 [1.08 – 1.21]</title></circle>
+<line x1="547.89" y1="433.00" x2="550.16" y2="433.00" stroke="#3f4a61" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="545.91" y="429.50" width="7.0" height="7.0" stroke="#3f4a61" stroke-width="1.8" fill="white"><title>Rust natif · 1.17 [1.08 – 1.21]</title></rect>
+<text x="399.00" y="462.00" font-size="13" fill="#a83f00" text-anchor="start" font-weight="450">Rustic AST</text>
+<line x1="663.65" y1="453.00" x2="666.55" y2="453.00" stroke="#a83f00" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="664.63" cy="453.00" r="3.5" fill="#a83f00"><title>Rustic AST · 286 [273 – 314]</title></circle>
+<line x1="664.74" y1="463.00" x2="666.86" y2="463.00" stroke="#a83f00" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="662.70" y="459.50" width="7.0" height="7.0" stroke="#a83f00" stroke-width="1.8" fill="white"><title>Rustic AST · 309 [288 – 319]</title></rect>
+<text x="399.00" y="492.00" font-size="13" fill="#09634f" text-anchor="start" font-weight="700">Rustic VM</text>
+<line x1="663.58" y1="483.00" x2="664.88" y2="483.00" stroke="#09634f" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="663.87" cy="483.00" r="3.5" fill="#09634f"><title>Rustic VM · 276 [272 – 290]</title></circle>
+<line x1="663.79" y1="493.00" x2="665.54" y2="493.00" stroke="#09634f" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="661.08" y="489.50" width="7.0" height="7.0" stroke="#09634f" stroke-width="1.8" fill="white"><title>Rustic VM · 286 [275 – 299]</title></rect>
+<text x="399.00" y="522.00" font-size="13" fill="#794bb1" text-anchor="start" font-weight="450">Rhai AST</text>
+<line x1="662.04" y1="513.00" x2="663.36" y2="513.00" stroke="#794bb1" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="662.27" cy="513.00" r="3.5" fill="#794bb1"><title>Rhai AST · 256 [253 – 270]</title></circle>
+<line x1="662.16" y1="523.00" x2="664.36" y2="523.00" stroke="#794bb1" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="659.30" y="519.50" width="7.0" height="7.0" stroke="#794bb1" stroke-width="1.8" fill="white"><title>Rhai AST · 262 [255 – 283]</title></rect>
+<text x="399.00" y="552.00" font-size="13" fill="#3462aa" text-anchor="start" font-weight="450">Rune</text>
+<line x1="704.73" y1="543.00" x2="705.21" y2="543.00" stroke="#3462aa" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="704.90" cy="543.00" r="3.5" fill="#3462aa"><title>Rune · 1.96e+03 [1.95e+03 – 1.99e+03]</title></circle>
+<line x1="704.75" y1="553.00" x2="705.35" y2="553.00" stroke="#3462aa" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="701.72" y="549.50" width="7.0" height="7.0" stroke="#3462aa" stroke-width="1.8" fill="white"><title>Rune · 1.99e+03 [1.95e+03 – 2e+03]</title></rect>
+<text x="399.00" y="582.00" font-size="13" fill="#bc305c" text-anchor="start" font-weight="450">Mimas</text>
+<line x1="683.60" y1="573.00" x2="684.25" y2="573.00" stroke="#bc305c" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="683.86" cy="573.00" r="3.5" fill="#bc305c"><title>Mimas · 718 [709 – 731]</title></circle>
+<line x1="683.70" y1="583.00" x2="685.21" y2="583.00" stroke="#bc305c" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="680.95" y="579.50" width="7.0" height="7.0" stroke="#bc305c" stroke-width="1.8" fill="white"><title>Mimas · 738 [712 – 765]</title></rect>
+<text x="399.00" y="612.00" font-size="13" fill="#00799f" text-anchor="start" font-weight="450">Lua</text>
+<line x1="634.57" y1="603.00" x2="636.75" y2="603.00" stroke="#00799f" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="635.05" cy="603.00" r="3.5" fill="#00799f"><title>Lua · 69.7 [68.1 – 75.6]</title></circle>
+<line x1="634.85" y1="613.00" x2="636.99" y2="613.00" stroke="#00799f" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="632.63" y="609.50" width="7.0" height="7.0" stroke="#00799f" stroke-width="1.8" fill="white"><title>Lua · 73.4 [69 – 76.5]</title></rect>
+<text x="776.00" y="397.00" font-size="17" fill="#172435" text-anchor="start" font-weight="700">Transfert 256</text>
+<line x1="875.00" y1="412.00" x2="875.00" y2="620.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="875.00" y="639.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">0,1</text>
+<line x1="923.20" y1="412.00" x2="923.20" y2="620.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="923.20" y="639.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">1</text>
+<line x1="971.40" y1="412.00" x2="971.40" y2="620.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="971.40" y="639.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">10</text>
+<line x1="1019.60" y1="412.00" x2="1019.60" y2="620.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="1019.60" y="639.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">100</text>
+<line x1="1067.80" y1="412.00" x2="1067.80" y2="620.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="1067.80" y="639.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">1000</text>
+<line x1="1116.00" y1="412.00" x2="1116.00" y2="620.00" stroke="#d9e2e8" stroke-width="1" stroke-dasharray="none" opacity="1"/>
+<text x="1116.00" y="639.00" font-size="11" fill="#4e6075" text-anchor="middle" font-weight="450">10000</text>
+<text x="776.00" y="432.00" font-size="13" fill="#3f4a61" text-anchor="start" font-weight="450">Rust natif</text>
+<line x1="927.17" y1="423.00" x2="929.22" y2="423.00" stroke="#3f4a61" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="927.87" cy="423.00" r="3.5" fill="#3f4a61"><title>Rust natif · 1.25 [1.21 – 1.33]</title></circle>
+<line x1="927.16" y1="433.00" x2="929.87" y2="433.00" stroke="#3f4a61" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="924.37" y="429.50" width="7.0" height="7.0" stroke="#3f4a61" stroke-width="1.8" fill="white"><title>Rust natif · 1.25 [1.21 – 1.38]</title></rect>
+<text x="776.00" y="462.00" font-size="13" fill="#a83f00" text-anchor="start" font-weight="450">Rustic AST</text>
+<line x1="1043.68" y1="453.00" x2="1045.22" y2="453.00" stroke="#a83f00" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="1044.47" cy="453.00" r="3.5" fill="#a83f00"><title>Rustic AST · 328 [316 – 340]</title></circle>
+<line x1="1043.31" y1="463.00" x2="1045.22" y2="463.00" stroke="#a83f00" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="1040.78" y="459.50" width="7.0" height="7.0" stroke="#a83f00" stroke-width="1.8" fill="white"><title>Rustic AST · 325 [310 – 340]</title></rect>
+<text x="776.00" y="492.00" font-size="13" fill="#09634f" text-anchor="start" font-weight="700">Rustic VM</text>
+<line x1="1040.67" y1="483.00" x2="1041.51" y2="483.00" stroke="#09634f" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="1040.98" cy="483.00" r="3.5" fill="#09634f"><title>Rustic VM · 278 [274 – 285]</title></circle>
+<line x1="1040.28" y1="493.00" x2="1042.54" y2="493.00" stroke="#09634f" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="1037.77" y="489.50" width="7.0" height="7.0" stroke="#09634f" stroke-width="1.8" fill="white"><title>Rustic VM · 282 [269 – 299]</title></rect>
+<text x="776.00" y="522.00" font-size="13" fill="#794bb1" text-anchor="start" font-weight="450">Rhai AST</text>
+<line x1="1042.91" y1="513.00" x2="1044.09" y2="513.00" stroke="#794bb1" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="1043.10" cy="513.00" r="3.5" fill="#794bb1"><title>Rhai AST · 307 [304 – 322]</title></circle>
+<line x1="1042.74" y1="523.00" x2="1043.96" y2="523.00" stroke="#794bb1" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="1039.47" y="519.50" width="7.0" height="7.0" stroke="#794bb1" stroke-width="1.8" fill="white"><title>Rhai AST · 305 [302 – 320]</title></rect>
+<text x="776.00" y="552.00" font-size="13" fill="#3462aa" text-anchor="start" font-weight="450">Rune</text>
+<line x1="1081.51" y1="543.00" x2="1081.88" y2="543.00" stroke="#3462aa" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="1081.74" cy="543.00" r="3.5" fill="#3462aa"><title>Rune · 1.95e+03 [1.93e+03 – 1.96e+03]</title></circle>
+<line x1="1081.50" y1="553.00" x2="1082.16" y2="553.00" stroke="#3462aa" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="1078.36" y="549.50" width="7.0" height="7.0" stroke="#3462aa" stroke-width="1.8" fill="white"><title>Rune · 1.96e+03 [1.92e+03 – 1.99e+03]</title></rect>
+<text x="776.00" y="582.00" font-size="13" fill="#bc305c" text-anchor="start" font-weight="450">Mimas</text>
+<line x1="1061.33" y1="573.00" x2="1062.39" y2="573.00" stroke="#bc305c" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="1061.53" cy="573.00" r="3.5" fill="#bc305c"><title>Mimas · 741 [734 – 772]</title></circle>
+<line x1="1061.98" y1="583.00" x2="1062.92" y2="583.00" stroke="#bc305c" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="1058.95" y="579.50" width="7.0" height="7.0" stroke="#bc305c" stroke-width="1.8" fill="white"><title>Mimas · 774 [757 – 792]</title></rect>
+<text x="776.00" y="612.00" font-size="13" fill="#00799f" text-anchor="start" font-weight="450">Lua</text>
+<line x1="1013.17" y1="603.00" x2="1014.15" y2="603.00" stroke="#00799f" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<circle cx="1013.47" cy="603.00" r="3.5" fill="#00799f"><title>Lua · 74.6 [73.5 – 77.1]</title></circle>
+<line x1="1013.43" y1="613.00" x2="1015.38" y2="613.00" stroke="#00799f" stroke-width="2" stroke-dasharray="none" opacity="1"/>
+<rect x="1010.81" y="609.50" width="7.0" height="7.0" stroke="#00799f" stroke-width="1.8" fill="white"><title>Lua · 77.7 [74.5 – 81.8]</title></rect>
+</svg>

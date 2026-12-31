@@ -1,0 +1,298 @@
+competitive v0.1.0 (RUSTIC/benchmarks/competitive) [rune]
+└── rune feature "default"
+    ├── rune v0.14.2 [alloc,anyhow,codespan-reporting,default,emit,std]
+    │   ├── anyhow v1.0.105 [std]
+    │   ├── futures-core v0.3.34 [alloc]
+    │   ├── codespan-reporting feature "default"
+    │   │   └── codespan-reporting v0.11.1 []
+    │   │       ├── termcolor feature "default"
+    │   │       │   └── termcolor v1.4.1 []
+    │   │       └── unicode-width feature "default"
+    │   │           ├── unicode-width v0.1.14 [cjk,default]
+    │   │           └── unicode-width feature "cjk"
+    │   │               └── unicode-width v0.1.14 [cjk,default]
+    │   ├── futures-util feature "alloc"
+    │   │   ├── futures-util v0.3.34 [alloc,slab]
+    │   │   │   ├── futures-core v0.3.34 [alloc]
+    │   │   │   ├── futures-task v0.3.34 [alloc]
+    │   │   │   ├── slab v0.4.12 []
+    │   │   │   └── pin-project-lite feature "default"
+    │   │   │       └── pin-project-lite v0.2.19 []
+    │   │   ├── futures-core feature "alloc"
+    │   │   │   └── futures-core v0.3.34 [alloc]
+    │   │   ├── futures-util feature "slab"
+    │   │   │   └── futures-util v0.3.34 [alloc,slab] (*)
+    │   │   └── futures-task feature "alloc"
+    │   │       └── futures-task v0.3.34 [alloc]
+    │   ├── itoa feature "default"
+    │   │   └── itoa v1.0.19 []
+    │   ├── memchr feature "default"
+    │   │   ├── memchr v2.8.4 [alloc,default,std]
+    │   │   └── memchr feature "std"
+    │   │       ├── memchr v2.8.4 [alloc,default,std]
+    │   │       └── memchr feature "alloc"
+    │   │           └── memchr v2.8.4 [alloc,default,std]
+    │   ├── musli feature "alloc"
+    │   │   ├── musli v0.0.124 [alloc,std]
+    │   │   │   └── musli-core v0.0.124 [alloc,std]
+    │   │   │       └── musli-macros feature "default"
+    │   │   │           └── musli-macros v0.0.124 (proc-macro) []
+    │   │   │               ├── proc-macro2 feature "default"
+    │   │   │               │   ├── proc-macro2 v1.0.113 [default,proc-macro]
+    │   │   │               │   │   └── unicode-ident feature "default"
+    │   │   │               │   │       └── unicode-ident v1.0.27 []
+    │   │   │               │   └── proc-macro2 feature "proc-macro"
+    │   │   │               │       └── proc-macro2 v1.0.113 [default,proc-macro] (*)
+    │   │   │               ├── quote feature "default"
+    │   │   │               │   ├── quote v1.0.47 [default,proc-macro]
+    │   │   │               │   │   └── proc-macro2 v1.0.113 [default,proc-macro] (*)
+    │   │   │               │   └── quote feature "proc-macro"
+    │   │   │               │       ├── quote v1.0.47 [default,proc-macro] (*)
+    │   │   │               │       └── proc-macro2 feature "proc-macro" (*)
+    │   │   │               ├── syn feature "default"
+    │   │   │               │   ├── syn v2.0.119 [clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro]
+    │   │   │               │   │   ├── proc-macro2 v1.0.113 [default,proc-macro] (*)
+    │   │   │               │   │   ├── quote v1.0.47 [default,proc-macro] (*)
+    │   │   │               │   │   └── unicode-ident feature "default" (*)
+    │   │   │               │   ├── syn feature "clone-impls"
+    │   │   │               │   │   └── syn v2.0.119 [clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro] (*)
+    │   │   │               │   ├── syn feature "derive"
+    │   │   │               │   │   └── syn v2.0.119 [clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro] (*)
+    │   │   │               │   ├── syn feature "parsing"
+    │   │   │               │   │   └── syn v2.0.119 [clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro] (*)
+    │   │   │               │   ├── syn feature "printing"
+    │   │   │               │   │   └── syn v2.0.119 [clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro] (*)
+    │   │   │               │   └── syn feature "proc-macro"
+    │   │   │               │       ├── syn v2.0.119 [clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro] (*)
+    │   │   │               │       ├── proc-macro2 feature "proc-macro" (*)
+    │   │   │               │       └── quote feature "proc-macro" (*)
+    │   │   │               ├── syn feature "extra-traits"
+    │   │   │               │   └── syn v2.0.119 [clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro] (*)
+    │   │   │               └── syn feature "full"
+    │   │   │                   └── syn v2.0.119 [clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro] (*)
+    │   │   └── musli-core feature "alloc"
+    │   │       └── musli-core v0.0.124 [alloc,std] (*)
+    │   ├── unicode-ident feature "default" (*)
+    │   ├── num feature "alloc"
+    │   │   ├── num v0.4.3 [alloc,num-bigint,std]
+    │   │   │   ├── num-bigint v0.4.8 [std]
+    │   │   │   │   ├── num-integer feature "i128"
+    │   │   │   │   │   └── num-integer v0.1.47 [i128,std]
+    │   │   │   │   │       └── num-traits feature "i128"
+    │   │   │   │   │           └── num-traits v0.2.19 [i128,std]
+    │   │   │   │   │               [build-dependencies]
+    │   │   │   │   │               └── autocfg feature "default"
+    │   │   │   │   │                   └── autocfg v1.5.2 []
+    │   │   │   │   └── num-traits feature "i128" (*)
+    │   │   │   ├── num-complex v0.4.6 [std]
+    │   │   │   │   └── num-traits feature "i128" (*)
+    │   │   │   ├── num-rational v0.4.2 [num-bigint,num-bigint-std,std]
+    │   │   │   │   ├── num-bigint v0.4.8 [std] (*)
+    │   │   │   │   ├── num-integer feature "i128" (*)
+    │   │   │   │   └── num-traits feature "i128" (*)
+    │   │   │   ├── num-integer feature "i128" (*)
+    │   │   │   ├── num-traits feature "i128" (*)
+    │   │   │   └── num-iter feature "i128"
+    │   │   │       └── num-iter v0.1.46 [i128,std]
+    │   │   │           ├── num-integer feature "i128" (*)
+    │   │   │           └── num-traits feature "i128" (*)
+    │   │   └── num-rational feature "num-bigint"
+    │   │       └── num-rational v0.4.2 [num-bigint,num-bigint-std,std] (*)
+    │   ├── once_cell feature "critical-section"
+    │   │   ├── once_cell v1.21.4 [alloc,critical-section,portable-atomic,race,std]
+    │   │   │   ├── portable-atomic v1.15.0 []
+    │   │   │   └── critical-section feature "default"
+    │   │   │       └── critical-section v1.2.0 []
+    │   │   └── once_cell feature "portable-atomic"
+    │   │       └── once_cell v1.21.4 [alloc,critical-section,portable-atomic,race,std] (*)
+    │   ├── pin-project feature "default"
+    │   │   └── pin-project v1.2.0 []
+    │   │       └── pin-project-internal feature "default"
+    │   │           └── pin-project-internal v1.2.0 (proc-macro) []
+    │   │               ├── proc-macro2 feature "default" (*)
+    │   │               ├── quote feature "default" (*)
+    │   │               ├── syn feature "clone-impls"
+    │   │               │   └── syn v3.0.14 [clone-impls,derive,full,parsing,printing,proc-macro,visit-mut]
+    │   │               │       ├── proc-macro2 v1.0.113 [default,proc-macro] (*)
+    │   │               │       ├── quote v1.0.47 [default,proc-macro] (*)
+    │   │               │       └── unicode-ident feature "default" (*)
+    │   │               ├── syn feature "full"
+    │   │               │   └── syn v3.0.14 [clone-impls,derive,full,parsing,printing,proc-macro,visit-mut] (*)
+    │   │               ├── syn feature "parsing"
+    │   │               │   └── syn v3.0.14 [clone-impls,derive,full,parsing,printing,proc-macro,visit-mut] (*)
+    │   │               ├── syn feature "printing"
+    │   │               │   └── syn v3.0.14 [clone-impls,derive,full,parsing,printing,proc-macro,visit-mut] (*)
+    │   │               ├── syn feature "proc-macro"
+    │   │               │   ├── syn v3.0.14 [clone-impls,derive,full,parsing,printing,proc-macro,visit-mut] (*)
+    │   │               │   ├── proc-macro2 feature "proc-macro" (*)
+    │   │               │   └── quote feature "proc-macro" (*)
+    │   │               └── syn feature "visit-mut"
+    │   │                   └── syn v3.0.14 [clone-impls,derive,full,parsing,printing,proc-macro,visit-mut] (*)
+    │   ├── rune-alloc feature "serde"
+    │   │   └── rune-alloc v0.14.2 [alloc,serde,std]
+    │   │       ├── ahash v0.8.17 [std]
+    │   │       │   ├── once_cell feature "alloc"
+    │   │       │   │   ├── once_cell v1.21.4 [alloc,critical-section,portable-atomic,race,std] (*)
+    │   │       │   │   └── once_cell feature "race"
+    │   │       │   │       └── once_cell v1.21.4 [alloc,critical-section,portable-atomic,race,std] (*)
+    │   │       │   ├── cfg-if feature "default"
+    │   │       │   │   └── cfg-if v1.0.5 []
+    │   │       │   └── zerocopy feature "simd"
+    │   │       │       └── zerocopy v0.8.66 [simd]
+    │   │       │   [build-dependencies]
+    │   │       │   └── version_check feature "default"
+    │   │       │       └── version_check v0.9.5 []
+    │   │       ├── pin-project feature "default" (*)
+    │   │       ├── rune-alloc-macros feature "default"
+    │   │       │   └── rune-alloc-macros v0.14.2 (proc-macro) []
+    │   │       │       ├── proc-macro2 feature "default" (*)
+    │   │       │       ├── quote feature "default" (*)
+    │   │       │       ├── syn feature "default" (*)
+    │   │       │       └── syn feature "full" (*)
+    │   │       └── serde feature "derive"
+    │   │           ├── serde v1.0.230 [alloc,derive,rc,serde_derive,std]
+    │   │           │   ├── serde_core feature "result"
+    │   │           │   │   └── serde_core v1.0.230 [alloc,rc,result,std]
+    │   │           │   └── serde_derive feature "default"
+    │   │           │       └── serde_derive v1.0.230 (proc-macro) [default]
+    │   │           │           ├── proc-macro2 feature "proc-macro" (*)
+    │   │           │           ├── quote feature "proc-macro" (*)
+    │   │           │           ├── syn feature "clone-impls" (*)
+    │   │           │           ├── syn feature "derive"
+    │   │           │           │   └── syn v3.0.14 [clone-impls,derive,full,parsing,printing,proc-macro,visit-mut] (*)
+    │   │           │           ├── syn feature "parsing" (*)
+    │   │           │           ├── syn feature "printing" (*)
+    │   │           │           └── syn feature "proc-macro" (*)
+    │   │           └── serde feature "serde_derive"
+    │   │               └── serde v1.0.230 [alloc,derive,rc,serde_derive,std] (*)
+    │   ├── serde feature "derive" (*)
+    │   ├── serde feature "rc"
+    │   │   ├── serde v1.0.230 [alloc,derive,rc,serde_derive,std] (*)
+    │   │   └── serde_core feature "rc"
+    │   │       └── serde_core v1.0.230 [alloc,rc,result,std]
+    │   ├── rune-core feature "default"
+    │   │   ├── rune-core v0.14.2 [alloc,default,musli,std]
+    │   │   │   ├── musli v0.0.124 [alloc,std] (*)
+    │   │   │   ├── rune-alloc feature "serde" (*)
+    │   │   │   ├── serde feature "derive" (*)
+    │   │   │   └── twox-hash feature "xxhash64"
+    │   │   │       └── twox-hash v2.1.5 [xxhash64]
+    │   │   └── rune-core feature "alloc"
+    │   │       ├── rune-core v0.14.2 [alloc,default,musli,std] (*)
+    │   │       ├── rune-alloc feature "alloc"
+    │   │       │   └── rune-alloc v0.14.2 [alloc,serde,std] (*)
+    │   │       └── serde feature "alloc"
+    │   │           ├── serde v1.0.230 [alloc,derive,rc,serde_derive,std] (*)
+    │   │           └── serde_core feature "alloc"
+    │   │               └── serde_core v1.0.230 [alloc,rc,result,std]
+    │   ├── rune-core feature "musli"
+    │   │   └── rune-core v0.14.2 [alloc,default,musli,std] (*)
+    │   ├── rune-macros feature "default"
+    │   │   └── rune-macros v0.14.2 (proc-macro) []
+    │   │       ├── proc-macro2 feature "default" (*)
+    │   │       ├── quote feature "default" (*)
+    │   │       ├── syn feature "default" (*)
+    │   │       ├── syn feature "full" (*)
+    │   │       ├── rune-core feature "default"
+    │   │       │   ├── rune-core v0.14.2 [alloc,default,std]
+    │   │       │   │   ├── rune-alloc feature "serde" (*)
+    │   │       │   │   ├── twox-hash feature "xxhash64" (*)
+    │   │       │   │   └── serde feature "derive"
+    │   │       │   │       ├── serde v1.0.230 [alloc,derive,serde_derive,std]
+    │   │       │   │       │   ├── serde_derive feature "default" (*)
+    │   │       │   │       │   └── serde_core feature "result"
+    │   │       │   │       │       └── serde_core v1.0.230 [alloc,result,std]
+    │   │       │   │       └── serde feature "serde_derive"
+    │   │       │   │           └── serde v1.0.230 [alloc,derive,serde_derive,std] (*)
+    │   │       │   └── rune-core feature "alloc"
+    │   │       │       ├── rune-core v0.14.2 [alloc,default,std] (*)
+    │   │       │       ├── rune-alloc feature "alloc" (*)
+    │   │       │       └── serde feature "alloc"
+    │   │       │           ├── serde v1.0.230 [alloc,derive,serde_derive,std] (*)
+    │   │       │           └── serde_core feature "alloc"
+    │   │       │               └── serde_core v1.0.230 [alloc,result,std]
+    │   │       └── rune-core feature "std"
+    │   │           ├── rune-core v0.14.2 [alloc,default,std] (*)
+    │   │           ├── rune-alloc feature "std"
+    │   │           │   ├── rune-alloc v0.14.2 [alloc,serde,std] (*)
+    │   │           │   ├── rune-alloc feature "alloc" (*)
+    │   │           │   ├── ahash feature "std"
+    │   │           │   │   └── ahash v0.8.17 [std] (*)
+    │   │           │   └── serde feature "std"
+    │   │           │       ├── serde v1.0.230 [alloc,derive,rc,serde_derive,std] (*)
+    │   │           │       └── serde_core feature "std"
+    │   │           │           └── serde_core v1.0.230 [alloc,rc,result,std]
+    │   │           └── rune-core feature "alloc" (*)
+    │   ├── rune-tracing feature "default"
+    │   │   └── rune-tracing v0.14.2 [default]
+    │   │       └── rune-tracing-macros v0.14.2 (proc-macro) []
+    │   │           ├── proc-macro2 feature "default" (*)
+    │   │           ├── quote feature "default" (*)
+    │   │           ├── syn feature "default" (*)
+    │   │           └── syn feature "full" (*)
+    │   ├── ryu feature "default"
+    │   │   └── ryu v1.0.23 []
+    │   └── syntree feature "alloc"
+    │       └── syntree v0.18.0 [alloc,std]
+    ├── rune feature "emit"
+    │   ├── rune v0.14.2 [alloc,anyhow,codespan-reporting,default,emit,std] (*)
+    │   ├── rune feature "codespan-reporting"
+    │   │   └── rune v0.14.2 [alloc,anyhow,codespan-reporting,default,emit,std] (*)
+    │   └── rune feature "std"
+    │       ├── rune v0.14.2 [alloc,anyhow,codespan-reporting,default,emit,std] (*)
+    │       ├── rune feature "alloc"
+    │       │   ├── rune v0.14.2 [alloc,anyhow,codespan-reporting,default,emit,std] (*)
+    │       │   ├── rune feature "anyhow"
+    │       │   │   └── rune v0.14.2 [alloc,anyhow,codespan-reporting,default,emit,std] (*)
+    │       │   ├── once_cell feature "alloc" (*)
+    │       │   ├── rune-alloc feature "alloc" (*)
+    │       │   ├── serde feature "alloc" (*)
+    │       │   └── rune-core feature "alloc" (*)
+    │       ├── rune feature "anyhow" (*)
+    │       ├── anyhow feature "std"
+    │       │   └── anyhow v1.0.105 [std]
+    │       ├── musli feature "std"
+    │       │   ├── musli v0.0.124 [alloc,std] (*)
+    │       │   └── musli-core feature "std"
+    │       │       └── musli-core v0.0.124 [alloc,std] (*)
+    │       ├── num feature "std"
+    │       │   ├── num v0.4.3 [alloc,num-bigint,std] (*)
+    │       │   ├── num feature "num-bigint"
+    │       │   │   └── num v0.4.3 [alloc,num-bigint,std] (*)
+    │       │   ├── num-bigint feature "std"
+    │       │   │   ├── num-bigint v0.4.8 [std] (*)
+    │       │   │   ├── num-integer feature "std"
+    │       │   │   │   ├── num-integer v0.1.47 [i128,std] (*)
+    │       │   │   │   └── num-traits feature "std"
+    │       │   │   │       └── num-traits v0.2.19 [i128,std] (*)
+    │       │   │   └── num-traits feature "std" (*)
+    │       │   ├── num-integer feature "std" (*)
+    │       │   ├── num-traits feature "std" (*)
+    │       │   ├── num-complex feature "std"
+    │       │   │   ├── num-complex v0.4.6 [std] (*)
+    │       │   │   └── num-traits feature "std" (*)
+    │       │   ├── num-iter feature "std"
+    │       │   │   ├── num-iter v0.1.46 [i128,std] (*)
+    │       │   │   ├── num-integer feature "std" (*)
+    │       │   │   └── num-traits feature "std" (*)
+    │       │   ├── num-rational feature "num-bigint-std"
+    │       │   │   ├── num-rational v0.4.2 [num-bigint,num-bigint-std,std] (*)
+    │       │   │   ├── num-bigint feature "std" (*)
+    │       │   │   └── num-rational feature "num-bigint" (*)
+    │       │   └── num-rational feature "std"
+    │       │       ├── num-rational v0.4.2 [num-bigint,num-bigint-std,std] (*)
+    │       │       ├── num-bigint feature "std" (*)
+    │       │       ├── num-integer feature "std" (*)
+    │       │       └── num-traits feature "std" (*)
+    │       ├── once_cell feature "std"
+    │       │   ├── once_cell v1.21.4 [alloc,critical-section,portable-atomic,race,std] (*)
+    │       │   └── once_cell feature "alloc" (*)
+    │       ├── rune-alloc feature "std" (*)
+    │       ├── serde feature "std" (*)
+    │       ├── rune-core feature "std"
+    │       │   ├── rune-core v0.14.2 [alloc,default,musli,std] (*)
+    │       │   ├── rune-alloc feature "std" (*)
+    │       │   └── rune-core feature "alloc" (*)
+    │       └── syntree feature "std"
+    │           └── syntree v0.18.0 [alloc,std]
+    └── rune feature "std" (*)

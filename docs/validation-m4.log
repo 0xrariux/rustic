@@ -1,0 +1,52 @@
+28133d4f51f91ad58e601e3d5ac0141cd3f390bf
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: aarch64-apple-darwin
+release: 1.100.0
+LLVM version: 23.1.5
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+check cargo check --lib
+check_vm cargo check --lib --features bytecode
+bare cargo check --lib --no-default-features
+bare_vm cargo check --lib --no-default-features --features bytecode
+debug cargo test --workspace
+212 passed 0 failed 2 ignored
+release cargo test --workspace --release
+212 passed 0 failed 2 ignored
+debug_vm cargo test --workspace --features bytecode
+247 passed 0 failed 2 ignored
+release_vm cargo test --workspace --release --features bytecode
+247 passed 0 failed 2 ignored
+nodef cargo test --workspace --no-default-features
+212 passed 0 failed 2 ignored
+nodef_vm cargo test --workspace --no-default-features --features bytecode
+247 passed 0 failed 2 ignored
+soak cargo test fuzz_soak -- --ignored
+2 passed 0 failed 0 ignored
+soak_vm cargo test --features bytecode fuzz_soak -- --ignored
+2 passed 0 failed 0 ignored
+tree cargo tree --edges normal,build,dev
+tree_vm cargo tree --edges normal,build,dev --features bytecode
+build cargo build --release
+build_vm cargo build --release --features bytecode
+rustc 1.74.0 (79e9716c9 2023-11-13)
+binary: rustc
+commit-hash: 79e9716c980570bfd1f666e3b16ac583f0168962
+commit-date: 2023-11-13
+host: aarch64-apple-darwin
+release: 1.74.0
+LLVM version: 17.0.4
+msrv cargo +1.74.0 test --workspace --no-default-features
+212 passed 0 failed 2 ignored
+msrv_vm cargo +1.74.0 test --workspace --no-default-features --features bytecode
+247 passed 0 failed 2 ignored
+tick returned [3, 0, 1], host calls 4
+tick returned [3, 0, 1], host calls 4
+recurse.img 3a9a3a85e2374dad66995add4fcde442d44a2699cd3eb13f7827c2a5283f0c04
+fmt rustfmt --edition 2021 --check src/bytecode/mod.rs src/engine.rs scripts/profile-prep.rs tests/bytecode.rs tests/support/differential.rs tests/data/tuples.rs tests/data/slices.rs tests/data/wide.rs tests/data/telemetry.rs
+self sh self/regenerate.sh
+bootstrap sh scripts/check-host-bootstrap.sh
+clippy cargo clippy --all-targets --features bytecode
+ALL_OK

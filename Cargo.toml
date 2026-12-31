@@ -1,0 +1,29 @@
+[package]
+name = "rustic-script"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.74"
+publish = false
+description = "Embeddable, statically typed scripting for Rust with a no_std core and an optional bytecode VM."
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["interpreter", "rust-subset", "no_std", "sandbox", "scripting"]
+categories = ["compilers", "no-std", "embedded"]
+exclude = ["bootstrap/vendor/", "self/", "/tests/data/"]
+
+[features]
+default = ["profile-host"]
+# Retained for callers that explicitly select the original capacity profile.
+profile-host = []
+bytecode = []
+
+[lib]
+name = "rustic_script"
+path = "src/lib.rs"
+
+[[bin]]
+name = "rustic-script"
+path = "src/main.rs"
+
+[dependencies]
+# none, by design.

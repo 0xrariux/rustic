@@ -1,0 +1,16 @@
+source,m3_ast,m3_bytecode,m4_ast,m4_bytecode
+"fn main(){ let (a,b)=(true, [2u64,3]); let x=(a,b); let y=x; }",OK,unsupported,OK,OK
+"fn main(){ let a = (true,(1u8,2u64)); let (_,x)=a; }",OK,unsupported,OK,OK
+"fn main(){ let a = (1u8,); }",S020F,S020F,S020F,S020F
+"fn main(){ let a=(1u8,true);let _=a.0; }",S020F,S020F,OK,OK
+"fn f(a:(u8,bool))->(u8,bool){a} fn main(){}",S0201,S0201,OK,OK
+"fn f(x:&[u64])->&[u64]{&x[1..]} fn main(){let a=[1u64,2];let _=f(&a)[0];}",OK,unsupported,OK,OK
+"fn f(x:&mut [u64]){x[0]+=1;} fn main(){let mut a=[1u64,2]; f(&mut a);}",OK,unsupported,OK,OK
+fn f(x:&[u64])->usize{x.len()} fn main(){let _=f(&[]);},OK,unsupported,OK,OK
+"fn main(){let s=b""abc"";let _=s[0];}",OK,unsupported,OK,OK
+fn main(){let a=1u128; let b=(a<<64) as u64;},OK,unsupported,OK,OK
+const X:u128=1;fn main(){},S0316,S0316,S0316,S0316
+"fn f(x:u128)->u128 {let mut a=1u128;a+=x;a}fn main(){assert!(f(1)==2,""add"");}",S0407,unsupported,OK,OK
+"fn main(){let mut x=1u128; for i in 1u128..3u128 { x=x+i; } assert!(x==4,""ok"");}",S0407,unsupported,OK,OK
+"fn main(){let x=2u128;let _=match x {2=>1, _=>0};}",S0307,S0307,S0311,S0311
+"fn main(){let x = 1u128; let _ = [x, x];}",OK,unsupported,OK,OK

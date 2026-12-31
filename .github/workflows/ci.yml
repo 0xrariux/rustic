@@ -1,0 +1,26 @@
+name: Rustic
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo check --lib
+      - run: cargo check --lib --no-default-features
+      - run: cargo check --lib --no-default-features --features bytecode
+      - run: cargo build --release
+      - run: cargo test --workspace
+      - run: cargo test --workspace --release
+      - run: cargo test --workspace --features bytecode
+      - run: cargo test --workspace --release --features bytecode
+      - run: sh self/regenerate.sh && git diff --exit-code -- self
+      - run: sh scripts/check-host-bootstrap.sh
+  bootstrap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y bc
+      - run: sh scripts/ci-bootstrap.sh

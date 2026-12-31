@@ -1,0 +1,112 @@
+competitive v0.1.0 (RUSTIC/benchmarks/competitive) [rhai-ast]
+└── rhai feature "default"
+    ├── rhai v1.28.0 [default,std]
+    │   ├── bitflags v2.13.4 []
+    │   ├── num-traits v0.2.19 [std]
+    │   │   [build-dependencies]
+    │   │   └── autocfg feature "default"
+    │   │       └── autocfg v1.5.2 []
+    │   ├── smartstring v1.0.1 [std]
+    │   │   └── static_assertions feature "default"
+    │   │       └── static_assertions v1.1.0 []
+    │   │   [build-dependencies]
+    │   │   ├── version_check feature "default"
+    │   │   │   └── version_check v0.9.5 []
+    │   │   └── autocfg feature "default" (*)
+    │   ├── thin-vec v0.2.21 []
+    │   ├── ahash feature "compile-time-rng"
+    │   │   ├── ahash v0.8.17 [compile-time-rng,const-random,getrandom,runtime-rng,std]
+    │   │   │   ├── cfg-if feature "default"
+    │   │   │   │   └── cfg-if v1.0.5 []
+    │   │   │   ├── const-random feature "default"
+    │   │   │   │   └── const-random v0.1.20 []
+    │   │   │   │       └── const-random-macro feature "default"
+    │   │   │   │           └── const-random-macro v0.1.18 (proc-macro) []
+    │   │   │   │               ├── getrandom feature "default"
+    │   │   │   │               │   └── getrandom v0.4.4 []
+    │   │   │   │               │       ├── libc v0.2.192 []
+    │   │   │   │               │       └── cfg-if feature "default" (*)
+    │   │   │   │               ├── tiny-keccak feature "default"
+    │   │   │   │               │   └── tiny-keccak v2.0.2 [default,shake]
+    │   │   │   │               │       └── crunchy feature "default"
+    │   │   │   │               │           ├── crunchy v0.2.4 [default,limit_128]
+    │   │   │   │               │           └── crunchy feature "limit_128"
+    │   │   │   │               │               └── crunchy v0.2.4 [default,limit_128]
+    │   │   │   │               └── tiny-keccak feature "shake"
+    │   │   │   │                   └── tiny-keccak v2.0.2 [default,shake] (*)
+    │   │   │   ├── getrandom feature "default" (*)
+    │   │   │   ├── once_cell feature "alloc"
+    │   │   │   │   ├── once_cell v1.21.4 [alloc,portable-atomic,race,std]
+    │   │   │   │   │   └── portable-atomic v1.15.0 []
+    │   │   │   │   └── once_cell feature "race"
+    │   │   │   │       └── once_cell v1.21.4 [alloc,portable-atomic,race,std] (*)
+    │   │   │   └── zerocopy feature "simd"
+    │   │   │       └── zerocopy v0.8.66 [simd]
+    │   │   │   [build-dependencies]
+    │   │   │   └── version_check feature "default" (*)
+    │   │   └── ahash feature "const-random"
+    │   │       └── ahash v0.8.17 [compile-time-rng,const-random,getrandom,runtime-rng,std] (*)
+    │   ├── once_cell feature "alloc" (*)
+    │   ├── once_cell feature "portable-atomic"
+    │   │   └── once_cell v1.21.4 [alloc,portable-atomic,race,std] (*)
+    │   ├── once_cell feature "race" (*)
+    │   ├── rhai_codegen feature "default"
+    │   │   └── rhai_codegen v3.3.0 (proc-macro) [default]
+    │   │       ├── proc-macro2 feature "default"
+    │   │       │   ├── proc-macro2 v1.0.113 [default,proc-macro]
+    │   │       │   │   └── unicode-ident feature "default"
+    │   │       │   │       └── unicode-ident v1.0.27 []
+    │   │       │   └── proc-macro2 feature "proc-macro"
+    │   │       │       └── proc-macro2 v1.0.113 [default,proc-macro] (*)
+    │   │       ├── quote feature "default"
+    │   │       │   ├── quote v1.0.47 [default,proc-macro]
+    │   │       │   │   └── proc-macro2 v1.0.113 [default,proc-macro] (*)
+    │   │       │   └── quote feature "proc-macro"
+    │   │       │       ├── quote v1.0.47 [default,proc-macro] (*)
+    │   │       │       └── proc-macro2 feature "proc-macro" (*)
+    │   │       ├── syn feature "default"
+    │   │       │   ├── syn v2.0.119 [clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro]
+    │   │       │   │   ├── proc-macro2 v1.0.113 [default,proc-macro] (*)
+    │   │       │   │   ├── quote v1.0.47 [default,proc-macro] (*)
+    │   │       │   │   └── unicode-ident feature "default" (*)
+    │   │       │   ├── syn feature "clone-impls"
+    │   │       │   │   └── syn v2.0.119 [clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro] (*)
+    │   │       │   ├── syn feature "derive"
+    │   │       │   │   └── syn v2.0.119 [clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro] (*)
+    │   │       │   ├── syn feature "parsing"
+    │   │       │   │   └── syn v2.0.119 [clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro] (*)
+    │   │       │   ├── syn feature "printing"
+    │   │       │   │   └── syn v2.0.119 [clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro] (*)
+    │   │       │   └── syn feature "proc-macro"
+    │   │       │       ├── syn v2.0.119 [clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro] (*)
+    │   │       │       ├── proc-macro2 feature "proc-macro" (*)
+    │   │       │       └── quote feature "proc-macro" (*)
+    │   │       ├── syn feature "extra-traits"
+    │   │       │   └── syn v2.0.119 [clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro] (*)
+    │   │       ├── syn feature "full"
+    │   │       │   └── syn v2.0.119 [clone-impls,default,derive,extra-traits,full,parsing,printing,proc-macro] (*)
+    │   │       ├── syn feature "parsing" (*)
+    │   │       ├── syn feature "printing" (*)
+    │   │       └── syn feature "proc-macro" (*)
+    │   ├── smallvec feature "const_generics"
+    │   │   └── smallvec v1.16.8 [const_generics,const_new,union]
+    │   ├── smallvec feature "const_new"
+    │   │   ├── smallvec v1.16.8 [const_generics,const_new,union]
+    │   │   └── smallvec feature "const_generics" (*)
+    │   └── smallvec feature "union"
+    │       └── smallvec v1.16.8 [const_generics,const_new,union]
+    ├── rhai feature "std"
+    │   ├── rhai v1.28.0 [default,std] (*)
+    │   ├── ahash feature "std"
+    │   │   └── ahash v0.8.17 [compile-time-rng,const-random,getrandom,runtime-rng,std] (*)
+    │   ├── once_cell feature "std"
+    │   │   ├── once_cell v1.21.4 [alloc,portable-atomic,race,std] (*)
+    │   │   └── once_cell feature "alloc" (*)
+    │   ├── num-traits feature "std"
+    │   │   └── num-traits v0.2.19 [std] (*)
+    │   └── smartstring feature "std"
+    │       └── smartstring v1.0.1 [std] (*)
+    └── ahash feature "runtime-rng"
+        ├── ahash v0.8.17 [compile-time-rng,const-random,getrandom,runtime-rng,std] (*)
+        └── ahash feature "getrandom"
+            └── ahash v0.8.17 [compile-time-rng,const-random,getrandom,runtime-rng,std] (*)

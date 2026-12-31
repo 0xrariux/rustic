@@ -1,0 +1,5 @@
+competitive v0.1.0 (RUSTIC/benchmarks/competitive) [ast,vm]
+└── rustic-script feature "default"
+    ├── rustic-script v0.1.1 (RUSTIC) [bytecode,default,profile-host]
+    └── rustic-script feature "profile-host"
+        └── rustic-script v0.1.1 (RUSTIC) [bytecode,default,profile-host]

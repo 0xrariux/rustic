@@ -1,0 +1,3 @@
+[env]
+# Debug construction of caller-owned pools needs more than libtest’s 2 MiB.
+RUST_MIN_STACK = "16777216"

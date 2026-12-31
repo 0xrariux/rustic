@@ -399,6 +399,8 @@ fn ty_label(src: &str, mem: &Mem, chk: &Chk, api: &HostDef, t: u16) -> String {
         TY_U32 => "u32".to_string(),
         TY_I64 => "i64".to_string(),
         TY_U64 => "u64".to_string(),
+        TY_I128 => "i128".to_string(),
+        TY_U128 => "u128".to_string(),
         TY_USIZE => "usize".to_string(),
         TY_F32 => "f32".to_string(),
         TY_F64 => "f64".to_string(),

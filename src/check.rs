@@ -4009,9 +4009,14 @@ fn ck_pattern(src: &str, mem: &mut Mem, chk: &mut Chk, pat: u32, st: u16, saw_wi
                 ndiag(mem, E_NEG_UNSIGNED, p, 0, 0);
                 return;
             }
-            // The pattern table currently stores only one slot per arm.
+            let suffix = int_suffix(src, mem, p.a);
+            if suffix != TY_INTLIT && suffix != st {
+                ndiag(mem, E_PATTERN_TYPE, p, st as u32, suffix as u32);
+                return;
+            }
             if ty_is_128(st) {
-                ndiag(mem, E_PATTERN_TYPE, p, st as u32, 0);
+                chk.res[i] = store_int_lit(src, mem, chk, p.a, neg, st, p);
+                chk.ty[i] = st;
                 return;
             }
             let mag = int_mag(src, mem, chk, p.a, p);

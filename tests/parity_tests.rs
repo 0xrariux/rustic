@@ -2300,3 +2300,26 @@ fn parity_slice_of_wide_tuples() {
         }
     "#);
 }
+
+#[test]
+fn parity_match_both_halves() {
+    parity("wide_patterns", r#"
+        fn decode(x:u128)->u64 {
+            match x { 7 => 1, 18446744073709551623 => 2, 0 | 42 => 3, _ => 0 }
+        }
+        fn signed(x:i128)->u64 {
+            match x { -1 => 1, 18446744073709551615 => 2, -170141183460469231731687303715884105728 => 3, _ => 0 }
+        }
+        fn wildcard(x:u128)->u64 { match x { _ => 42 } }
+        fn main(){
+            print_u64(decode(7));
+            print_u64(decode((1u128<<64) + 7));
+            print_u64(decode(42));
+            print_u64(decode(u128::MAX));
+            print_u64(signed(-1));
+            print_u64(signed(u64::MAX as i128));
+            print_u64(signed(i128::MIN));
+            print_u64(wildcard(1));
+        }
+    "#);
+}

@@ -886,6 +886,8 @@ fn step(mem: &Mem, chk: &Chk, inst: &mut Instance) {
                 return;
             }
             if c.step == 1 {
+                let subject = chk.ty[n.d as usize];
+                let high = if ty_is_128(subject) { vpop(inst) } else { 0 };
                 let v = vpop(inst);
                 let mut arm = n.b;
                 let mut body = NODE_NIL;
@@ -898,7 +900,8 @@ fn step(mem: &Mem, chk: &Chk, inst: &mut Instance) {
                             N_PAT_WILD => true,
                             N_PAT_BOOL => (pn.x as u64) == v,
                             N_PAT_INT | N_PAT_CONST | N_PAT_BYTE | N_PAT_ENUM => {
-                                chk.vals[chk.res[pat as usize] as usize] == v
+                                let k = chk.res[pat as usize] as usize;
+                                chk.vals[k] == v && (!ty_is_128(subject) || chk.vals[k + 1] == high)
                             }
                             N_PAT_STR => chk.res[pat as usize] as u64 == v,
                             _ => false,

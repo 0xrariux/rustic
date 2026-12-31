@@ -765,6 +765,9 @@ pub fn emit_image(src: &str, mem: &Mem, chk: &Chk) -> Result<Vec<u8>, String> {
     if chk.ty[..mem.node_n].contains(&TY_F32) {
         return Err("emit: the bootstrap image has no f32 operations".to_string());
     }
+    if mem.nodes[..mem.node_n].iter().any(|n| n.kind == N_MATCH && ty_is_128(chk.ty[n.d as usize])) {
+        return Err("emit: the bootstrap image cannot match a 128-bit subject".to_string());
+    }
     let mut e = Emit {
         src,
         mem,

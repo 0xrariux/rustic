@@ -170,6 +170,7 @@ pub fn code_capacity(mem: &Mem, chk: &Chk) -> usize {
             N_IF | N_WHILE | N_DOT | N_METHOD => 1,
             N_BINARY if matches!(n.x, OP_AND | OP_OR) => 2,
             N_ARM => 2,
+            N_PAT_INT if ty_is_128(chk.ty[i]) => 4,
             N_PAT_INT | N_PAT_BYTE | N_PAT_ENUM | N_PAT_CONST | N_PAT_BOOL | N_PAT_STR => 2,
             N_PARAM => chk.size_of(chk.ty[i]).saturating_sub(1) as usize,
             N_CALL

@@ -848,7 +848,8 @@ impl Compiler<'_, '_> {
         use Op::*;
         let base = self.height;
         let subject = self.ty(n.d);
-        if !scalar(subject) {
+        let wide = ty_is_128(subject);
+        if !scalar(subject) && !wide {
             return Err(self.error(n.d, UNSUPPORTED));
         }
         self.value(n.d, subject)?;
@@ -872,8 +873,18 @@ impl Compiler<'_, '_> {
                         }
                         _ => return Err(self.error(pat, UNSUPPORTED)),
                     };
-                    self.emit(pat, Dup, subject, 0)?;
-                    self.immediate(pat, BinaryImmediate(OP_EQ), subject, bits)?;
+                    if wide {
+                        let Some(&high) = self.chk.vals[..self.chk.val_n].get(k + 1) else {
+                            return Err(self.error(pat, INVALID));
+                        };
+                        self.emit(pat, WideDup, subject, 0)?;
+                        self.literal(pat, TY_U64, bits)?;
+                        self.literal(pat, TY_U64, high)?;
+                        self.emit(pat, WideBinary(OP_EQ), subject, 0)?;
+                    } else {
+                        self.emit(pat, Dup, subject, 0)?;
+                        self.immediate(pat, BinaryImmediate(OP_EQ), subject, bits)?;
+                    }
                     hits = self.emit(pat, Branch(true), TY_BOOL, hits)?;
                 }
                 pat = p.link;
@@ -884,7 +895,7 @@ impl Compiler<'_, '_> {
             self.value(a.e, t)?;
             ends = self.emit(arm, Jump, TY_UNIT, ends)?;
             self.patch(miss);
-            self.height = base + 1;
+            self.height = base + self.width(subject);
             arm = a.link;
         }
         // Exhaustiveness was proved by the checker. Never fall into another

@@ -366,7 +366,7 @@ fn unsupported_before_any_effect() {
     let file = dir.join("vm_unsupported.rs");
     std::fs::write(
         &file,
-        "fn main() { print_u64(42); }\nfn unused(x:u128) { let a = match x { _ => 1u64 }; }",
+        "fn main() { print_u64(42); }\nfn unused() { [0u64;2049]; }",
     )
     .unwrap();
     for cmd in ["run", "bench"] {
@@ -378,7 +378,7 @@ fn unsupported_before_any_effect() {
             .unwrap();
         let err = String::from_utf8_lossy(&out.stderr);
         assert_eq!(out.status.code(), Some(1));
-        assert!(err.contains("unsupported") && err.contains(":2:"), "{err}");
+        assert!(err.contains("stack effect") && err.contains(":2:"), "{err}");
         assert!(out.stdout.is_empty());
     }
 }

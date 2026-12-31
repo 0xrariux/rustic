@@ -1,4 +1,8 @@
-# Jalon 1 — validation de Rustic
+# Validation de Rustic
+
+Les contrôles du [candidat M4](integration-m4.md) et du [langage M5](language-m5.md#validation) ont chacun leur verdict. Les [noms de tests et diagnostics Clippy](m5/audit.log) sont comparés entre les instantanés Git. Le [journal de la matrice M5](m5/validation.log) et les [journaux Linux AMD64](bootstrap.md#jalon-5) distinguent les contrôles natifs des contrôles sous émulation.
+
+## Jalon 1
 
 Dépôt local `/Users/vincent/Developer/repos/rustic`. Le jalon 1 correspond à `43b219871278f2036d8f1a52b6b848fc14d429fa`. Les échecs de configuration et l’absence de Linux décrits ici sont historiques. Le [suivi sur main](bootstrap.md) présente le correctif et la validation AMD64 du jalon 3. Base [Subrust aa6e7e48142e7f5c3e3bf30d65a0a89eb05b89d0](https://github.com/orbitalhigh/subrust/commit/aa6e7e48142e7f5c3e3bf30d65a0a89eb05b89d0), identique à la tête amont observée lors du clonage. Historique, licences et NOTICE conservés. Le distant `upstream` a son URL de push désactivée. Aucun dépôt distant de destination, aucune publication.
 

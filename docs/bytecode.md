@@ -1,4 +1,8 @@
-# Jalon 4 — VM à bytecode
+# VM à bytecode
+
+Sur le [candidat d’intégration](integration-m4.md), la VM est facultative et le démarrage sans sélection reste sur l’AST. Sur la branche M5, le [guide du langage](language-m5.md) complète la matrice ci-dessous pour les sommes, les motifs sur 128 bits et la propagation. Le CLI VM restitue désormais les tables de compilation avant de créer son instance. Les [mesures de mémoire](m5/performance.md#mémoire-hvac) portent sur les deux versions.
+
+## Jalon 4
 
 La branche locale `experiment/bytecode-m4` part de `experiment/bytecode-m3` à la révision `e2818d1a7179aa304dab7e16db86e498b40f8840`. L’AST reste le moteur par défaut. La VM se construit avec `--features bytecode`, avec ou sans les fonctionnalités par défaut.
 

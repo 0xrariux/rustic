@@ -1,0 +1,121 @@
+Linux 6.12.117+deb13-cloud-amd64 x86_64
+aba9df2dba2576ebce230d9c20818d39675791d3
+Bootstrap logs in /tmp/tmp.JJTMXC
+rustc 1.85.1 (4eb161250 2025-03-15) (built from a source tarball)
+binary: rustc
+commit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181
+commit-date: 2025-03-15
+host: x86_64-unknown-linux-gnu
+release: 1.85.1
+LLVM version: 19.1.7
+cargo 1.85.1 (d73d2caf9 2024-12-31)
+hex0-seed: OK
+kaem-optional-seed: OK
+   Compiling rustic-script v0.1.1 (/rustic)
+    Finished `release` profile [optimized] target(s) in 52.22s
+=== subrust bootstrap: from the 256-byte hex0 seed ===
+    seed: hex0-seed sha256 66c95985e668f20f...  (229 bytes)
+
+  >> [SEED] stage0-posix: seed -> hex0/1/2 -> M0 -> M2-Planet + tools ... OK (16.00s)
+  >> [SEED] sr0i: SR-seed interpreter built from the seed (M2-Planet) ... OK (-16.00s)
+  >> [SEED] f_* backend: real IEEE f64 from seed-assembled amd64 (hex2) ... OK (0.00s)
+  >> [rustc] sr0i corpus: 3-way byte-identical (rustc / cc / seed-sr0i) ... OK (-2.00s)
+  >> [boot2] P1pp arith-core == rustc over 10,400 vectors ... OK (4.00s)
+  >> [boot2] P1pp 128-bit core (39 ops) == rustc over 26k vectors ... OK (6.00s)
+  >> [boot2] C-FREE P1pp sr0i == frozen C sr0i (seed corpus + sr1i chain) ... OK (9.00s)
+  >> [rustc] subrust + subrust-cli (cargo release build) ... OK (0.00s)
+  >> [rustc] full subrust: check hvac.rs against HVAC_API ... OK (0.00s)
+  >> [SEED] two-level stack: seed-sr0i -> sr1i -> recurse (fib/gcd/pow) ... OK (-8.00s)
+  >> [rustc] f_* backend: 48k IEEE f64 ops == rustc BOOT_SHIMS ... OK (3.00s)
+
+=== timing ===
+  [SEED ] stage0-posix: seed -> hex0/1/2 -> M0 -> M2-Planet + tools   16.00s  OK
+  [SEED ] sr0i: SR-seed interpreter built from the seed (M2-Planet)  -16.00s  OK
+  [SEED ] f_* backend: real IEEE f64 from seed-assembled amd64 (hex2)   0.00s  OK
+  [rustc] sr0i corpus: 3-way byte-identical (rustc / cc / seed-sr0i)  -2.00s  OK
+  [boot2] P1pp arith-core == rustc over 10,400 vectors                 4.00s  OK
+  [boot2] P1pp 128-bit core (39 ops) == rustc over 26k vectors         6.00s  OK
+  [boot2] C-FREE P1pp sr0i == frozen C sr0i (seed corpus + sr1i chain)   9.00s  OK
+  [rustc] subrust + subrust-cli (cargo release build)                  0.00s  OK
+  [rustc] full subrust: check hvac.rs against HVAC_API                 0.00s  OK
+  [SEED ] two-level stack: seed-sr0i -> sr1i -> recurse (fib/gcd/pow)  -8.00s  OK
+  [rustc] f_* backend: 48k IEEE f64 ops == rustc BOOT_SHIMS            3.00s  OK
+  ------------------------------------------------------------------------
+  FROM THE SEED (hex0 -> sr0i, SR-seed running): -8s
+  rustc-dependent phases (verify refs + full subrust): 1s
+
+  Reached from the seed: sr0i (SR-seed) AND the two-level stack
+  (seed -> sr0i -> sr1i -> program) — an interpreter written in SR-seed
+  running recurse/fib on the seed-built interpreter (the two-level mechanism).
+  Full subrust (checker+machine on hvac.rs) is still rustc-built above;
+  the full dialect on the chain needs sr1i grown to the full dialect + subrust v0.2-0.4 language work.
+  PRIZE: seed->P1pp-sr0i->sr1i == seed->C-sr0i->sr1i (byte-identical, no C)
+sr0i three-way corpus: 12 ok, 0 fail
+P1pp arith-core == rustc: byte-identical over 10400 records
+P1pp arith128-core == rustc: byte-identical over 26631 records  (ops: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39)
+P1pp sr0i == frozen C sr0i: byte-identical over 38 programs + the sr1i image chain (C-free sr0i DONE)
+  ok   hello (trap=0)
+  ok   arith (trap=0)
+  ok   loops (trap=0)
+  ok   bools (trap=0)
+  ok   recurse (trap=0)
+  ok   trap_overflow (trap=1)
+  ok   trap_div0 (trap=1)
+  ok   trap_shift (trap=1)
+sr1i two-level stack: 8 ok, 0 fail
+  ok   addrof (trap=0)
+  ok   array (trap=0)
+  ok   array_trap (trap=1)
+  ok   bstr (trap=0)
+  ok   cast (trap=0)
+  ok   compound (trap=0)
+  ok   const (trap=0)
+  ok   match (trap=0)
+  ok   method (trap=0)
+  ok   methodcall (trap=0)
+  ok   pathconst (trap=0)
+  ok   place (trap=0)
+  ok   ref (trap=0)
+  ok   return (trap=0)
+  ok   saturate (trap=0)
+  ok   shorthand (trap=0)
+  ok   slice (trap=0)
+  ok   str (trap=0)
+  ok   struct (trap=0)
+  ok   subslice (trap=0)
+  ok   tuple (trap=0)
+sr1i dialect: 21 ok, 0 fail
+  self-hosted checker on 'fn f(x: i64) -> i64 { x }':
+    expected            : TTT01  (lexed=T parsed=T ok=T  diag_n=0 root_n=1)
+    rustc-sr1i(image)   : TTT01
+    seed-sr0i -> sr1i   : TTT01
+dialect checker: subrust's own checker runs from the hex0 seed — OK
+  self-hosted checker reading arbitrary source from stdin (seed chain):
+  ok    fn f(x: i64) -> i64 { x }  ->  TTT01
+  ok    fn h(a: u64) -> u64 { a + 1 }  ->  TTT01
+  ok    fn g() -> bool { 5 }  ->  TTF11
+  ok    fn e() -> u64 { true }  ->  TTF11
+self-host io: the seed-built checker type-checks arbitrary programs — OK
+  ok  [136 B] fn main() {}
+  ok  [320 B] fn main() -> u64 { 1 + 2 }
+  ok  [312 B] fn main() -> u64 { let x = 5; x }
+  ok  [616 B] fn main() -> u64 { if 1 < 2 { 3 } else { 4 } }
+  ok  [256 B] fn main() -> bool { !false }
+  ok  [888 B] fn main() -> u64 { let mut x: u64 = 0; while x < 3 { x = x + 1; } x }
+  ok  [1504 B] fn main() -> u64 { let mut s: u64 = 0; let mut i: u64 = 0; loop { if i >= 4 { break; } s = s + i; i = i + 1; } s }
+  ok  [688 B] fn f(a: u64, b: u64) -> u64 { a * b + 1 } fn main() -> u64 { f(6, 7) }
+  ok  [664 B] fn main() -> u64 { let a = 10u64; let b = 3u64; (a - b) * 2 }
+  ok  [312 B] fn main() { putb(72); }
+  ok  [488 B] fn main() { putb(72); putb(73); }
+  ok  [1120 B] fn main() { let mut i: u64 = 0; while i < 5 { putb(65 + i); i = i + 1; } }
+  ok  [680 B] fn f(n: u64) { putb(48 + n); } fn main() { f(7); }
+emit_self (dialect) == subrust emit (rustc): byte-identical across 13 programs (compute core + putb)
+  ok  [ 320 B] fn main() -> u64 { 1 + 2 }
+  ok  [ 424 B] fn main() -> u64 { let x: u64 = 5; x + x }
+  ok  [ 616 B] fn main() -> u64 { if 1 < 2 { 3 } else { 4 } }
+  ok  [ 512 B] fn f(a: u64) -> u64 { a * 3 } fn main() -> u64 { f(4) }
+  ok  [ 312 B] fn main() { putb(72); }
+  ok  [ 488 B] fn main() { putb(72); putb(73); }
+  ok  [ 560 B] fn f(n: u64) { putb(n); } fn main() { f(72); }
+CHAIN-VALIDATED (sr0i, NO RUSTC): emit_self on the seed chain == subrust emit across 7 programs
+BOOTSTRAP_STATUS=0

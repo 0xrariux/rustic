@@ -1,5 +1,30 @@
 # Bootstrap Linux AMD64
 
+## Jalon 5
+
+Le [candidat](m5/linux-candidate.log) est testé à `45786c13460b4db427beba0fbd859a30f5b91eae`. Sa livraison `c72b54999be831d6f4a6cc4be3ee4fdf2662fe10` ajoute uniquement le bilan et le journal. Le [journal M5](m5/linux-m5.log) porte sur le code `db9a92c5907733d3d2cdad910764e37b5d4dadeb`.
+
+Le [premier bootstrap de la campagne M5](m5/before-inline/linux-m5.log) correspond à `aba9df2dba2576ebce230d9c20818d39675791d3`. Le bootstrap complet a été répété après l’optimisation de la boucle AST.
+
+La commande `sh scripts/ci-bootstrap.sh` s’exécute dans chaque archive Git propre sur Linux x86_64, avec Debian 13, noyau 6.12.117, Rust 1.85.1 et Cargo 1.85.1. L’hôte macOS ARM64 utilise QEMU en mode TCG, deux processeurs virtuels, 4 Gio de mémoire, une image locale en RAM et aucun réseau invité. C’est une exécution locale du script de CI. Aucune CI distante n’a été déclenchée. L’horloge de l’invité a parfois reculé. Seuls les résultats fonctionnels sont retenus.
+
+Les vérifications portent sur les empreintes des deux graines, les 11 phases, les 10 400 et 26 631 comparaisons arithmétiques sur 64 et 128 bits, la chaîne P1pp, les corpus `sr1i`, le vérificateur auto-hébergé et son entrée standard. La comparaison des images couvre 13 programmes avec la référence et 7 depuis la graine. Les journaux se terminent par `BOOTSTRAP_STATUS=0`.
+
+### Sous-ensemble de la graine
+
+Le format d’image reste inchangé. Le [générateur](../self/seed_source.py) adapte les sources courantes pour le dialecte de la graine et garde les énumérations sans champ. La commande `emit` du CLI refuse les types à charge utile, les liaisons associées, `?` et les sujets de `match` de 128 bits. Ces scripts s’exécutent par l’AST et la VM natifs. L’auto-hébergement valide le sous-ensemble historique. Il ne valide pas la compilation de M5 par la graine.
+
+Pour rejouer dans un environnement Linux AMD64 équipé des prérequis du dépôt, partir de la racine d’une copie Git.
+
+```sh
+for rev in 45786c13460b4db427beba0fbd859a30f5b91eae db9a92c5907733d3d2cdad910764e37b5d4dadeb
+do
+    tree=$(mktemp -d)
+    git archive "$rev" | tar -xf - -C "$tree"
+    (cd "$tree" && sh scripts/ci-bootstrap.sh)
+done
+```
+
 Le [relevé du jalon 4](#jalon-4) complète celui de la branche principale.
 
 ## Jalon 3 sur main

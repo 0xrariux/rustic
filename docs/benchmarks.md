@@ -1,5 +1,7 @@
 # Mesures locales
 
+Le [relevé M5](m5/performance.md) compare la livraison M4 à M5 sur les mêmes entrées. Il sépare le succès, l’absence et l’erreur métier du nouveau scénario. Les CSV des premières campagnes sont conservés.
+
 Le [jalon 4](#jalon-4) compare le coût de préparation, les appels et la mémoire à un nouveau relevé du [jalon 3](#jalon-3). Les sections des trois premiers jalons conservent leurs chiffres historiques.
 
 ## Jalon 1 — référence AST

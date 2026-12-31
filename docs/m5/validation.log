@@ -1,4 +1,4 @@
-aba9df2dba2576ebce230d9c20818d39675791d3
+db9a92c5907733d3d2cdad910764e37b5d4dadeb
 rustc 1.100.0 (0ef1bc386 2026-11-09)
 binary: rustc
 commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
@@ -76,8 +76,10 @@ test same_file_seven_reports ... ok
 test suspend_once_then_return_from_inner_call_only ... ok
 test rust_extensions_and_fixed_limits_are_explicit ... ok
 test independent_static_rejections_have_no_effects ... ok
+test parity_builtin_types_tags_and_nested_closers ... ok
 test parity_match_both_halves ... ok
 test parity_positional_payloads_and_order ... ok
+test parity_propagate_different_success_widths ... ok
 soak_vm – selected cases
 test fuzz_soak ... ok
 test seed_fuzz_soak ... ok

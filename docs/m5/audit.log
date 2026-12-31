@@ -7,7 +7,7 @@ bytecode listed (including ignored) 249 lost 0 warnings 46 baseline 46 cleared 0
 candidate c72b54999be831d6f4a6cc4be3ee4fdf2662fe10
 ast listed (including ignored) 216 lost 0 warnings 45 new 0 cleared 0
 bytecode listed (including ignored) 251 lost 0 warnings 46 new 0 cleared 0
-M5 aba9df2dba2576ebce230d9c20818d39675791d3
+M5 db9a92c5907733d3d2cdad910764e37b5d4dadeb
 ast listed (including ignored) 226 lost 0 warnings 45 new 0 cleared 0
 bytecode listed (including ignored) 262 lost 0 warnings 46 new 0 cleared 0
 VM-specific: src/bytecode/vm.rs clippy::large_const_arrays pub const STACKS_INIT: Stacks = Stacks {

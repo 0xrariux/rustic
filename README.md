@@ -28,6 +28,20 @@ L’exemple vérifie que le déplacement de `Point` donne 42. Il se termine sile
 | `cargo run --release -- bench tests/data/hvac.rs hvac 20000` | Appeler `tick` avec des capteurs simulés |
 | `cargo run --release -- emit tests/seed/recurse.rs boot > target/recurse.img` | Produire une image pour `sr1i` |
 
+## Gestion des erreurs du jalon 5
+
+La branche `integration/bytecode-m4` contient le [candidat autonome](docs/integration-m4.md). La branche `experiment/language-m5` y ajoute les variantes positionnelles, les motifs imbriqués, `Option<T>`, `Result<T, E>` et `?`. Le [guide M5](docs/language-m5.md) décrit les limites du dialecte et les résultats des contrôles. Même dans un binaire qui inclut la VM, une commande sans sélection utilise l’AST.
+
+```sh
+cargo build --release --features bytecode
+target/release/rustic-script run examples/errors.rs none --engine ast
+target/release/rustic-script run examples/errors.rs none --engine bytecode
+rustc --edition=2021 -C overflow-checks=yes examples/errors.rs -o target/errors-native
+target/errors-native
+```
+
+[Le même fichier](examples/errors.rs) vérifie sept résultats et finit silencieusement en cas de succès. La commande `rustc` sert uniquement à la comparaison. Les [mesures M5](docs/m5/performance.md) distinguent le coût de compilation, la restitution des tables et le temps par appel.
+
 ## Jalon 4 sur la branche expérimentale
 
 La branche `experiment/bytecode-m4` ajoute les tuples typés, les tranches et les entiers de 128 bits à la VM à pile de `experiment/bytecode-m3`. La fonctionnalité Cargo `bytecode` est facultative. L’AST reste le choix par défaut. La branche `experiment/bytecode` garde la version et les mesures du jalon 2.
@@ -62,10 +76,10 @@ Après vérification, `call` pilote `machine::start` et `machine::resume`. L’e
 
 ## Dialecte et limites
 
-- Le corpus couvre les types entiers, booléens et flottants, les déclarations, constantes, fonctions, conditions, boucles, tableaux, tranches, tuples, structures, méthodes, énumérations sans données, `match` et `assert!`. Les structures avec champs et les énumérations doivent dériver `Clone` et `Copy`. Les structures vides peuvent omettre ces dérivations. Le moteur ne modélise pas les déplacements des valeurs non `Copy`.
+- Le corpus couvre les types entiers, booléens et flottants, les déclarations, constantes, fonctions, conditions, boucles, tableaux, tranches, tuples, structures, méthodes, énumérations à variantes unitaires ou positionnelles, `Option`, `Result`, `?`, `match` et `assert!`. Les structures avec champs et les énumérations doivent dériver `Clone` et `Copy`. Les structures vides peuvent omettre ces dérivations. Le moteur ne modélise pas les déplacements des valeurs non `Copy`.
 - Les identifiants sont ASCII. L’inférence se fait en un passage avec résolution différée des littéraux numériques. Les contextes complexes peuvent nécessiter une annotation. Sans contrainte, les flottants utilisent `f64`. Le parseur accepte au plus 64 octets significatifs par littéral décimal, hors suffixe et séparateurs. Les dépassements entiers sont contrôlés, y compris en release.
 - Le contrôle d’emprunts compare les emplacements résolus et leurs projections. Les arguments restent actifs pendant l’appel. Les emprunts locaux utilisent la dernière utilisation textuelle avec prolongation prudente dans une boucle. Les champs disjoints sont distingués. Une indexation emprunte le conteneur entier. Les réaffectations de références et certaines jonctions de branches sont refusées. Ce contrôle ne modélise ni tous les déplacements, ni les durées de vie générales de Rust. Les retours déjà gérés se limitent aux emprunts dont on peut retracer la provenance et à certaines tranches statiques. Les origines ambiguës sont rejetées.
-- Les traits utilisateur, génériques, fermetures, allocations du script, `async` et `unsafe` restent hors dialecte. La comparaison avec `rustc` porte sur le corpus exécuté. Elle ne constitue pas une garantie pour toute source acceptée.
+- Les traits et les types génériques définis par le script, les fermetures, allocations du script, `async` et `unsafe` restent hors dialecte. La comparaison avec `rustc` porte sur le corpus exécuté. Elle ne constitue pas une garantie pour toute source acceptée.
 - Les limites de `src/lib.rs` comprennent 65 536 jetons, 32 768 nœuds, 1 024 emplacements par cadre et 64 appels imbriqués. Le contrôle des emprunts conserve au plus 512 prêts actifs ou locaux d’une portée. Le budget AST compte une unité par transition de la pile de contrôle. Les feuilles évaluées immédiatement n’ajoutent pas de transition.
 - Les capacités restent identiques avec `--no-default-features`. Le nom de fonctionnalité `profile-host` reste disponible pour les intégrations existantes. La bibliothèque est `no_std` dans les deux configurations.
 

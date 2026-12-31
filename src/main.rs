@@ -106,9 +106,22 @@ fn main() {
             }
             let script = Checked { path, src: &src, mem: &mem, chk: &chk, api };
             script.with_runner(engine, false, |runner| {
-                let mut host = StdHost { chk: &chk };
-                let result = script.execute(runner, &mut host, "main", &[], 100_000_000);
-                script.require_success(result);
+                if args.get(3).map(String::as_str) == Some("hvac") {
+                    let mut host = BenchHvacHost { calls: 0 };
+                    if fn_find_name(&src, &mem, &chk, "main") == usize::MAX {
+                        script.require_success(script.execute(runner, &mut host, "init", &[], 100_000_000));
+                        let mut inputs = HVAC_ENV.to_vec();
+                        inputs.extend_from_slice(runner.result());
+                        script.require_success(script.execute(runner, &mut host, "tick", &inputs, 100_000_000));
+                        println!("tick returned {:?}, host calls {}", runner.result(), host.calls);
+                    } else {
+                        script.require_success(script.execute(runner, &mut host, "main", &[], 100_000_000));
+                    }
+                } else {
+                    let mut host = StdHost { chk: &chk };
+                    let result = script.execute(runner, &mut host, "main", &[], 100_000_000);
+                    script.require_success(result);
+                }
             });
         }
         _ => {
@@ -118,6 +131,8 @@ fn main() {
     }
 }
 
+const HVAC_ENV: [u64; 8] = [1_000_000, 1, 2026, 7, 16, 14, 0, 0];
+
 /// Canned HVAC host: fixed responses, no allocation, no string resolution —
 /// approximates a free host so the interpreter itself is measured.
 struct BenchHvacHost {
@@ -125,7 +140,8 @@ struct BenchHvacHost {
 }
 
 impl Platform for BenchHvacHost {
-    fn host_call(&mut self, id: u16, _args: &[u64], ret: &mut [u64]) -> SrErr {
+    fn host_call(&mut self, id: u16, args: &[u64], ret: &mut [u64]) -> SrErr {
+        std::hint::black_box((id, args));
         self.calls += 1;
         match id {
             0 => {
@@ -184,8 +200,9 @@ fn bench(path: &str, src: &str, mem: &mut Mem, api: &HostDef, api_name: &str, it
     let mut argv: Vec<u64> = Vec::new();
     if hvac {
 
-        argv.extend_from_slice(&[1_000_000, 1, 2026, 7, 16, 14, 0, 0]);
-        argv.extend_from_slice(&[0, (-1i64) as u64, (-1i64) as u64]);
+        argv.extend_from_slice(&HVAC_ENV);
+        // Flatten the same State as init(). A boolean must be 0 or 1.
+        argv.extend_from_slice(&[3, 0, 0]);
     }
     let mut mh = BenchHvacHost { calls: 0 };
     let mut nh = NullHost { calls: 0 };

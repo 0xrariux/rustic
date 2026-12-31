@@ -73,6 +73,16 @@ pub enum Runner<'a> {
     Bytecode(bc::Vm<'a>),
 }
 
+impl Runner<'_> {
+    pub fn result(&self) -> &[u64] {
+        match self {
+            Self::Ast(inst) => inst.result(),
+            #[cfg(feature = "bytecode")]
+            Self::Bytecode(vm) => vm.result(),
+        }
+    }
+}
+
 impl Checked<'_> {
     pub fn with_runner(&self, engine: Engine, bench: bool, run: impl FnOnce(&mut Runner<'_>)) {
         match engine {

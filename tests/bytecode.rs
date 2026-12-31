@@ -366,7 +366,7 @@ fn unsupported_before_any_effect() {
     let file = dir.join("vm_unsupported.rs");
     std::fs::write(
         &file,
-        "fn main() { print_u64(42); }\nfn unused() { let a = [1u64, 2]; }",
+        "fn main() { print_u64(42); }\nfn unused() { let a = 1u128; }",
     )
     .unwrap();
     for cmd in ["run", "bench"] {
@@ -438,3 +438,156 @@ fn cli_rejects_bad_selection() {
         assert!(out.stdout.is_empty());
     }
 }
+
+#[test]
+fn aggregate_places_match_and_reborrows() {
+    compare(
+        "places",
+        r#"
+        #[derive(Copy, Clone)]
+        struct Pair { a: u64, b: u64 }
+        #[derive(Copy, Clone)]
+        enum Choice { First, Last }
+        fn sum(v: &Pair) -> u64 { v.a + v.b }
+        fn edit(v: &mut Pair) -> u64 {
+            let old = sum(v);
+            v.a += 2;
+            (*v).b = old;
+            sum(v)
+        }
+        fn update(a: &mut [Pair; 2], i: usize) -> Pair {
+            let n = edit(&mut a[i]);
+            event(n, n > 3);
+            a[i]
+        }
+        fn demo(x:u64) -> u64 {
+            let p = Pair { b: sample(20), a: sample(10) };
+            let mut a = [p; 2];
+            a[1].b += 3;
+            let k = match x { 0 | 2 => Choice::First, _ => Choice::Last };
+            let r = update(&mut a, x as usize);
+            match k { Choice::First => r.b, Choice::Last => r.a + r.b }
+        }"#,
+        &[(0, 0), (1, 0), (2, E_T_OOB), (0, 0)],
+    );
+}
+
+#[test]
+fn point_and_recycled_compiler_storage() {
+    let source = include_str!("../examples/demo.rs");
+    let (mut mem, mut chk) = checked(source, &EMPTY_API);
+    let entry = fn_find_name(source, &mem, &chk, "demo");
+    let mut ast = Box::new(INSTANCE_INIT);
+    assert_eq!(
+        call(
+            source,
+            &mem,
+            &chk,
+            &mut ast,
+            &mut Trace::default(),
+            "demo",
+            &[],
+            FUEL
+        ),
+        SR_OK
+    );
+    assert_eq!(ast.result(), &[42]);
+    let mut code = [EMPTY; 256];
+    let program = compile(&mem, &chk, &EMPTY_API, &mut code).unwrap();
+    // Reusing the same compiler pools must not invalidate previously compiled code.
+    assert!(check_source(
+        "fn other() -> u64 { 999 }",
+        &mut mem,
+        &mut chk,
+        &EMPTY_API
+    ));
+    drop((mem, chk));
+    let mut stacks = Box::new(STACKS_INIT);
+    let mut vm = Vm::new(&program, &mut stacks);
+    assert_eq!(vm.start(entry, &[], FUEL), RAN_DONE);
+    assert_eq!(vm.result(), ast.result());
+    assert_eq!(native("point", source), (true, String::new()));
+}
+
+#[test]
+fn detached_strings_and_trap_spans() {
+    let source = r#"fn main() { print_str("hello"); assert!(false, "stop"); }"#;
+    let (mem, chk) = checked(source, &TEST_API);
+    let mut code = [EMPTY; 64];
+    let mut entries = vec![STR_NONE; chk.str_n];
+    let mut bytes = vec![0; chk.pool_n];
+    assert!(Strings::copy_from(&chk, &mut entries, &mut []).is_none());
+    let strings = Strings::copy_from(&chk, &mut entries, &mut bytes).unwrap();
+    let program = compile(&mem, &chk, &TEST_API, &mut code).unwrap();
+    drop((mem, chk));
+    let mut stacks = Box::new(STACKS_INIT);
+    let mut vm = Vm::new(&program, &mut stacks);
+    assert_eq!(vm.start(0, &[], FUEL), RAN_HOST);
+    let (id, args, count) = vm.request().unwrap();
+    assert_eq!((id, count), (5, 0));
+    assert_eq!(strings.str_bytes(args[0] as u32), Some(b"hello".as_slice()));
+    assert_eq!(vm.resume(&[]), RAN_TRAP);
+    assert_eq!(vm.trap.code, E_T_ASSERT);
+    assert_eq!(strings.str_bytes(vm.trap_msg), Some(b"stop".as_slice()));
+    let span = vm.trap.span;
+    assert!(source[span.lo as usize..span.hi as usize].starts_with("assert!"));
+}
+
+#[test]
+fn aggregate_host_abi_and_invalid_slots() {
+    use rustic_script::apis::HVAC_API;
+    let src = r#"
+        fn main() {
+            let r = relays("fan");
+            relays_set("fan", r.on);
+        }
+        fn use_ref(x:&mut u64){ *x=7; }
+    "#;
+    let (m, c) = checked(src, &HVAC_API);
+    let mut code = [EMPTY; 128];
+    let prog = compile(&m, &c, &HVAC_API, &mut code).unwrap();
+    let mut stack = Box::new(STACKS_INIT);
+    let mut vm = Vm::new(&prog, &mut stack);
+    for ret in [&[1, 0][..], &[0, 2, 1, 1, 10, 1], &[0, 1, 0, 1, 10, 99]] {
+        assert_eq!(vm.start(0, &[], FUEL), RAN_HOST);
+        assert_eq!(vm.resume(ret), RAN_TRAP);
+        assert_eq!(vm.trap.code, E_T_HOST);
+        assert!(vm.request().is_none());
+    }
+    assert_eq!(vm.start(0, &[], FUEL), RAN_HOST);
+    assert_eq!(vm.request(), Some((2, &[0][..], 6)));
+    assert_eq!(vm.resume(&[1, 0, 1, 0, 10, 1]), RAN_HOST);
+    assert_eq!(vm.request(), Some((3, &[0, 1, 0, 1, 0][..], 0)));
+    assert_eq!(vm.resume(&[]), RAN_DONE);
+    // A caller cannot turn a raw host-provided number into a script reference.
+    assert_eq!(vm.start(1, &[0], FUEL), RAN_TRAP);
+    assert_eq!(vm.trap.code, E_T_HOST);
+}
+
+#[test]
+fn cli_examples() {
+    for engine in ["ast", "bytecode"] {
+        for (path, api, expected) in [
+            ("examples/demo.rs", "none", ""),
+            (
+                "tests/data/hvac.rs",
+                "hvac",
+                "tick returned [3, 0, 1], host calls 4\n",
+            ),
+        ] {
+            let out = Command::new(env!("CARGO_BIN_EXE_rustic-script"))
+                .args(["run", path, api, "--engine", engine])
+                .output()
+                .unwrap();
+            assert!(
+                out.status.success(),
+                "{}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+            assert_eq!(String::from_utf8(out.stdout).unwrap(), expected);
+        }
+    }
+}
+
+#[path = "support/hvac.rs"]
+mod hvac;

@@ -1,5 +1,7 @@
 use super::*;
 use crate::parse::PARSE_DEPTH_CAP;
+use crate::platform::{HostTy, HT_ARR, HT_STRUCT};
+use crate::HOST_RET_MAX;
 
 type Result<T> = core::result::Result<T, CompileError>;
 const INVALID: &str = "inconsistent types or layout in checked program";
@@ -24,6 +26,7 @@ struct Compiler<'a, 'b> {
     api: &'a HostDef,
     code: &'b mut [Instruction],
     pc: usize,
+    descriptors: usize,
     height: usize,
     depth: u16,
     vars: [u16; FRAME_MAX as usize],
@@ -35,8 +38,8 @@ struct Compiler<'a, 'b> {
 /// Lower every function before starting any execution. The caller must pass
 /// the immutable Mem and Chk from a successful check_source with this API.
 pub fn compile<'a>(
-    mem: &'a Mem,
-    chk: &'a Chk,
+    mem: &Mem,
+    chk: &Chk,
     api: &HostDef,
     code: &'a mut [Instruction],
 ) -> Result<Program<'a>> {
@@ -46,6 +49,7 @@ pub fn compile<'a>(
         api,
         code,
         pc: 0,
+        descriptors: 0,
         height: 0,
         depth: 0,
         vars: [TY_ERR; FRAME_MAX as usize],
@@ -59,17 +63,17 @@ pub fn compile<'a>(
     let mut item = mem.root_first;
     while item != NODE_NIL {
         let n = mem.node(item);
-        if n.kind != N_FN && !(n.kind == N_CONST && scalar(c.ty(n.e))) {
+        if !matches!(n.kind, N_FN | N_STRUCT | N_ENUM | N_IMPL)
+            && !(n.kind == N_CONST && supported(c.ty(n.e)))
+        {
             return Err(c.error(item, UNSUPPORTED));
         }
         item = n.link;
     }
-    let mut entries = [0; CAP_FNS];
+    let mut entries = [Entry::default(); CAP_FNS];
     for (fi, f) in chk.fns[..chk.fn_n].iter().enumerate() {
-        let start = c.pc;
-        entries[fi] = start as u32;
         c.frame = f.frame as usize;
-        if c.frame > c.vars.len() || !(f.ret == TY_UNIT || scalar(f.ret)) {
+        if c.frame > c.vars.len() || !supported(f.ret) {
             return Err(c.error(f.node, UNSUPPORTED));
         }
         c.ret = f.ret;
@@ -77,31 +81,45 @@ pub fn compile<'a>(
         c.height = 0;
         let mut p = f.first_param;
         let mut argc = 0;
+        let params = c.pc;
         while p != NODE_NIL {
-            if !scalar(c.ty(p)) {
+            let t = c.ty(p);
+            if !supported(t) {
                 return Err(c.error(p, UNSUPPORTED));
             }
-            if c.res(p) != argc {
+            if c.res(p) as usize != c.pc - params {
                 return Err(c.error(p, INVALID));
             }
-            c.declare(p, c.ty(p))?;
+            c.declare(p, t)?;
+            c.layout(p, t, 0)?;
             argc += 1;
             p = mem.node(p).link;
         }
-        if argc != f.param_n {
+        if argc != f.param_n || c.pc - params > c.frame {
             return Err(c.error(f.node, INVALID));
         }
+        let start = c.pc;
+        entries[fi] = Entry {
+            pc: start as u32,
+            frame: f.frame as u16,
+            args: (start - params) as u16,
+        };
         let body = mem.node(f.node).e;
         c.value(body, f.ret)?;
         c.emit(body, Op::Return, f.ret, 0)?;
         c.verify(start)?;
     }
     Ok(Program {
-        mem,
-        chk,
         code: &c.code[..c.pc],
         entries,
+        functions: chk.fn_n,
+        strings: chk.str_n,
+        descriptors: c.descriptors,
     })
+}
+
+fn supported(t: u16) -> bool {
+    scalar(t) || aggregate(t) || ty_is_ref(t) || t == TY_UNIT || t == TY_NEVER
 }
 
 impl Compiler<'_, '_> {
@@ -120,12 +138,25 @@ impl Compiler<'_, '_> {
         self.chk.res[id as usize]
     }
 
+    fn width(&self, t: u16) -> usize {
+        if t == TY_NEVER {
+            0
+        } else {
+            self.chk.size_of(t) as usize
+        }
+    }
+
     fn declare(&mut self, id: u32, ty: u16) -> Result<()> {
         let slot = self.res(id) as usize;
-        if slot >= self.frame || self.vars[slot] != TY_ERR {
+        let end = slot + self.width(ty);
+        if end > self.frame || self.vars[slot..end].iter().any(|&v| v != TY_ERR) {
             return Err(self.error(id, INVALID));
         }
-        self.vars[slot] = ty;
+        // Mark interior slots so an offset cannot masquerade as another local.
+        self.vars[slot..end].fill(TY_ANY);
+        if end > slot {
+            self.vars[slot] = ty;
+        }
         Ok(())
     }
 
@@ -133,12 +164,18 @@ impl Compiler<'_, '_> {
         if self.pc >= self.code.len() {
             return Err(self.error(node, "bytecode instruction capacity exceeded"));
         }
+        let n = self.mem.node(node);
         let ins = Instruction {
             op,
             ty,
             height: self.height as u16,
-            node,
             arg,
+            extra: if matches!(op, Op::Small) {
+                0
+            } else {
+                self.width(ty) as u32
+            },
+            span: Span { lo: n.lo, hi: n.hi },
         };
         let (pop, push) = ins.effect();
         if self.height < pop || self.height - pop + push > CAP_VSTACK {
@@ -148,7 +185,74 @@ impl Compiler<'_, '_> {
         let i = self.pc;
         self.code[i] = ins;
         self.pc += 1;
+        if matches!(op, Op::Slot) {
+            self.descriptors += 1;
+        }
         Ok(i as u32)
+    }
+
+    fn literal(&mut self, id: u32, ty: u16, bits: u64) -> Result<()> {
+        let i = self.emit(id, Op::Small, ty, bits as u32)?;
+        self.code[i as usize].extra = (bits >> 32) as u32;
+        Ok(())
+    }
+
+    // One descriptor per flattened external slot. No checker metadata is
+    // retained by the VM, even for nested arrays of user-defined structures.
+    fn layout(&mut self, id: u32, t: u16, depth: u16) -> Result<()> {
+        if depth > PARSE_DEPTH_CAP || self.width(t) > CAP_VSTACK {
+            return Err(self.error(id, UNSUPPORTED));
+        }
+        let start = self.pc;
+        if ty_is_struct(t) {
+            let info = self.chk.sinfo(t);
+            if info.host == 0 {
+                let mut field = info.first_field;
+                while field != NODE_NIL {
+                    self.layout(id, self.ty(field), depth + 1)?;
+                    field = self.mem.node(field).link;
+                }
+            } else {
+                let fields = self
+                    .api
+                    .structs
+                    .get((info.host - 1) as usize)
+                    .ok_or_else(|| self.error(id, INVALID))?
+                    .fields;
+                for field in fields {
+                    let h = field.ty;
+                    if h.kind == HT_ARR && scalar(h.elem) {
+                        for _ in 0..h.len {
+                            self.layout(id, h.elem, depth + 1)?;
+                        }
+                    } else if scalar(h.kind) {
+                        self.layout(id, h.kind, depth + 1)?;
+                    } else {
+                        return Err(self.error(id, UNSUPPORTED));
+                    }
+                }
+            }
+        } else if ty_is_arr(t) {
+            let a = self.chk.ainfo(t);
+            if a.size != 0 {
+                for _ in 0..a.len {
+                    self.layout(id, a.elem, depth + 1)?;
+                }
+            }
+        } else if scalar(t) || ty_is_ref(t) {
+            let limit = if ty_is_enum(t) {
+                self.chk.einfo(t).variant_n
+            } else {
+                0
+            };
+            self.emit(id, Op::Slot, t, limit)?;
+        } else if t != TY_UNIT {
+            return Err(self.error(id, UNSUPPORTED));
+        }
+        if self.pc - start != self.width(t) {
+            return Err(self.error(id, INVALID));
+        }
+        Ok(())
     }
 
     fn patch(&mut self, mut head: u32) {
@@ -162,16 +266,37 @@ impl Compiler<'_, '_> {
     // Verify both successors of every conditional after patching. The
     // structured lowering checks operand types at each expression boundary.
     fn verify(&self, start: usize) -> Result<()> {
-        for pc in start..self.pc {
+        let mut pc = start;
+        while pc < self.pc {
             let ins = self.code[pc];
+            let fault = |reason| CompileError {
+                lo: ins.span.lo,
+                hi: ins.span.hi,
+                reason,
+            };
             if !valid_edges(&self.code[..self.pc], start, pc) {
-                return Err(self.error(ins.node, BAD_STACK));
+                return Err(fault(BAD_STACK));
             }
-            if matches!(ins.op, Op::Load | Op::Store(_))
-                && (ins.arg as usize >= self.frame || self.vars[ins.arg as usize] != ins.ty)
-            {
-                return Err(self.error(ins.node, INVALID));
+            if matches!(ins.op, Op::Load | Op::Store(_) | Op::Address) {
+                let slot = ins.arg as usize;
+                if slot + ins.extra as usize > self.frame {
+                    return Err(fault(INVALID));
+                }
+                if ins.extra != 0 && self.vars[slot] != ins.ty {
+                    // A checked shared reborrow reads the original mutable
+                    // reference slot without changing its representation.
+                    let local = self.vars[slot];
+                    if !matches!(ins.op, Op::Load)
+                        || !ty_is_ref(local)
+                        || !ty_is_ref(ins.ty)
+                        || self.chk.rinfo(ins.ty).mutable != 0
+                        || self.chk.rinfo(ins.ty).pointee != self.chk.rinfo(local).pointee
+                    {
+                        return Err(fault(INVALID));
+                    }
+                }
             }
+            pc += 1 + ins.descriptors();
         }
         Ok(())
     }
@@ -181,7 +306,7 @@ impl Compiler<'_, '_> {
             return Ok(());
         }
         let t = self.ty(id);
-        if !scalar(t) && t != TY_UNIT && t != TY_NEVER {
+        if !supported(t) {
             return Err(self.error(id, UNSUPPORTED));
         }
         if t != want && t != TY_NEVER {
@@ -197,8 +322,8 @@ impl Compiler<'_, '_> {
         if t == TY_NEVER {
             // No edge reaches this continuation. Give dead code its expected
             // shape so it is still checked for unsupported constructs.
-            self.height = base + width(want);
-        } else if self.height != base + width(t) {
+            self.height = base + self.width(want);
+        } else if self.height != base + self.width(t) {
             return Err(self.error(id, BAD_STACK));
         }
         Ok(())
@@ -219,14 +344,26 @@ impl Compiler<'_, '_> {
                 if r as usize >= self.chk.val_n {
                     return Err(self.error(id, INVALID));
                 }
-                self.emit(id, Literal, t, r)?;
+                self.literal(id, t, self.chk.vals[r as usize])?;
             }
             N_NAME if r & RES_CONST != 0 => {
                 let k = (r & RES_MASK) as usize;
                 if k >= self.chk.const_n || self.chk.consts[k].ty != t {
                     return Err(self.error(id, INVALID));
                 }
-                self.emit(id, Constant, t, k as u32)?;
+                let bits = self.chk.consts[k].bits;
+                if aggregate(t) {
+                    let base = bits as usize;
+                    let count = self.width(t);
+                    if base > self.chk.val_n || count > self.chk.val_n - base {
+                        return Err(self.error(id, INVALID));
+                    }
+                    for pos in base..base + count {
+                        self.literal(id, TY_U64, self.chk.vals[pos])?;
+                    }
+                } else {
+                    self.literal(id, t, bits)?;
+                }
             }
             N_NAME => {
                 self.emit(id, Load, t, r)?;
@@ -276,9 +413,6 @@ impl Compiler<'_, '_> {
                 self.emit(id, Cast(from), t, 0)?;
             }
             N_ASSIGN => {
-                if self.mem.node(n.d).kind != N_NAME {
-                    return Err(self.error(n.d, UNSUPPORTED));
-                }
                 let target = self.ty(n.d);
                 let rhs = if matches!(n.x, OP_SHL | OP_SHR) {
                     self.ty(n.e)
@@ -286,7 +420,12 @@ impl Compiler<'_, '_> {
                     target
                 };
                 self.value(n.e, rhs)?;
-                self.emit(id, Store(n.x), target, self.res(n.d))?;
+                if self.mem.node(n.d).kind == N_NAME {
+                    self.emit(id, Store(n.x), target, self.res(n.d))?;
+                } else {
+                    self.place(n.d)?;
+                    self.emit(id, Write(n.x), target, 0)?;
+                }
             }
             N_IF => {
                 self.value(n.d, TY_BOOL)?;
@@ -311,6 +450,17 @@ impl Compiler<'_, '_> {
             N_ASSOC_CALL if r == RES_PRIM => {
                 self.value(n.b, if t == TY_F32 { TY_U32 } else { TY_U64 })?;
             }
+            N_ASSOC_CALL => self.call(id, n, t, r)?,
+            N_METHOD if r & RES_ARRAY_LEN != 0 => {
+                let recv = self.ty(n.d);
+                self.value(n.d, recv)?;
+                self.emit(id, Pop, recv, 0)?;
+                let k = (r & RES_ALEN_MASK) as usize;
+                if k >= self.chk.val_n {
+                    return Err(self.error(id, INVALID));
+                }
+                self.literal(id, t, self.chk.vals[k])?;
+            }
             N_METHOD if r & RES_PRIM != 0 => {
                 let recv = self.ty(n.d);
                 self.value(n.d, recv)?;
@@ -319,13 +469,204 @@ impl Compiler<'_, '_> {
                 }
                 self.emit(id, Primitive((r & RES_PRIM_MASK) as u16), recv, n.c)?;
             }
+            N_METHOD if r & !(RES_MPLACE | 0xffff) == 0 => self.call(id, n, t, r)?,
+            N_STRUCT_LIT => self.structure(id, n, t)?,
+            N_ARRAY_LIT => {
+                let a = self.chk.ainfo(t);
+                if n.c != a.len {
+                    return Err(self.error(id, INVALID));
+                }
+                let mut elem = n.b;
+                while elem != NODE_NIL {
+                    self.value(elem, a.elem)?;
+                    elem = self.mem.node(elem).link;
+                }
+            }
+            N_ARRAY_REPEAT => {
+                let a = self.chk.ainfo(t);
+                self.value(n.d, a.elem)?;
+                self.emit(id, Repeat, t, self.chk.size_of(a.elem))?;
+            }
+            N_REFOF if ty_is_ref(t) => self.place(n.e)?,
+            N_DEREF => {
+                self.value(n.e, self.ty(n.e))?;
+                self.emit(id, Read, t, 0)?;
+            }
+            N_DOT | N_INDEX => self.project(id, n, false)?,
+            N_MATCH => self.match_expr(id, n, t)?,
             _ => return Err(self.error(id, UNSUPPORTED)),
         }
         Ok(())
     }
 
+    fn structure(&mut self, id: u32, n: Node, t: u16) -> Result<()> {
+        // Evaluate fields in source order but copy into declaration order.
+        let total = self.chk.size_of(t);
+        self.emit(id, Op::Reserve, t, 0)?;
+        let mut f = n.b;
+        while f != NODE_NIL {
+            let init = self.mem.node(f);
+            let ft = self.ty(f);
+            let offset = self.res(f) & 0xffff;
+            if !supported(ft) {
+                return Err(self.error(f, UNSUPPORTED));
+            }
+            if offset + self.chk.size_of(ft) > total {
+                return Err(self.error(f, INVALID));
+            }
+            if init.e == NODE_NIL {
+                self.emit(f, Op::Load, ft, self.res(f) >> 16)?;
+            } else {
+                self.value(init.e, ft)?;
+            }
+            self.emit(f, Op::InitField, ft, total - offset)?;
+            f = init.link;
+        }
+        Ok(())
+    }
+
+    fn place(&mut self, id: u32) -> Result<()> {
+        let n = self.mem.node(id);
+        if self.depth >= 2 * PARSE_DEPTH_CAP || !supported(self.ty(id)) {
+            return Err(self.error(id, UNSUPPORTED));
+        }
+        self.depth += 1;
+        match n.kind {
+            N_NAME => {
+                self.emit(id, Op::Address, self.ty(id), self.res(id))?;
+            }
+            N_DOT | N_INDEX => self.project(id, n, true)?,
+            N_DEREF if ty_is_ref(self.ty(n.e)) => self.value(n.e, self.ty(n.e))?,
+            _ => return Err(self.error(id, UNSUPPORTED)),
+        }
+        self.depth -= 1;
+        Ok(())
+    }
+
+    fn project(&mut self, id: u32, n: Node, place: bool) -> Result<()> {
+        let base = self.ty(n.d);
+        let t = self.ty(id);
+        let deref = self.res(id) & RES_DEREF != 0;
+        if deref && !ty_is_ref(base) {
+            return Err(self.error(id, INVALID));
+        }
+        let container = if deref {
+            self.chk.rinfo(base).pointee
+        } else {
+            base
+        };
+        let address = place || deref;
+        if place && !deref {
+            self.place(n.d)?;
+        } else {
+            self.value(n.d, base)?;
+        }
+        if n.kind == N_DOT {
+            let off = self.res(id) & RES_OFF_MASK;
+            let size = self.width(container);
+            if !ty_is_struct(container) {
+                return Err(self.error(id, UNSUPPORTED));
+            }
+            if off as usize + self.width(t) > size || size > CAP_VSTACK {
+                return Err(self.error(id, INVALID));
+            }
+            let op = if address {
+                Op::Offset
+            } else {
+                Op::Project(size as u16)
+            };
+            self.emit(id, op, t, off)?;
+        } else {
+            if !ty_is_arr(container) {
+                return Err(self.error(id, UNSUPPORTED));
+            }
+            let a = self.chk.ainfo(container);
+            if a.elem != t || self.width(t) * a.len as usize != self.width(container) {
+                return Err(self.error(id, INVALID));
+            }
+            self.value(n.e, TY_USIZE)?;
+            self.emit(
+                id,
+                if address { Op::IndexAddress } else { Op::Index },
+                t,
+                a.len,
+            )?;
+        }
+        if deref && !place {
+            self.emit(id, Op::Read, t, 0)?;
+        }
+        Ok(())
+    }
+
+    fn match_expr(&mut self, id: u32, n: Node, t: u16) -> Result<()> {
+        use Op::*;
+        let base = self.height;
+        let subject = self.ty(n.d);
+        if !scalar(subject) {
+            return Err(self.error(n.d, UNSUPPORTED));
+        }
+        self.value(n.d, subject)?;
+        let mut arm = n.b;
+        let mut ends = NODE_NIL;
+        while arm != NODE_NIL {
+            let a = self.mem.node(arm);
+            let mut pat = a.b;
+            let mut hits = NODE_NIL;
+            while pat != NODE_NIL {
+                let p = self.mem.node(pat);
+                if p.kind == N_PAT_WILD {
+                    hits = self.emit(pat, Jump, TY_UNIT, hits)?;
+                } else {
+                    let k = self.res(pat) as usize;
+                    let bits = match p.kind {
+                        N_PAT_BOOL => p.x as u64,
+                        N_PAT_STR => k as u64,
+                        N_PAT_INT | N_PAT_BYTE | N_PAT_ENUM | N_PAT_CONST if k < self.chk.val_n => {
+                            self.chk.vals[k]
+                        }
+                        _ => return Err(self.error(pat, UNSUPPORTED)),
+                    };
+                    self.emit(pat, Dup, subject, 0)?;
+                    self.literal(pat, subject, bits)?;
+                    self.emit(pat, Binary(OP_EQ), subject, 0)?;
+                    hits = self.emit(pat, Branch(true), TY_BOOL, hits)?;
+                }
+                pat = p.link;
+            }
+            let miss = self.emit(arm, Jump, TY_UNIT, NODE_NIL)?;
+            self.patch(hits);
+            self.emit(arm, Pop, subject, 0)?;
+            self.value(a.e, t)?;
+            ends = self.emit(arm, Jump, TY_UNIT, ends)?;
+            self.patch(miss);
+            self.height = base + 1;
+            arm = a.link;
+        }
+        // Exhaustiveness was proved by the checker. Never fall into another
+        // function if an invalid external discriminant somehow reaches us.
+        self.emit(id, Unreachable, TY_UNIT, 0)?;
+        self.patch(ends);
+        self.height = base + self.width(t);
+        Ok(())
+    }
+
+    fn host_matches(&self, t: u16, h: HostTy) -> bool {
+        match h.kind {
+            HT_STRUCT if ty_is_struct(t) => {
+                let k = self.chk.sinfo(t).host;
+                k != 0 && self.api.structs.get(k as usize - 1).map(|s| s.name) == Some(h.sname)
+            }
+            HT_ARR if ty_is_arr(t) => {
+                let a = self.chk.ainfo(t);
+                scalar(h.elem) && a.elem == h.elem && a.len == h.len
+            }
+            _ => t == h.kind && (scalar(t) || t == TY_UNIT),
+        }
+    }
+
     fn call(&mut self, id: u32, n: Node, ret: u16, r: u32) -> Result<()> {
         let mut arg = n.b;
+        let base = self.height;
         if r & RES_HOST != 0 {
             let index = (r & RES_MASK) as usize;
             let h = self
@@ -333,32 +674,72 @@ impl Compiler<'_, '_> {
                 .fns
                 .get(index)
                 .ok_or_else(|| self.error(id, INVALID))?;
-            if index > u16::MAX as usize || h.params.len() != n.c as usize || h.ret.kind != ret {
+            if index > u16::MAX as usize
+                || h.params.len() != n.c as usize
+                || !self.host_matches(ret, h.ret)
+            {
                 return Err(self.error(id, INVALID));
+            }
+            if self.width(ret) > HOST_RET_MAX {
+                return Err(self.error(id, UNSUPPORTED));
             }
             for param in h.params {
-                if !scalar(param.kind) {
-                    return Err(self.error(id, UNSUPPORTED));
+                let at = self.ty(arg);
+                if !self.host_matches(at, *param) {
+                    return Err(self.error(id, INVALID));
                 }
-                self.value(arg, param.kind)?;
+                self.value(arg, at)?;
                 arg = self.mem.node(arg).link;
             }
-            self.emit(id, Op::Host(n.c as u16), ret, index as u32)?;
+            self.emit(id, Op::Host((self.height - base) as u16), ret, index as u32)?;
+            if aggregate(ret) {
+                self.layout(id, ret, 0)?;
+            }
         } else {
-            if r as usize >= self.chk.fn_n {
+            let index = (r & RES_MFN_MASK) as usize;
+            let method = n.kind == N_METHOD;
+            if index >= self.chk.fn_n {
                 return Err(self.error(id, INVALID));
             }
-            let f = self.chk.fns[r as usize];
-            if f.param_n != n.c || f.ret != ret {
+            let f = self.chk.fns[index];
+            if f.param_n != n.c + method as u32 || f.ret != ret {
                 return Err(self.error(id, INVALID));
             }
             let mut p = f.first_param;
+            let mut slots = 0;
+            if method {
+                let pt = self.ty(p);
+                let recv = self.ty(n.d);
+                if r & RES_MPLACE != 0 {
+                    if !ty_is_ref(pt) || self.chk.rinfo(pt).pointee != recv {
+                        return Err(self.error(id, INVALID));
+                    }
+                    self.place(n.d)?;
+                } else {
+                    if pt != recv
+                        && !(ty_is_ref(pt)
+                            && ty_is_ref(recv)
+                            && self.chk.rinfo(pt).pointee == self.chk.rinfo(recv).pointee
+                            && self.chk.rinfo(pt).mutable == 0)
+                    {
+                        return Err(self.error(id, INVALID));
+                    }
+                    self.value(n.d, recv)?;
+                }
+                slots += self.width(pt);
+                p = self.mem.node(p).link;
+            }
             while p != NODE_NIL {
-                self.value(arg, self.ty(p))?;
+                let pt = self.ty(p);
+                self.value(arg, pt)?;
+                slots += self.width(pt);
                 arg = self.mem.node(arg).link;
                 p = self.mem.node(p).link;
             }
-            self.emit(id, Op::Call(n.c as u16), ret, r)?;
+            if self.height != base + slots || slots > f.frame as usize {
+                return Err(self.error(id, INVALID));
+            }
+            self.emit(id, Op::Call(slots as u16), ret, index as u32)?;
         }
         if arg != NODE_NIL {
             return Err(self.error(id, INVALID));
@@ -372,7 +753,7 @@ impl Compiler<'_, '_> {
             N_LET if n.x & FLAG_TUPLE == 0 => {
                 let ty = self.ty(n.e);
                 self.value(n.e, ty)?;
-                if scalar(ty) {
+                if self.width(ty) != 0 {
                     self.declare(id, ty)?;
                     self.emit(id, Op::Store(0), ty, self.res(id))?;
                 }
@@ -380,7 +761,7 @@ impl Compiler<'_, '_> {
             N_EXPR_STMT => {
                 let ty = self.ty(n.e);
                 self.value(n.e, ty)?;
-                if width(ty) != 0 {
+                if self.width(ty) != 0 {
                     self.emit(id, Op::Pop, ty, 0)?;
                 }
             }
@@ -454,11 +835,18 @@ fn valid_edges(code: &[Instruction], start: usize, pc: usize) -> bool {
     };
     let after = rest + push;
     let valid = |target: usize| {
-        target >= start && target < code.len() && code[target].height as usize == after
+        target >= start
+            && target < code.len()
+            && !matches!(code[target].op, Op::Slot)
+            && code[target].height as usize == after
     };
-    after <= CAP_VSTACK
+    let next = pc + 1 + ins.descriptors();
+    !matches!(ins.op, Op::Slot)
+        && next <= code.len()
+        && code[pc + 1..next].iter().all(|i| matches!(i.op, Op::Slot))
+        && after <= CAP_VSTACK
         && (!matches!(ins.op, Op::Jump | Op::Branch(_)) || valid(ins.arg as usize))
-        && (matches!(ins.op, Op::Jump | Op::Return) || valid(pc + 1))
+        && (matches!(ins.op, Op::Jump | Op::Return | Op::Unreachable) || valid(next))
 }
 
 #[cfg(test)]

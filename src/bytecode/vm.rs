@@ -38,7 +38,7 @@ pub struct Vm<'a> {
     pending: bool,
     host: u16,
     argc: usize,
-    reply: u16,
+    reply_slots: usize,
     result_size: usize,
     fuel: u64,
     pub trap: Diag,
@@ -56,7 +56,7 @@ impl<'a> Vm<'a> {
             pending: false,
             host: 0,
             argc: 0,
-            reply: TY_UNIT,
+            reply_slots: 0,
             result_size: 0,
             fuel: 0,
             trap: DIAG_NONE,
@@ -77,18 +77,17 @@ impl<'a> Vm<'a> {
             Some((
                 self.host,
                 &self.buf.values[self.sp - self.argc..self.sp],
-                width(self.reply),
+                self.reply_slots,
             ))
         } else {
             None
         }
     }
 
-    fn fail(&mut self, code: u16, node: u32) -> u16 {
-        let n = self.program.mem.node(node);
+    fn fail(&mut self, code: u16, span: Span) -> u16 {
         self.trap = Diag {
             code,
-            span: Span { lo: n.lo, hi: n.hi },
+            span,
             a: 0,
             b: 0,
         };
@@ -109,70 +108,83 @@ impl<'a> Vm<'a> {
         self.trap = DIAG_NONE;
         self.trap_msg = NODE_NIL;
         let prog = self.program;
-        if fi >= prog.chk.fn_n {
-            return self.fail(E_T_NO_ENTRY, NODE_NIL);
+        if fi >= prog.functions {
+            return self.fail(E_T_NO_ENTRY, SPAN_NONE);
         }
-        let f = prog.chk.fns[fi];
-        if args.len() != f.param_n as usize {
-            return self.fail(E_T_HOST, f.node);
+        let entry = prog.entries[fi];
+        let pc = entry.pc as usize;
+        if args.len() != entry.args as usize {
+            return self.fail(E_T_HOST, prog.code[pc].span);
         }
-        let mut p = f.first_param;
-        for &v in args {
-            if !self.valid(v, prog.chk.ty[p as usize]) {
-                return self.fail(E_T_HOST, p);
+        for (&v, &slot) in args.iter().zip(&prog.code[pc - args.len()..pc]) {
+            if !self.valid(v, slot) {
+                return self.fail(E_T_HOST, slot.span);
             }
-            p = prog.mem.node(p).link;
         }
-        let end = f.frame as usize;
+        let end = entry.frame as usize;
         self.buf.locals[..args.len()].copy_from_slice(args);
         self.buf.locals[args.len()..end].fill(0);
         self.frame.end = end;
-        self.frame.pc = prog.entries[fi] as usize;
+        self.frame.pc = pc;
         self.run()
     }
 
-    fn valid(&self, v: u64, ty: u16) -> bool {
-        match ty {
+    fn valid(&self, v: u64, slot: Instruction) -> bool {
+        match slot.ty {
             TY_BOOL => v <= 1,
-            TY_STR => v < self.program.chk.str_n as u64,
+            TY_STR => v < self.program.strings as u64,
             TY_F32 => v <= u32::MAX as u64,
             TY_F64 => true,
-            _ => mask_to(v, ty) == v,
+            t if ty_is_enum(t) => v < slot.arg as u64,
+            t if ty_is_int(t) => mask_to(v, t) == v,
+            // References must originate inside this VM, never in the host.
+            _ => false,
         }
     }
 
     pub fn resume(&mut self, ret: &[u64]) -> u16 {
         if !self.pending {
-            return self.fail(E_T_HOST, NODE_NIL);
+            return self.fail(E_T_HOST, SPAN_NONE);
         }
-        let node = self.program.code[self.frame.pc - 1].node;
-        if ret.len() != width(self.reply) || (!ret.is_empty() && !self.valid(ret[0], self.reply)) {
-            return self.fail(E_T_HOST, node);
+        let pc = self.frame.pc;
+        let ins = self.program.code[pc - 1];
+        if ret.len() != self.reply_slots {
+            return self.fail(E_T_HOST, ins.span);
+        }
+        let descriptors = ins.descriptors();
+        if descriptors != 0 {
+            for (&v, &slot) in ret.iter().zip(&self.program.code[pc..pc + descriptors]) {
+                if !self.valid(v, slot) {
+                    return self.fail(E_T_HOST, ins.span);
+                }
+            }
+        } else if !ret.is_empty() && !self.valid(ret[0], ins) {
+            return self.fail(E_T_HOST, ins.span);
         }
         self.pending = false;
+        self.frame.pc += descriptors;
         self.sp -= self.argc;
-        if !ret.is_empty() {
-            if self.sp == CAP_VSTACK {
-                return self.fail(E_T_STACK, node);
-            }
-            self.buf.values[self.sp] = ret[0];
-            self.sp += 1;
+        let end = self.sp + ret.len();
+        if end > CAP_VSTACK {
+            return self.fail(E_T_STACK, ins.span);
         }
+        self.buf.values[self.sp..end].copy_from_slice(ret);
+        self.sp = end;
         self.run()
     }
 
     /// Pump the same Platform interface as the tree interpreter.
     pub fn call(&mut self, fi: usize, args: &[u64], fuel: u64, host: &mut dyn Platform) -> SrErr {
-        if fi >= self.program.chk.fn_n {
+        if fi >= self.program.functions {
             self.start(fi, args, fuel);
             return SR_E_LINK;
         }
         let mut status = self.start(fi, args, fuel);
         while let Some((id, args, n)) = self.request() {
-            let mut ret = [0u64; 1];
+            let mut ret = [0u64; crate::HOST_RET_MAX];
             let err = host.host_call(id, args, &mut ret[..n]);
             if err != SR_OK {
-                self.fail(E_T_HOST, self.program.code[self.frame.pc - 1].node);
+                self.fail(E_T_HOST, self.program.code[self.frame.pc - 1].span);
                 return err;
             }
             status = self.resume(&ret[..n]);
@@ -190,7 +202,7 @@ impl<'a> Vm<'a> {
         loop {
             let ins = program.code[self.frame.pc];
             if self.fuel == 0 {
-                return self.fail(E_T_FUEL, ins.node);
+                return self.fail(E_T_FUEL, ins.span);
             }
             self.fuel -= 1;
             self.frame.pc += 1;
@@ -202,29 +214,120 @@ impl<'a> Vm<'a> {
             let mut err = CeErr { any: false };
             let v = &mut self.buf.values;
             match ins.op {
-                Small | Literal | Constant | Load | Dup => {
-                    if self.sp == CAP_VSTACK {
-                        return self.fail(E_T_STACK, ins.node);
-                    }
-                    v[self.sp] = match ins.op {
-                        Small => ins.arg as u64,
-                        Literal => program.chk.vals[arg],
-                        Constant => program.chk.consts[arg].bits,
-                        Load => self.buf.locals[self.frame.fp + arg],
-                        _ => v[self.sp - 1],
-                    };
-                    self.sp += 1;
-                }
-                Pop => self.sp -= 1,
-                Store(op) => {
-                    self.sp -= 1;
-                    let dest = &mut self.buf.locals[self.frame.fp + arg];
-                    *dest = if op == 0 {
-                        v[self.sp]
+                Small | Load | Dup | Address => {
+                    let count = if matches!(ins.op, Load) {
+                        ins.extra as usize
                     } else {
-                        ce_bin(op, *dest, v[self.sp], ty, &mut err)
+                        1
                     };
+                    if self.sp + count > CAP_VSTACK {
+                        return self.fail(E_T_STACK, ins.span);
+                    }
+                    let local = self.frame.fp + arg;
+                    if count == 1 {
+                        v[self.sp] = match ins.op {
+                            Small => ins.arg as u64 | (ins.extra as u64) << 32,
+                            Load => self.buf.locals[local],
+                            Address => local as u64,
+                            _ => v[self.sp - 1],
+                        };
+                    } else {
+                        v[self.sp..self.sp + count]
+                            .copy_from_slice(&self.buf.locals[local..local + count]);
+                    }
+                    self.sp += count;
                 }
+                Pop => self.sp -= ins.extra as usize,
+                Store(op) | Write(op) => {
+                    let count = ins.extra as usize;
+                    let dest = if matches!(ins.op, Write(_)) {
+                        self.sp -= 1;
+                        let addr = v[self.sp];
+                        if addr > self.frame.end as u64 || addr as usize + count > self.frame.end {
+                            return self.fail(E_T_INTERNAL, ins.span);
+                        }
+                        addr as usize
+                    } else {
+                        self.frame.fp + arg
+                    };
+                    self.sp -= count;
+                    if count == 1 {
+                        let d = &mut self.buf.locals[dest];
+                        *d = if op == 0 {
+                            v[self.sp]
+                        } else {
+                            ce_bin(op, *d, v[self.sp], ty, &mut err)
+                        };
+                    } else {
+                        self.buf.locals[dest..dest + count]
+                            .copy_from_slice(&v[self.sp..self.sp + count]);
+                    }
+                }
+                Reserve => {
+                    let end = self.sp + ins.extra as usize;
+                    if end > CAP_VSTACK {
+                        return self.fail(E_T_STACK, ins.span);
+                    }
+                    v[self.sp..end].fill(0);
+                    self.sp = end;
+                }
+                InitField => {
+                    let old = self.sp;
+                    self.sp -= ins.extra as usize;
+                    v.copy_within(self.sp..old, self.sp - arg);
+                }
+                Repeat => {
+                    let base = self.sp - arg;
+                    let end = base + ins.extra as usize;
+                    if end > CAP_VSTACK {
+                        return self.fail(E_T_STACK, ins.span);
+                    }
+                    if arg != 0 {
+                        for start in (self.sp..end).step_by(arg) {
+                            v.copy_within(base..base + arg, start);
+                        }
+                    }
+                    self.sp = end;
+                }
+                Project(base_width) => {
+                    let base = self.sp - base_width as usize;
+                    let count = ins.extra as usize;
+                    v.copy_within(base + arg..base + arg + count, base);
+                    self.sp = base + count;
+                }
+                Index | IndexAddress => {
+                    self.sp -= 1;
+                    let idx = v[self.sp];
+                    if idx >= arg as u64 {
+                        return self.fail(E_T_OOB, ins.span);
+                    }
+                    let size = ins.extra as usize;
+                    let offset = idx as usize * size;
+                    if matches!(ins.op, IndexAddress) {
+                        v[self.sp - 1] += offset as u64;
+                    } else {
+                        let base = self.sp - arg * size;
+                        v.copy_within(base + offset..base + offset + size, base);
+                        self.sp = base + size;
+                    }
+                }
+                Offset => v[self.sp - 1] += ins.arg as u64,
+                Read => {
+                    self.sp -= 1;
+                    let start = v[self.sp];
+                    let count = ins.extra as usize;
+                    if start > self.frame.end as u64 || start as usize + count > self.frame.end {
+                        return self.fail(E_T_INTERNAL, ins.span);
+                    }
+                    if self.sp + count > CAP_VSTACK {
+                        return self.fail(E_T_STACK, ins.span);
+                    }
+                    let start = start as usize;
+                    v[self.sp..self.sp + count]
+                        .copy_from_slice(&self.buf.locals[start..start + count]);
+                    self.sp += count;
+                }
+                Unreachable | Slot => return self.fail(E_T_INTERNAL, ins.span),
                 Unary(op) => {
                     let top = &mut v[self.sp - 1];
                     *top = un_op(op, *top, ty, &mut err);
@@ -260,21 +363,21 @@ impl<'a> Vm<'a> {
                     self.sp -= 1;
                     if v[self.sp] == 0 {
                         self.trap_msg = ins.arg;
-                        return self.fail(E_T_ASSERT, ins.node);
+                        return self.fail(E_T_ASSERT, ins.span);
                     }
                 }
                 Host(argc) => {
                     self.pending = true;
                     self.host = ins.arg as u16;
                     self.argc = argc as usize;
-                    self.reply = ty;
+                    self.reply_slots = ins.extra as usize;
                     return RAN_HOST;
                 }
                 Call(argc) => {
                     let fp = self.frame.end;
-                    let end = fp + program.chk.fns[arg].frame as usize;
+                    let end = fp + program.entries[arg].frame as usize;
                     if self.depth == CALL_DEPTH_MAX || end > CAP_FRAME_MEM {
-                        return self.fail(E_T_STACK, ins.node);
+                        return self.fail(E_T_STACK, ins.span);
                     }
                     self.buf.calls[self.depth] = self.frame;
                     self.depth += 1;
@@ -283,16 +386,18 @@ impl<'a> Vm<'a> {
                     self.buf.locals[fp + argc as usize..end].fill(0);
                     self.sp = base;
                     self.frame = Frame {
-                        pc: program.entries[arg] as usize,
+                        pc: program.entries[arg].pc as usize,
                         fp,
                         base,
                         end,
                     };
                 }
                 Return => {
-                    let slots = width(ty);
-                    if slots != 0 {
+                    let slots = ins.extra as usize;
+                    if slots == 1 {
                         v[self.frame.base] = v[self.sp - 1];
+                    } else if slots > 1 {
+                        v.copy_within(self.sp - slots..self.sp, self.frame.base);
                     }
                     self.sp = self.frame.base + slots;
                     if self.depth == 0 {
@@ -304,7 +409,7 @@ impl<'a> Vm<'a> {
                 }
             }
             if err.any {
-                return self.fail(E_T_ARITH, ins.node);
+                return self.fail(E_T_ARITH, ins.span);
             }
         }
     }

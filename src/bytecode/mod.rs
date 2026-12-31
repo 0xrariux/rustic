@@ -1,7 +1,5 @@
-//! In-process, verified scalar bytecode. The instruction slice is writable
-//! only during compilation. There is deliberately no deserialiser.
-//! Compile once with the same HostDef as check_source, then bind independent
-//! caller-owned stacks to the resulting Program.
+//! Verified in-process bytecode. Only compilation borrows Mem, Chk and the
+//! host signatures. Code and VM stacks live in separate caller-owned buffers.
 use crate::ast::*;
 use crate::check::*;
 use crate::diag::*;
@@ -15,8 +13,6 @@ pub use vm::{Stacks, Vm, STACKS_INIT};
 #[derive(Clone, Copy)]
 enum Op {
     Small,
-    Literal,
-    Constant,
     Load,
     Store(u16),
     Pop,
@@ -31,50 +27,83 @@ enum Op {
     Host(u16),
     Return,
     Assert,
+    // Address values are indices into the VM's locals buffer.
+    Address,
+    Offset,
+    IndexAddress,
+    Read,
+    Write(u16),
+    Project(u16),
+    Index,
+    Reserve,
+    InitField,
+    Repeat,
+    Unreachable,
+    // Non-executable type descriptors for external arguments and host replies.
+    Slot,
 }
 
-/// Caller-provided code storage. Node indices are source maps, not operands.
+/// Fixed-size code storage, including source spans and boundary type descriptors.
 #[derive(Clone, Copy)]
 pub struct Instruction {
     op: Op,
     ty: u16,
     height: u16,
     arg: u32,
-    node: u32,
+    // Upper immediate bits for Small, flattened slot count otherwise.
+    extra: u32,
+    span: Span,
 }
+
 pub const EMPTY: Instruction = Instruction {
     op: Op::Return,
     ty: TY_UNIT,
     height: 0,
     arg: 0,
-    node: NODE_NIL,
+    extra: 0,
+    span: SPAN_NONE,
 };
-
-fn width(t: u16) -> usize {
-    usize::from(t != TY_UNIT && t != TY_NEVER)
-}
 
 fn scalar(t: u16) -> bool {
     (ty_is_int(t) && t != TY_INTLIT && !ty_is_128(t))
         || ty_is_float(t)
         || t == TY_BOOL
         || t == TY_STR
+        || ty_is_enum(t)
+}
+
+fn aggregate(t: u16) -> bool {
+    ty_is_struct(t) || ty_is_arr(t)
 }
 
 impl Instruction {
-    // All supported non-unit values occupy exactly one slot.
     fn effect(self) -> (usize, usize) {
         use Op::*;
+        let n = self.extra as usize;
         match self.op {
-            Small | Literal | Constant | Load => (0, 1),
-            Store(_) | Pop | Assert | Branch(_) => (1, 0),
+            Small | Address => (0, 1),
+            Load | Reserve => (0, n),
+            Store(_) | Pop | InitField | Return => (n, 0),
+            Assert | Branch(_) => (1, 0),
             Dup => (1, 2),
-            Binary(_) => (2, 1),
-            Unary(_) | Cast(_) => (1, 1),
+            Binary(_) | IndexAddress => (2, 1),
+            Unary(_) | Cast(_) | Offset => (1, 1),
             Primitive(_) => (1 + self.arg as usize, 1),
-            Jump => (0, 0),
-            Call(argc) | Host(argc) => (argc as usize, width(self.ty)),
-            Return => (width(self.ty), 0),
+            Jump | Unreachable | Slot => (0, 0),
+            Call(argc) | Host(argc) => (argc as usize, n),
+            Read => (1, n),
+            Write(_) => (n + 1, 0),
+            Project(base) => (base as usize, n),
+            Index => (self.arg as usize * n + 1, n),
+            Repeat => (self.arg as usize, n),
+        }
+    }
+
+    fn descriptors(self) -> usize {
+        if matches!(self.op, Op::Host(_)) && aggregate(self.ty) {
+            self.extra as usize
+        } else {
+            0
         }
     }
 }
@@ -86,21 +115,55 @@ pub struct CompileError {
     pub reason: &'static str,
 }
 
+#[derive(Clone, Copy, Default)]
+struct Entry {
+    pc: u32,
+    frame: u16,
+    args: u16,
+}
+
+/// An immutable program. Only the instruction buffer must outlive this value.
+/// Resolve public entry indices with fn_find_name before recycling the checker.
 pub struct Program<'a> {
-    mem: &'a Mem,
-    chk: &'a Chk,
     code: &'a [Instruction],
-    entries: [u32; CAP_FNS],
+    entries: [Entry; CAP_FNS],
+    functions: usize,
+    strings: usize,
+    descriptors: usize,
 }
 
 impl Program<'_> {
+    /// Number of executable instructions, excluding ABI descriptors.
     pub fn len(&self) -> usize {
-        self.code.len()
+        self.code.len() - self.descriptors
     }
     pub fn is_empty(&self) -> bool {
         self.code.is_empty()
     }
+    /// Total bytes used in the code buffer, including ABI descriptors.
     pub fn code_bytes(&self) -> usize {
         core::mem::size_of_val(self.code)
+    }
+}
+
+/// Optional copy of the active string table for hosts that resolve string IDs
+/// after releasing the compiler. The bytecode itself only compares IDs.
+pub struct Strings<'a> {
+    entries: &'a [StrEntry],
+    bytes: &'a [u8],
+}
+
+impl<'a> Strings<'a> {
+    pub fn copy_from(chk: &Chk, entries: &'a mut [StrEntry], bytes: &'a mut [u8]) -> Option<Self> {
+        let entries = entries.get_mut(..chk.str_n)?;
+        let bytes = bytes.get_mut(..chk.pool_n)?;
+        entries.copy_from_slice(&chk.strs[..chk.str_n]);
+        bytes.copy_from_slice(&chk.str_pool[..chk.pool_n]);
+        Some(Self { entries, bytes })
+    }
+    pub fn str_bytes(&self, id: u32) -> Option<&[u8]> {
+        let s = self.entries.get(id as usize)?;
+        self.bytes
+            .get(s.off as usize..s.off as usize + s.len as usize)
     }
 }

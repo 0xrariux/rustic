@@ -5,8 +5,8 @@ use std::fmt::Write;
 fn dynamic_operands_and_traps() {
     let mut source = String::new();
     let mut cases = Vec::new();
-    let max = i128::MAX as u128;
-    let min = i128::MIN as u128;
+    const MAX: u128 = i128::MAX as u128;
+    const MIN: u128 = i128::MIN as u128;
     for signed in [false, true] {
         let kind = if signed { "i128" } else { "u128" };
         let name = if signed { "signed" } else { "unsigned" };
@@ -35,7 +35,7 @@ fn dynamic_operands_and_traps() {
                 5 | 6 | 16..=18 => &[
                     (1, 0),
                     (3, 63),
-                    (min, 64),
+                    (MIN, 64),
                     (1, 127),
                     (1, 128),
                     (1, 1 << 64),
@@ -45,10 +45,10 @@ fn dynamic_operands_and_traps() {
                     (0, 0),
                     (u64::MAX as u128, 1),
                     (1 << 64, 7),
-                    (max, 1),
-                    (min, u128::MAX),
-                    (u128::MAX, min),
-                    (min, 2),
+                    (MAX, 1),
+                    (MIN, u128::MAX),
+                    (u128::MAX, MIN),
+                    (MIN, 2),
                     (u128::MAX, 1),
                     (u128::MAX, 0),
                 ],
@@ -58,6 +58,7 @@ fn dynamic_operands_and_traps() {
             }
         }
     }
+    assert_eq!(cases.len(), 340);
     let (m, c) = checked(&source, &API);
     let mut code = vec![EMPTY; code_capacity(&m, &c)];
     let program = compile(&m, &c, &API, &mut code).unwrap();

@@ -1,143 +1,74 @@
 # Rustic
 
-Local fork of [Subrust](https://github.com/orbitalhigh/subrust) at `aa6e7e48142e7f5c3e3bf30d65a0a89eb05b89d0`. The package and CLI are named `rustic-script`, the crate `rustic_script`.
+Rustic interprète un sous-ensemble de Rust 2021 dans des scripts `.rs`. Ce dépôt local reprend [Subrust](https://github.com/orbitalhigh/subrust) avec son historique à partir de `aa6e7e48142e7f5c3e3bf30d65a0a89eb05b89d0`. Subrust a été développé en partie pour le premier numéro d’[Orbital High](https://orbitalhigh.com).
 
-A tiny, dependency-free interpreter for a strict subset of Rust — every accepted program is valid Rust and behaves identically under rustc.
+Le paquet et le binaire s’appellent `rustic-script`, la bibliothèque `rustic_script`. Le manifeste interdit la publication. Rustic apporte les contrôles de déclarations et d’emprunts, les littéraux terminés par un point, `Self`, les fonctions associées, les opérateurs sur références partagées et `f32`. Les [résultats du jalon 1](docs/validation.md) et les [mesures](docs/benchmarks.md) délimitent la compatibilité observée avec Rust.
 
-*Built in part in preparation for the first issue of [Orbital High](https://orbitalhigh.com), a digital magazine.*
+## Installation locale
 
-Every program subrust accepts is **valid Rust that behaves identically under
-`rustc`** — two laws the test suite enforces differentially:
+Depuis la racine, avec Rust 1.74 ou ultérieur, utiliser les commandes suivantes.
 
-- **L1** — accepted source compiles under `rustc`.
-- **L2** — it produces the same result under `rustc` (debug-profile semantics:
-  arithmetic overflow, bounds, and division traps).
+```sh
+cargo build --release
+cargo install --path .
+rustic-script check examples/demo.rs
+rustic-script run examples/demo.rs
+rustc --edition=2021 -C overflow-checks=yes examples/demo.rs -o target/demo
+target/demo
+```
 
-subrust is `#![no_std]`, no-alloc, `#![forbid(unsafe_code)]`, and has **zero
-dependencies**. It is built for embedding user-editable control scripts in
-sandboxed, deterministic, air-gapped systems.
+L’exemple vérifie que le déplacement de `Point` donne 42. Il se termine silencieusement avec le code 0. Une erreur de script donne le code 1, une erreur d’utilisation le code 2. Le binaire construit suffit sur la machine cible. La vérification et l’exécution n’appellent aucun compilateur.
 
-## Applications
+| Commande depuis le dépôt | Effet |
+| --- | --- |
+| `cargo run -- lex fichier.rs` | Lister les jetons et leurs positions |
+| `cargo run -- ast fichier.rs` | Afficher l’arbre syntaxique |
+| `cargo run -- check fichier.rs [none\|test\|hvac\|boot]` | Vérifier les types et les emprunts, sans exécuter |
+| `cargo run -- run fichier.rs` | Appeler `main()` avec les fonctions `print_*` |
+| `cargo run --release -- bench tests/data/hvac.rs hvac 20000` | Appeler `tick` avec des capteurs simulés |
+| `cargo run --release -- emit tests/seed/recurse.rs boot > target/recurse.img` | Produire une image pour `sr1i` |
 
-Because the same source is *both* an interpretable script and a native Rust
-program, subrust fits wherever you want editable logic without giving up
-compiled behavior or safety:
+## Intégration
 
-- **Edit-time interpretation, release-time compilation.** Iterate on a running
-  device — hot-reload a script and see the change immediately through the
-  interpreter — then compile the *identical, unchanged* source with `rustc` for
-  release: same result (L1/L2), native speed, and no interpreter in the shipped
-  binary.
-- **Safely running user-supplied scripts.** The machine is sandboxed: no ambient
-  clock, RNG, filesystem, or network; every effect goes through host functions
-  the embedder registers; and fuel, call-depth, and memory caps bound every run.
-  Untrusted logic can only do what you hand it, and always terminates.
-- **Embedded / microcontrollers.** `no_std`, no-alloc, `forbid(unsafe)`, and
-  zero dependencies mean the whole interpreter fits alongside firmware — a
-  field-editable control script runs on the device itself within a fixed, known
-  memory budget.
-- **Kernel and bare-metal.** For the same reason (no heap, no std, no unsafe) the
-  library can run in kernel space or other constrained environments where `alloc`
-  is unavailable — user-editable policy where a general-purpose scripting runtime
-  could never go.
-
-## Use as a library
+La bibliothèque conserve `#![no_std]`, `#![forbid(unsafe_code)]`, des tableaux de taille fixe et zéro dépendance. L’hôte fournit les espaces de travail. `Mem` contient les jetons, les nœuds et les diagnostics. `Chk` contient les types, les résolutions et les valeurs. L’hôte peut choisir de les placer sur le tas comme dans le CLI. Prévoir une pile suffisante pour leur initialisation en debug.
 
 ```rust
-use rustic_script::{CHK_INIT, MEM_INIT};
-use rustic_script::apis::TEST_API;
+use rustic_script::{check_source, CHK_INIT, MEM_INIT, EMPTY_API};
 
-let src = "fn main() { print_u64(2 + 2); }";
 let mut mem = Box::new(MEM_INIT);
 let mut chk = Box::new(CHK_INIT);
-assert!(rustic_script::check_source(src, &mut mem, &mut chk, &TEST_API));
+assert!(check_source("fn main() {}", &mut mem, &mut chk, &EMPTY_API));
 ```
 
-A program is loaded with `check_source` (lex + parse + type-check against a host
-API), then run through the resumable machine (`rustic_script::call`), which suspends on
-every host call so the embedder stays in control of all effects. Values cross the
-boundary as untagged `u64` slots; there is no ambient clock, RNG, filesystem, or
-network.
+Après vérification, `call` pilote `machine::start` et `machine::resume`. L’exécution se suspend aux appels externes. Le trait `Platform` fournit les effets autorisés et `HostDef` leurs signatures. Un emplacement contient un `u64`. Un `f32` utilise ses 32 bits de poids faible, un `f64` les 64 bits, un entier de 128 bits deux emplacements. Les chaînes passent par un identifiant dans `Chk`. Les entrées de l’hôte doivent respecter cette convention et la signature vérifiée.
 
-## Command-line tool
+## Dialecte et limites
 
-```
-cargo install --path .
-rustic-script check  file.rs [api]   # type-check against a host API (none|test|hvac)
-rustic-script run    file.rs         # run main() with print_* host functions
-rustic-script lex    file.rs         # dump tokens
-rustic-script ast    file.rs         # dump the parsed tree
-rustic-script emit   file.rs boot    # serialize a checked program to a portable image
-```
+- Le corpus couvre les types entiers, booléens et flottants, les déclarations, constantes, fonctions, conditions, boucles, tableaux, tranches, tuples, structures, méthodes, énumérations sans données, `match` et `assert!`. Les structures avec champs et les énumérations doivent dériver `Clone` et `Copy`. Les structures vides peuvent omettre ces dérivations. Le moteur ne modélise pas les déplacements des valeurs non `Copy`.
+- Les identifiants sont ASCII. L’inférence se fait en un passage avec résolution différée des littéraux numériques. Les contextes complexes peuvent nécessiter une annotation. Sans contrainte, les flottants utilisent `f64`. Le parseur accepte au plus 64 octets significatifs par littéral décimal, hors suffixe et séparateurs. Les dépassements entiers sont contrôlés, y compris en release.
+- Le contrôle d’emprunts compare les emplacements résolus et leurs projections. Les arguments restent actifs pendant l’appel. Les emprunts locaux utilisent la dernière utilisation textuelle avec prolongation prudente dans une boucle. Les champs disjoints sont distingués. Une indexation emprunte le conteneur entier. Les réaffectations de références et certaines jonctions de branches sont refusées. Ce contrôle ne modélise ni tous les déplacements, ni les durées de vie générales de Rust. Les retours déjà gérés se limitent aux emprunts dont on peut retracer la provenance et à certaines tranches statiques. Les origines ambiguës sont rejetées.
+- Les traits utilisateur, génériques, fermetures, allocations du script, `async` et `unsafe` restent hors dialecte. La comparaison avec `rustc` porte sur le corpus exécuté. Elle ne constitue pas une garantie pour toute source acceptée.
+- Les limites de `src/lib.rs` comprennent 65 536 jetons, 32 768 nœuds, 1 024 emplacements par cadre et 64 appels imbriqués. Le contrôle des emprunts conserve au plus 512 prêts actifs ou locaux d’une portée. Le budget AST compte une unité par transition de la pile de contrôle. Les feuilles évaluées immédiatement n’ajoutent pas de transition.
+- Le profil par défaut `profile-host` définit les capacités. Les désactiver avec `--no-default-features` laisse les constantes absentes, comme en amont. Cette configuration est distincte de `no_std`.
 
-## The example: a house HVAC controller
+## Validation et auto-hébergement
 
-`tests/data/hvac.rs` is a self-contained, user-editable control script — an HVAC
-thermostat whose operating mode is an `enum`, so the exhaustive `match` the
-checker enforces surfaces every site that must change when a mode is added. A
-stale or missing sensor reading (`Sensor.known`) holds the system safely idle.
-
-## Language: three nested subsets
-
-subrust is a tower of subsets, each strictly inside the one above, and every rung
-is valid Rust:
-
-```
-SR-seed  ⊂  SR-intermediate  ⊂  subrust  ⊂  Rust
+```sh
+cargo check --lib
+cargo test --workspace
+cargo test --workspace --release
+cargo test fuzz_soak -- --ignored
+cargo tree --edges normal,build,dev
+sh self/regenerate.sh
+git diff --exit-code -- self
+sh scripts/check-host-bootstrap.sh
+git diff --check
 ```
 
-**SR-seed** — the minimal rung. `u64`/`bool` values; arithmetic, comparison, and
-bitwise operators; `if` / `while` / `loop` / `break` / `continue`; functions,
-`const`s, and recursion; and host calls. No structs, arrays, strings, or enums
-(sum types are hand-encoded). This is the language the seed-built interpreter runs.
+Les tests différentiels compilent les extraits avec Rust 2021 et les contrôles de débordement. Le script de vérification des images exige Python 3, un compilateur C LP64 et Rust. Il compile `sr0i` avec le compilateur C de l’hôte dans une arborescence privée sous `target/`. Les libellés historiques des scripts internes évoquent la graine même dans ce mode.
 
-**SR-intermediate** adds everything needed to *write a type-checker* in it: `Copy`
-structs and fixed arrays, `&str` and `&[u8]` with byte indexing, `&`/`&mut`
-reference and slice parameters, every integer width (`i8`…`u128`, `usize`),
-`T::MAX`/`T::MIN`, named-`const` `match` patterns, `.len()`/`.as_bytes()`, and the
-value-model bit builtins (`f64::from_bits`/`.to_bits`, `.wrapping_*`,
-`.saturating_*`, `.is_nan`). subrust's own front-end is written entirely here.
+Pour reconstruire depuis la graine, utiliser `sh subrust-boot/bootstrap-all.sh` sur Linux x86-64 avec les outils GNU, `bc`, Python 3, Rust et un compilateur C. La chaîne AMD64 construit `sr0i`, qui peut exécuter `sr1i` sur une image. Le binaire complet reste construit par Rust. Voir [REPLAY.md](subrust-boot/REPLAY.md) pour les outils d’origine. Les programmes adaptés de `self/` emploient des capacités miniatures. Le vérificateur de graine refuse les programmes avec emprunts, les littéraux flottants et le type `f32`. Le format d’image ne fournit pas d’opérations `f32`.
 
-**subrust** — the full user-facing language. Everything above, plus `f64`
-arithmetic, tuples, inherent `impl` methods, slice indexing and sub-slicing,
-`match` with or-patterns, **field-less `enum`s with exhaustive `match`**, and
-**`assert!(cond, "msg")`**. Deliberately excluded (and
-likely to stay so): closures, generics, traits, the heap, `async`, and `unsafe`.
+## Licences
 
-**Roadmap (short term): `Option<T>` / `Result<T, E>` with full pattern matching.**
-Enums landed field-less first; next are payload-carrying variants
-(`enum E { A(u64), B }` with binding patterns), and on top of them the built-in
-`Option`/`Result` plus `Some`/`None`/`Ok`/`Err`. Then a host API can hand back
-`Option<Sensor>` and "forgot to handle the missing case" becomes a compile-time
-error instead of a silent `0.0`.
-
-## Bootstrap: reproducible from a 229-byte seed
-
-The whole tower is reconstructed from a **229-byte hex0 seed**, offline, trusting
-no pre-existing compiler — driven by `subrust-boot/bootstrap-all.sh`:
-
-1. **Seed → an SR-seed interpreter, two independent ways.** Both start from the
-   same 229-byte amd64 hex0 monitor seed (stage0 additionally drives its build
-   with a 618-byte `kaem` seed). The **C path** grows the seed through
-   stage0-posix → M2-Planet (the classic hex0 → C bootstrap) and builds the
-   interpreter in C. The **C-free path** reimplements that same interpreter in
-   `boot2`'s portable **P1pp** pseudo-ISA — no C in the interpreter itself — and
-   the two builds come out byte-identical, both cross-checked against `rustc`.
-2. **SR-seed → subrust.** On top of the interpreter a small meta-interpreter runs
-   subrust's own front-end (lexer, parser, type-checker — written in
-   SR-intermediate), reproducing subrust's checker from the seed.
-3. **subrust → native.** For release the same source is compiled by `rustc`
-   (L1/L2) — nothing from the seed chain is in the shipped binary.
-
-```
-sh subrust-boot/bootstrap-all.sh
-```
-
-Vendored bootstrap toolchains live under `subrust-boot/vendor/` and keep their own
-upstream licenses — see [NOTICE](NOTICE).
-
-## License
-
-Dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your
-option. Vendored bootstrap toolchains under `subrust-boot/vendor/` keep their own
-licenses — see [NOTICE](NOTICE).
+Le code est disponible au choix sous [MIT](LICENSE-MIT) ou [Apache-2.0](LICENSE-APACHE). Les outils tiers conservés dans `subrust-boot/vendor/` gardent leurs propres licences et attributions. Voir [NOTICE](NOTICE).

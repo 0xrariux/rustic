@@ -82,7 +82,7 @@ fn event(x:u64, ok:bool) { println!("1 {x} {}", ok as u64); }
 fn compare(name: &str, src: &str, cases: &[(u64, u16)]) {
     let (m, c) = checked(src, &API);
     let fi = fn_find_name(src, &m, &c, "demo");
-    let mut code = vec![EMPTY; 4096];
+    let mut code = vec![EMPTY; code_capacity(&m, &c)];
     let prog = compile(&m, &c, &API, &mut code).unwrap();
     let mut stack = Box::new(STACKS_INIT);
     let mut vm = Vm::new(&prog, &mut stack);

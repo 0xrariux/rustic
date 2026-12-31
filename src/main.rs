@@ -78,7 +78,7 @@ fn main() {
                 .get(4)
                 .and_then(|s| s.parse().ok())
                 .unwrap_or(20_000);
-            bench(path, &src, &mut mem, api, args.get(3).map(|s| s.as_str()).unwrap_or("none"), iters, engine);
+            bench(path, &src, mem, api, args.get(3).map(|s| s.as_str()).unwrap_or("none"), iters, engine);
         }
         "emit" => {
             let mut chk: Box<Chk> = Box::new(CHK_INIT);
@@ -104,11 +104,11 @@ fn main() {
                 render_diags_ck(path, &src, &mem, Some((&chk, api)));
                 exit(1);
             }
-            let script = Checked { path, src: &src, mem: &mem, chk: &chk, api };
-            script.with_runner(engine, false, |runner| {
+            let script = Checked { path, src: &src, mem, chk, api };
+            script.with_runner(engine, false, |script, runner| {
                 if args.get(3).map(String::as_str) == Some("hvac") {
                     let mut host = BenchHvacHost { calls: 0 };
-                    if fn_find_name(&src, &mem, &chk, "main") == usize::MAX {
+                    if script.entry("main") == usize::MAX {
                         script.require_success(script.execute(runner, &mut host, "init", &[], 100_000_000));
                         let mut inputs = HVAC_ENV.to_vec();
                         inputs.extend_from_slice(runner.result());
@@ -118,7 +118,7 @@ fn main() {
                         script.require_success(script.execute(runner, &mut host, "main", &[], 100_000_000));
                     }
                 } else {
-                    let mut host = StdHost { chk: &chk };
+                    let mut host = StdHost { symbols: &script.symbols };
                     let result = script.execute(runner, &mut host, "main", &[], 100_000_000);
                     script.require_success(result);
                 }
@@ -183,16 +183,16 @@ impl Platform for NullHost {
     }
 }
 
-fn bench(path: &str, src: &str, mem: &mut Mem, api: &HostDef, api_name: &str, iters: u64, engine: Engine) {
+fn bench(path: &str, src: &str, mut mem: Box<Mem>, api: &HostDef, api_name: &str, iters: u64, engine: Engine) {
     let mut chk: Box<Chk> = Box::new(CHK_INIT);
     let t0 = std::time::Instant::now();
-    let ok = rustic_script::check_source(src, mem, &mut chk, api);
+    let ok = rustic_script::check_source(src, &mut mem, &mut chk, api);
     let load = t0.elapsed();
     if !ok {
-        render_diags_ck(path, src, mem, Some((&chk, api)));
+        render_diags_ck(path, src, &mem, Some((&chk, api)));
         exit(1);
     }
-    let script = Checked { path, src, mem, chk: &chk, api };
+    let script = Checked { path, src, mem, chk, api };
     const FUEL: u64 = 100_000_000;
 
     let hvac = api_name == "hvac";
@@ -211,7 +211,7 @@ fn bench(path: &str, src: &str, mem: &mut Mem, api: &HostDef, api_name: &str, it
         eprintln!("bench needs a positive iteration count");
         exit(2);
     }
-    script.with_runner(engine, true, |runner| {
+    script.with_runner(engine, true, |script, runner| {
         let mut run_once = || {
             let host: &mut dyn Platform = if hvac { &mut mh } else { &mut nh };
             script.require_success(script.execute(runner, host, entry, &argv, FUEL))
@@ -247,7 +247,7 @@ fn bench(path: &str, src: &str, mem: &mut Mem, api: &HostDef, api_name: &str, it
 
 /// The TEST_API host on real stdout (print_* by id order).
 struct StdHost<'a> {
-    chk: &'a Chk,
+    symbols: &'a engine::Symbols<'a>,
 }
 
 impl<'a> Platform for StdHost<'a> {
@@ -259,7 +259,7 @@ impl<'a> Platform for StdHost<'a> {
             3 => println!("{}", f64::from_bits(args[0])),
             4 => println!("{}", args[0] != 0),
             5 => {
-                let b = self.chk.str_bytes(args[0] as u32);
+                let b = self.symbols.bytes(args[0] as u32);
                 println!("{}", String::from_utf8_lossy(b));
             }
             _ => return 1,
@@ -288,11 +288,15 @@ fn render_diags_ck(path: &str, src: &str, mem: &Mem, ck: Option<(&Chk, &HostDef)
 }
 
 fn render_one(path: &str, src: &str, mem: &Mem, d: Diag, ck: Option<(&Chk, &HostDef)>) {
-    let (line, col, line_text) = locate(src, d.span.lo);
     let msg = match ck {
         Some((chk, api)) => message_ck(src, mem, chk, api, d),
         None => message(src, d),
     };
+    render_message(path, src, d, msg);
+}
+
+fn render_message(path: &str, src: &str, d: Diag, msg: String) {
+    let (line, col, line_text) = locate(src, d.span.lo);
     eprintln!("error[S{:04X}]: {}", d.code, msg);
     eprintln!("  --> {path}:{line}:{col}");
     let ln = format!("{line}");

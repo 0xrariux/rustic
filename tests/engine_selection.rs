@@ -96,3 +96,45 @@ fn cli_selection_before_side_effects() {
         }
     }
 }
+
+#[test]
+#[cfg(feature = "bytecode")]
+fn detached_cli_prints_strings_and_locates_traps() {
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"));
+    let file = dir.join("detached.rs");
+    std::fs::write(
+        &file,
+        "fn main() {\n    print_str(\"before\");\n    assert!(false, \"after release\");\n}\n",
+    )
+    .unwrap();
+    let run = |engine| {
+        Command::new(env!("CARGO_BIN_EXE_rustic-script"))
+            .arg("run")
+            .arg(&file)
+            .args(["test", "--engine", engine])
+            .output()
+            .unwrap()
+    };
+    let vm = run("bytecode");
+    let ast = run("ast");
+    assert_eq!(vm.status.code(), Some(1));
+    assert_eq!(vm.stdout, b"before\n");
+    assert_eq!(vm.stderr, ast.stderr);
+    let err = String::from_utf8_lossy(&vm.stderr);
+    for marker in ["detached.rs:3:5", "error[S0407]", "message: after release"] {
+        assert!(err.contains(marker), "{err}");
+    }
+    let bench = Command::new(env!("CARGO_BIN_EXE_rustic-script"))
+        .args([
+            "bench",
+            "tests/data/hvac.rs",
+            "hvac",
+            "2",
+            "--engine",
+            "bytecode",
+        ])
+        .output()
+        .unwrap();
+    assert!(bench.status.success());
+    assert!(String::from_utf8_lossy(&bench.stdout).contains("retained_bytes=0 detach_ns="));
+}

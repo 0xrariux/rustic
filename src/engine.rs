@@ -55,8 +55,8 @@ pub fn select(args: &mut Vec<String>) -> Engine {
 pub struct Checked<'a> {
     pub path: &'a str,
     pub src: &'a str,
-    pub mem: &'a Mem,
-    pub chk: &'a Chk,
+    pub mem: Box<Mem>,
+    pub chk: Box<Chk>,
     pub api: &'a HostDef,
 }
 
@@ -83,38 +83,102 @@ impl Runner<'_> {
     }
 }
 
+pub enum Symbols<'a> {
+    Ast(&'a Mem, &'a Chk),
+    #[cfg(feature = "bytecode")]
+    Detached(&'a [&'a str], bc::Strings<'a>),
+}
+
+pub struct Context<'a> {
+    path: &'a str,
+    src: &'a str,
+    pub symbols: Symbols<'a>,
+}
+
+impl Symbols<'_> {
+    pub fn bytes(&self, id: u32) -> &[u8] {
+        match self {
+            Self::Ast(_, chk) => chk.str_bytes(id),
+            #[cfg(feature = "bytecode")]
+            Self::Detached(_, pool) => pool.str_bytes(id).unwrap_or_default(),
+        }
+    }
+}
+
 impl Checked<'_> {
-    pub fn with_runner(&self, engine: Engine, bench: bool, run: impl FnOnce(&mut Runner<'_>)) {
+    pub fn with_runner(
+        self,
+        engine: Engine,
+        bench: bool,
+        run: impl FnOnce(&Context<'_>, &mut Runner<'_>),
+    ) {
+        let Self {
+            path,
+            src,
+            mem,
+            chk,
+            api: _api,
+        } = self;
         match engine {
             Engine::Ast => {
                 let mut inst = Box::new(INSTANCE_INIT);
                 if bench && cfg!(feature = "bytecode") {
                     println!("instance_bytes={}", std::mem::size_of::<Instance>());
                 }
-                run(&mut Runner::Ast(&mut inst));
+                let context = Context {
+                    path,
+                    src,
+                    symbols: Symbols::Ast(&mem, &chk),
+                };
+                run(&context, &mut Runner::Ast(&mut inst));
             }
             #[cfg(feature = "bytecode")]
             Engine::Bytecode => {
                 let start = std::time::Instant::now();
-                let mut capacity = bc::initial_capacity(self.mem, self.chk);
+                let mut capacity = bc::initial_capacity(&mem, &chk);
                 let mut instructions = vec![bc::EMPTY; capacity];
                 let alloc = start.elapsed();
                 let start = std::time::Instant::now();
-                let program = match bc::compile(self.mem, self.chk, self.api, &mut instructions) {
+                let program = match bc::compile(&mem, &chk, _api, &mut instructions) {
                     Err(e) if e.out_of_space() => {
-                        capacity = bc::code_capacity(self.mem, self.chk);
+                        capacity = bc::code_capacity(&mem, &chk);
                         instructions.resize(capacity, bc::EMPTY);
                         capacity = instructions.capacity();
-                        bc::compile(self.mem, self.chk, self.api, &mut instructions)
+                        bc::compile(&mem, &chk, _api, &mut instructions)
                     }
                     result => result,
                 }
                 .unwrap_or_else(|e| {
-                    let (line, col, text) = locate(self.src, e.lo);
-                    eprintln!("{}:{line}:{col}: bytecode: {}\n{text}", self.path, e.reason);
+                    let (line, col, text) = locate(src, e.lo);
+                    eprintln!("{}:{line}:{col}: bytecode: {}\n{text}", path, e.reason);
                     exit(1);
                 });
                 let generation = start.elapsed();
+                // Copy only the live strings and keep borrowed names in source order.
+                // Exclude methods from free-function lookup, as fn_find_name does.
+                let start = std::time::Instant::now();
+                let names: Vec<_> = chk.fns[..chk.fn_n]
+                    .iter()
+                    .map(|f| {
+                        if f.self_tok == NODE_NIL {
+                            tok_text(src, mem.tok(f.name_tok))
+                        } else {
+                            ""
+                        }
+                    })
+                    .collect();
+                let mut entries = vec![STR_NONE; chk.str_n];
+                let mut bytes = vec![0; chk.pool_n];
+                let string_bytes = entries.len() * std::mem::size_of::<StrEntry>() + bytes.len();
+                let name_bytes = std::mem::size_of_val(names.as_slice());
+                let strings = bc::Strings::copy_from(&chk, &mut entries, &mut bytes).unwrap();
+                drop((mem, chk));
+                let detach = start.elapsed();
+                let context = Context {
+                    path,
+                    src,
+                    symbols: Symbols::Detached(&names, strings),
+                };
                 let mut stacks = Box::new(bc::STACKS_INIT);
                 let mut vm = Runner::Bytecode(bc::Vm::new(&program, &mut stacks));
                 if bench {
@@ -124,16 +188,27 @@ impl Checked<'_> {
                         capacity * std::mem::size_of::<bc::Instruction>(),
                         std::mem::size_of::<bc::Stacks>() + std::mem::size_of::<bc::Vm>());
                 }
-                run(&mut vm);
+                run(&context, &mut vm);
                 if bench {
                     // Inspect the code only after completing both timers.
                     let s = program.storage();
-                    println!("record_bytes={} entry_bytes={} descriptor_bytes={} data_bytes={} immediate_bytes={} span_bytes={} strings_bytes={} retained_bytes={}",
+                    println!("record_bytes={} entry_bytes={} descriptor_bytes={} data_bytes={} immediate_bytes={} span_bytes={} strings_bytes={} name_bytes={} retained_bytes=0 detach_ns={}",
                         std::mem::size_of::<bc::Instruction>(), s.entry_bytes, s.descriptor_bytes, s.data_bytes,
                         s.immediate_bytes, s.span_bytes,
-                        self.chk.str_n * std::mem::size_of::<StrEntry>() + self.chk.pool_n,
-                        std::mem::size_of_val(self.chk) + std::mem::size_of_val(self.mem));
+                        string_bytes, name_bytes, detach.as_nanos());
                 }
+            }
+        }
+    }
+}
+
+impl Context<'_> {
+    pub fn entry(&self, name: &str) -> usize {
+        match &self.symbols {
+            Symbols::Ast(mem, chk) => fn_find_name(self.src, mem, chk, name),
+            #[cfg(feature = "bytecode")]
+            Symbols::Detached(names, _) => {
+                names.iter().position(|&n| n == name).unwrap_or(usize::MAX)
             }
         }
     }
@@ -148,9 +223,12 @@ impl Checked<'_> {
     ) -> Outcome {
         match runner {
             Runner::Ast(inst) => {
-                let status = rustic_script::call(
-                    self.src, self.mem, self.chk, inst, host, entry, args, fuel,
-                );
+                let (mem, chk) = match &self.symbols {
+                    Symbols::Ast(mem, chk) => (*mem, *chk),
+                    #[cfg(feature = "bytecode")]
+                    Symbols::Detached(..) => unreachable!(),
+                };
+                let status = rustic_script::call(self.src, mem, chk, inst, host, entry, args, fuel);
                 std::hint::black_box(inst.result());
                 Outcome {
                     status,
@@ -169,7 +247,7 @@ impl Checked<'_> {
             }
             #[cfg(feature = "bytecode")]
             Runner::Bytecode(vm) => {
-                let fi = fn_find_name(self.src, self.mem, self.chk, entry);
+                let fi = self.entry(entry);
                 let status = vm.call(fi, args, fuel, host);
                 std::hint::black_box(vm.result());
                 Outcome {
@@ -188,11 +266,11 @@ impl Checked<'_> {
             if d.code == 0 {
                 d.code = E_T_NO_ENTRY;
             }
-            render_one(self.path, self.src, self.mem, d, Some((self.chk, self.api)));
+            render_message(self.path, self.src, d, message(self.src, d));
             if d.code == E_T_ASSERT && result.message != NODE_NIL {
                 eprintln!(
                     "  message: {}",
-                    String::from_utf8_lossy(self.chk.str_bytes(result.message))
+                    String::from_utf8_lossy(self.symbols.bytes(result.message))
                 );
             }
             exit(1);

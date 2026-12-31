@@ -205,6 +205,17 @@ pub struct Program<'a> {
     descriptors: usize,
 }
 
+/// Disjoint record classes. Immediate operands and spans are subfields,
+/// already included in the record sizes, not separate allocations.
+#[derive(Debug, Clone, Copy)]
+pub struct Storage {
+    pub entry_bytes: usize,
+    pub descriptor_bytes: usize,
+    pub data_bytes: usize,
+    pub immediate_bytes: usize,
+    pub span_bytes: usize,
+}
+
 impl Program<'_> {
     /// Number of executable instructions, excluding ABI descriptors.
     pub fn len(&self) -> usize {
@@ -213,6 +224,21 @@ impl Program<'_> {
     pub fn is_empty(&self) -> bool {
         self.code.is_empty()
     }
+    pub fn storage(&self) -> Storage {
+        let literals = self
+            .code
+            .iter()
+            .filter(|i| matches!(i.op, Op::Small | Op::BinaryImmediate(_)))
+            .count();
+        Storage {
+            entry_bytes: core::mem::size_of_val(self.entries),
+            descriptor_bytes: self.descriptors * core::mem::size_of::<Instruction>(),
+            data_bytes: core::mem::size_of_val(self.data),
+            immediate_bytes: literals * core::mem::size_of::<u64>(),
+            span_bytes: self.code.len() * core::mem::size_of::<Span>(),
+        }
+    }
+
     /// Total bytes used in the code buffer, including ABI descriptors.
     pub fn code_bytes(&self) -> usize {
         core::mem::size_of_val(self.code)
@@ -222,7 +248,8 @@ impl Program<'_> {
 }
 
 /// Optional copy of the active string table for hosts that resolve string IDs
-/// after releasing the compiler. The bytecode itself only compares IDs.
+/// after releasing the compiler. A script that reads string bytes also
+/// has its own read-only data in Program, independent of this host copy.
 pub struct Strings<'a> {
     entries: &'a [StrEntry],
     bytes: &'a [u8],

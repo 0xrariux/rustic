@@ -89,29 +89,35 @@ fn main() {
     print!("read_ns={read:.2} pools_ns={pools:.2} lex_ns={lex:.2} parse_ns={parse:.2} check_ns={check:.2} sizing_ns={sizing:.2} init_ns={init:.2} ast_ns={ast:.2} vm_ns={vm:.2} strings_bytes={strings} ");
     // Independent end-to-end control, no inner timers. Reuse only source and checker pools.
     let fuel = 100_000_000;
-    for bytecode in [false, true] {
-        let total = batch(100, || {
-            assert!(check_source(&src, &mut m, &mut c, api));
-            if bytecode {
-                let fi = check::fn_find_name(&src, &m, &c, entry);
-                let mut code = vec![EMPTY; reservation(&m, &c)];
-                let p = compile(&m, &c, api, &mut code).unwrap();
-                let mut stacks = Box::new(STACKS_INIT);
-                let mut vm = Vm::new(&p, &mut stacks);
-                assert_eq!(vm.call(fi, args, fuel, &mut Host), SR_OK);
-                black_box(vm.result());
-            } else {
-                let mut ast = Box::new(INSTANCE_INIT);
-                assert_eq!(
-                    call(&src, &m, &c, &mut ast, &mut Host, entry, args, fuel),
-                    SR_OK
-                );
-                black_box(ast.result());
-            }
-        });
-        print!(
-            "full_{}_ns={total:.2} ",
-            if bytecode { "vm" } else { "ast" }
-        );
+    for count in [1, 10, 30, 100, 1000] {
+        for bytecode in [false, true] {
+            let total = batch((100 / count).max(3), || {
+                assert!(check_source(&src, &mut m, &mut c, api));
+                if bytecode {
+                    let mut code = vec![EMPTY; reservation(&m, &c)];
+                    let p = compile(&m, &c, api, &mut code).unwrap();
+                    let mut stacks = Box::new(STACKS_INIT);
+                    let mut vm = Vm::new(&p, &mut stacks);
+                    for _ in 0..count {
+                        let fi = check::fn_find_name(&src, &m, &c, entry);
+                        assert_eq!(vm.call(fi, args, fuel, &mut Host), SR_OK);
+                        black_box(vm.result());
+                    }
+                } else {
+                    let mut ast = Box::new(INSTANCE_INIT);
+                    for _ in 0..count {
+                        assert_eq!(
+                            call(&src, &m, &c, &mut ast, &mut Host, entry, args, fuel),
+                            SR_OK
+                        );
+                        black_box(ast.result());
+                    }
+                }
+            });
+            print!(
+                "full_{}_{count}_ns={total:.2} ",
+                if bytecode { "vm" } else { "ast" }
+            );
+        }
     }
 }

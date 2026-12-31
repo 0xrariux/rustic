@@ -104,6 +104,7 @@ impl Checked<'_> {
                     Err(e) if e.out_of_space() => {
                         capacity = bc::code_capacity(self.mem, self.chk);
                         instructions.resize(capacity, bc::EMPTY);
+                        capacity = instructions.capacity();
                         bc::compile(self.mem, self.chk, self.api, &mut instructions)
                     }
                     result => result,
@@ -124,6 +125,15 @@ impl Checked<'_> {
                         std::mem::size_of::<bc::Stacks>() + std::mem::size_of::<bc::Vm>());
                 }
                 run(&mut vm);
+                if bench {
+                    // Inspect the code only after completing both timers.
+                    let s = program.storage();
+                    println!("record_bytes={} entry_bytes={} descriptor_bytes={} data_bytes={} immediate_bytes={} span_bytes={} strings_bytes={} retained_bytes={}",
+                        std::mem::size_of::<bc::Instruction>(), s.entry_bytes, s.descriptor_bytes, s.data_bytes,
+                        s.immediate_bytes, s.span_bytes,
+                        self.chk.str_n * std::mem::size_of::<StrEntry>() + self.chk.pool_n,
+                        std::mem::size_of_val(self.chk) + std::mem::size_of_val(self.mem));
+                }
             }
         }
     }

@@ -75,7 +75,7 @@ Le CLI conserve encore les tables pendant l’exécution pour la recherche de no
 - `code_capacity` réserve quatre enregistrements par nœud et un par fonction, puis ajoute la taille des paramètres composites, des retours hôtes composites et des copies de constantes composites. Le plafond du CLI est de 131 584 enregistrements. Une capacité insuffisante produit une erreur localisée. Les intégrateurs peuvent fournir un tampon plus petit.
 - Un enregistrement occupe 24 octets sur la cible mesurée. `Program::len` compte les instructions exécutables. `code_bytes` inclut aussi les descripteurs. Les descripteurs transportent les types des entrées et des réponses hôtes et ne sont jamais exécutés.
 - Les limites restent de 64 appels imbriqués après l’entrée, 1 024 emplacements par cadre, 16 384 pour tous les cadres réunis, 2 048 pour la pile de valeurs et 64 pour un retour hôte. Les accès indirects et les indexations vérifient leurs bornes. Le dépassement d’un indice déclenche S0402 sur la projection.
-- Le budget AST compte les transitions de sa pile de contrôle. La [VM](../src/bytecode/vm.rs) débite une unité par instruction, y compris les sauts arrière, les appels et les retours. Une reprise ne débite pas une deuxième fois l’appel hôte. Une instruction de copie peut déplacer plusieurs emplacements. Le travail de l’hôte reste hors budget.
+- Le budget AST compte les transitions de sa pile de contrôle. La [VM](../src/bytecode/vm.rs) débite une unité par instruction, y compris les sauts arrière, les appels et les retours. Une reprise ne débite pas une deuxième fois l’appel hôte. Une instruction de copie peut déplacer plusieurs emplacements. Une opération avec un littéral scalaire à droite peut encoder ses bits directement dans l’instruction. Elle reste soumise aux contrôles de débordement et conserve l’intervalle de l’expression. Le travail de l’hôte reste hors budget.
 - `emit` conserve l’[image arborescente de bootstrap](../src/emit.rs). Le bytecode VM reste interne au processus et ne se charge pas depuis un fichier.
 
 ## Comparaisons avec Rust
@@ -125,9 +125,9 @@ Résultats par commande de test sur Rust 1.100.0, sauf indication contraire.
 | Configuration | Réussis | Échoués | Ignorés |
 |---|---:|---:|---:|
 | Défaut, debug puis release | 208 | 0 | 2 |
-| `bytecode`, debug puis release | 232 | 0 | 2 |
+| `bytecode`, debug puis release | 233 | 0 | 2 |
 | Sans fonctionnalités par défaut, debug en 1.100.0 et 1.74.0 | 208 | 0 | 2 |
-| Même configuration avec `bytecode`, debug en 1.100.0 et 1.74.0 | 232 | 0 | 2 |
+| Même configuration avec `bytecode`, debug en 1.100.0 et 1.74.0 | 233 | 0 | 2 |
 | Deux tests longs, par configuration | 2 | 0 | 0 |
 
-Les contrôles de bibliothèque et de construction passent. Cargo liste uniquement le paquet lui-même. La régénération est stable. L’image de `tests/seed/recurse.rs` avec la fonctionnalité est identique à l’image amont. Voir les [mesures comparatives](benchmarks.md) pour le coût en temps et en mémoire.
+Les contrôles de bibliothèque et de construction passent. Cargo liste uniquement le paquet lui-même. La régénération est stable. L’image de `tests/seed/recurse.rs` avec la fonctionnalité est identique à l’image amont. Voir les [mesures comparatives](benchmarks.md) pour le coût en temps et en mémoire et le [journal de validation Linux](bootstrap.md) pour le bootstrap de la branche principale.

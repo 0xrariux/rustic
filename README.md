@@ -68,7 +68,7 @@ git diff --check
 
 Les tests différentiels compilent les extraits avec Rust 2021 et les contrôles de débordement. Le script de vérification des images exige Python 3, un compilateur C LP64 et Rust. Il compile `sr0i` avec le compilateur C de l’hôte dans une arborescence privée sous `target/`. Les libellés historiques des scripts internes évoquent la graine même dans ce mode.
 
-Pour reconstruire depuis la graine, utiliser `sh subrust-boot/bootstrap-all.sh` sur Linux x86-64 avec les outils GNU, `bc`, Python 3, Rust et un compilateur C. La chaîne AMD64 construit `sr0i`, qui peut exécuter `sr1i` sur une image. Le binaire complet reste construit par Rust. Voir [REPLAY.md](subrust-boot/REPLAY.md) pour les outils d’origine. Les programmes adaptés de `self/` emploient des capacités miniatures. Le vérificateur de graine refuse les programmes avec emprunts, les littéraux flottants et le type `f32`. Le format d’image ne fournit pas d’opérations `f32`.
+Le travail de CI `bootstrap` exécute `sh scripts/ci-bootstrap.sh` dans une copie propre sous Linux x86-64 avec les outils GNU, `bc`, Python 3, Rust et un compilateur C. Il reconstruit la chaîne complète avec `sh subrust-boot/bootstrap-all.sh`, puis vérifie les images. Voir le [compte rendu AMD64](docs/bootstrap.md). La chaîne AMD64 construit `sr0i`, qui peut exécuter `sr1i` sur une image. Le binaire complet reste construit par Rust. Voir [REPLAY.md](subrust-boot/REPLAY.md) pour les outils d’origine. Les programmes adaptés de `self/` emploient des capacités miniatures. Le vérificateur de graine refuse les programmes avec emprunts, les littéraux flottants et le type `f32`. Le format d’image ne fournit pas d’opérations `f32`.
 
 ## Licences
 

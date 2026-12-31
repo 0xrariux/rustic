@@ -44,6 +44,10 @@ enum Op {
     Read,
     Write(u16),
     Project(u16),
+    // Copy a value from a checked depth, or keep a tag and active fields
+    // while zero-extending/truncating the inactive tail of a variant.
+    Pick,
+    Resize(u16),
     Index,
     Reserve,
     InitField,
@@ -89,7 +93,7 @@ impl Instruction {
         let n = self.extra as usize;
         match self.op {
             Small | Address => (0, 1),
-            Load | Reserve => (0, n),
+            Load | Reserve | Pick => (0, n),
             Store(_) | Pop | InitField | Return => (n, 0),
             Assert | Branch(_) => (1, 0),
             Dup => (1, 2),
@@ -108,7 +112,7 @@ impl Instruction {
             SliceIndex => (3, 1),
             Subslice(end) => (3 + end as usize, 2),
             Write(_) => (n + 1, 0),
-            Project(base) => (base as usize, n),
+            Project(base) | Resize(base) => (base as usize, n),
             Index => (self.arg as usize * n + 1, n),
             Repeat => (self.arg as usize, n),
         }
@@ -170,9 +174,13 @@ pub fn code_capacity(mem: &Mem, chk: &Chk) -> usize {
             N_IF | N_WHILE | N_DOT | N_METHOD => 1,
             N_BINARY if matches!(n.x, OP_AND | OP_OR) => 2,
             N_ARM => 2,
+            N_CTOR => 1,
+            N_TRY => 5,
+            N_PAT_BIND => 1,
+            N_PAT_ENUM if chk.einfo(chk.ty[i]).payload => 3,
             N_PAT_INT if ty_is_128(chk.ty[i]) => 4,
             N_PAT_INT | N_PAT_BYTE | N_PAT_ENUM | N_PAT_CONST | N_PAT_BOOL | N_PAT_STR => 2,
-            N_PARAM => chk.size_of(chk.ty[i]).saturating_sub(1) as usize,
+            N_PARAM => layout_capacity(mem, chk, chk.ty[i]).saturating_sub(1),
             N_CALL
                 if chk.res[i] & RES_HOST != 0 && (aggregate(chk.ty[i]) || ty_is_128(chk.ty[i])) =>
             {
@@ -191,6 +199,52 @@ pub fn code_capacity(mem: &Mem, chk: &Chk) -> usize {
         count = count.saturating_add(chk.str_n + chk.pool_n.div_ceil(8));
     }
     count.min(4 * crate::CAP_NODES + CAP_FNS)
+}
+
+// A sum descriptor includes a header and all alternatives, not only
+// the widest payload. Limit traversal even for exponentially shared types.
+fn layout_capacity(mem: &Mem, chk: &Chk, t: u16) -> usize {
+    if !chk.enums[..chk.enum_n].iter().any(|e| e.payload) {
+        return chk.size_of(t) as usize;
+    }
+    const LIMIT: usize = 4 * crate::CAP_NODES + CAP_FNS;
+    fn visit(mem: &Mem, chk: &Chk, t: u16, depth: u16, left: &mut usize) -> Option<usize> {
+        *left = left.checked_sub(1)?;
+        if depth > crate::parse::PARSE_DEPTH_CAP {
+            return None;
+        }
+        let mut size = 0usize;
+        if ty_is_enum(t) && chk.einfo(t).size > 1 {
+            let count = chk.einfo(t).variant_n;
+            size = 1 + count as usize;
+            for tag in 0..count {
+                let mut fields = variants::fields(mem, chk, t, tag);
+                while let Some(field) = fields.next(mem, chk) {
+                    size = size.checked_add(visit(mem, chk, field, depth + 1, left)?)?;
+                }
+            }
+        } else if ty_is_arr(t) {
+            let a = chk.ainfo(t);
+            size = visit(mem, chk, a.elem, depth + 1, left)?.checked_mul(a.len as usize)?;
+        } else if ty_is_tuple(t) {
+            let info = chk.tinfo(t);
+            for &elem in &info.elems[..info.count as usize] {
+                size = size.checked_add(visit(mem, chk, elem, depth + 1, left)?)?;
+            }
+        } else if ty_is_struct(t) && chk.sinfo(t).host == 0 {
+            let mut field = chk.sinfo(t).first_field;
+            while field != NODE_NIL {
+                size =
+                    size.checked_add(visit(mem, chk, chk.ty[field as usize], depth + 1, left)?)?;
+                field = mem.node(field).link;
+            }
+        } else {
+            size = chk.size_of(t) as usize;
+        }
+        Some(size)
+    }
+    let mut budget = LIMIT;
+    visit(mem, chk, t, 0, &mut budget).unwrap_or(LIMIT)
 }
 
 /// An immutable program. Only the instruction buffer must outlive this value.

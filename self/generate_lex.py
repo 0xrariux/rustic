@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # R1 self-parse: mechanically adapt the REAL subrust lexer (../src/lex.rs) into
 # a standalone subrust program (self/lex.rs) that subrust itself checks and runs.
-# The lex() logic is VERBATIM; the only adaptation applied is:
+# The lex() logic is from the seed subset; the only adaptation applied is:
 #   - `///`/`//!` doc comments -> plain `//` (doc comments intentionally rejected)
 # Everything else — the real `fn lex(src: &str)` signature, `src.len()`,
 # `let b = src.as_bytes()`, `const TOK_NONE: Tok = …`, and the unannotated
@@ -11,8 +11,11 @@
 # pool overflows subrust's frame) and a main() that lexes a sample + prints.
 import re, sys, os
 
+# Keep the seed syntax and fixed image format independent of the host extensions.
+from seed_source import read
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-lex = open(os.path.join(HERE, "..", "src", "lex.rs")).read().splitlines()
+lex = read("lex.rs").splitlines()
 start = next(i for i, l in enumerate(lex) if l.startswith("pub const T_EOF"))
 lex_start = next(i for i, l in enumerate(lex) if l.startswith("pub fn lex(src"))
 depth = 0; end = None

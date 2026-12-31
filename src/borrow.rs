@@ -391,7 +391,7 @@ impl Pass<'_> {
                 self.expr(n.e);
                 self.count = base;
             }
-            N_UNARY | N_EXPR_STMT | N_ARM => {
+            N_UNARY | N_EXPR_STMT | N_ARM | N_TRY => {
                 self.expr(n.e);
             }
             N_FIELD_INIT if n.e == NODE_NIL => {
@@ -406,7 +406,7 @@ impl Pass<'_> {
             N_ASSERT => {
                 self.expr(n.c);
             }
-            N_STRUCT_LIT | N_ARRAY_LIT | N_TUPLE => self.list(n.b),
+            N_STRUCT_LIT | N_ARRAY_LIT | N_TUPLE | N_CTOR => self.list(n.b),
             _ => {}
         }
         STATIC

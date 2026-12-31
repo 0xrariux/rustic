@@ -3,6 +3,10 @@ use crate::diag::*;
 use crate::lex::{Tok, TOK_NONE};
 use crate::{CAP_DIAGS, CAP_NODES, CAP_TOKS};
 
+pub const N_CTOR: u16 = 73;
+pub const N_PAT_BIND: u16 = 74;
+pub const N_TRY: u16 = 75;
+
 pub const NODE_NIL: u32 = 0xFFFF_FFFF;
 
 pub const N_FN: u16 = 1;
@@ -269,6 +273,9 @@ pub fn node_name(kind: u16) -> &'static str {
         N_FIELD => "Field",
         N_USE_SEG => "UseSeg",
         N_TY_NAME => "TyName",
+        N_CTOR => "Constructor",
+        N_TRY => "Try",
+        N_PAT_BIND => "Binding",
         N_TY_STR => "TyStr",
         N_TY_ARRAY => "TyArray",
         N_TY_UNIT => "TyUnit",

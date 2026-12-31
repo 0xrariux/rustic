@@ -3,6 +3,7 @@ use crate::ast::Mem;
 use crate::diag::*;
 use crate::SRC_MAX;
 
+pub const T_QUESTION: u16 = 76;
 pub const T_EOF: u16 = 0;
 pub const T_IDENT: u16 = 1;
 pub const T_INT: u16 = 2;
@@ -579,6 +580,7 @@ pub fn lex(src: &str, mem: &mut Mem) -> bool {
                     kind = T_EQ;
                 }
             }
+            b'?' => kind = T_QUESTION,
             b'!' => {
                 if c1 == b'=' {
                     kind = T_NE;
@@ -813,6 +815,7 @@ pub fn tok_label(k: u16) -> &'static str {
         T_PIPEEQ => "`|=`",
         T_CARETEQ => "`^=`",
         T_SHLEQ => "`<<=`",
+        T_QUESTION => "`?`",
         T_SHREQ => "`>>=`",
         _ => "?",
     }

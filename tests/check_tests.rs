@@ -357,7 +357,8 @@ fn enums_field_less() {
     assert_eq!(check_err(&format!("{e}#[derive(Clone,Copy)] enum Mode {{ X, Y }}")), E_DUP_NAME);
     assert_eq!(check_err("#[derive(Clone,Copy)] enum E { A, A }"), E_DUP_NAME);
 
-    assert_eq!(check_err("#[derive(Clone,Copy)] enum E { A(u64), B }"), E_ENUM_PAYLOAD);
+    check_ok("#[derive(Clone,Copy)] enum E { A(u64), B }");
+    assert_eq!(check_err("#[derive(Clone,Copy)] enum E { A { x: u64 }, B }"), E_ENUM_PAYLOAD);
 }
 
 #[test]

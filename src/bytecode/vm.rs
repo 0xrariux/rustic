@@ -116,10 +116,9 @@ impl<'a> Vm<'a> {
         if args.len() != entry.height as usize {
             return self.fail(E_T_HOST, prog.code[pc].span);
         }
-        for (&v, &slot) in args.iter().zip(&prog.code[pc - args.len()..pc]) {
-            if !self.valid(v, slot) {
-                return self.fail(E_T_HOST, slot.span);
-            }
+        let layout = &prog.code[entry.span.lo as usize..pc];
+        if let Err(span) = self.valid_args(args, layout) {
+            return self.fail(E_T_HOST, span);
         }
         let end = entry.extra as usize;
         self.buf.locals[..args.len()].copy_from_slice(args);
@@ -127,6 +126,38 @@ impl<'a> Vm<'a> {
         self.frame.end = end;
         self.frame.pc = pc;
         self.run()
+    }
+
+    // The compiler verifies the descriptor tree and bounds its depth.
+    // Only the active alternative is decoded. Padding must be canonical.
+    fn valid_args(&self, mut args: &[u64], mut layout: &[Instruction]) -> Result<(), Span> {
+        while let Some((&slot, rest)) = layout.split_first() {
+            layout = rest;
+            let v = args[0];
+            if !self.valid(v, slot) {
+                return Err(slot.span);
+            }
+            if ty_is_enum(slot.ty) && slot.extra > 1 {
+                let width = slot.extra as usize;
+                for tag in 0..slot.arg {
+                    let header = layout[0];
+                    let (fields, next) = layout[1..].split_at(header.extra as usize);
+                    layout = next;
+                    if u64::from(tag) == v {
+                        let end = 1 + header.arg as usize;
+                        self.valid_args(&args[1..end], fields)?;
+                        if args[end..width].iter().any(|&v| v != 0) {
+                            return Err(slot.span);
+                        }
+                    }
+                }
+                args = &args[width..];
+            } else {
+                args = &args[1..];
+            }
+        }
+        debug_assert!(args.is_empty());
+        Ok(())
     }
 
     fn valid(&self, v: u64, slot: Instruction) -> bool {
@@ -307,6 +338,24 @@ impl<'a> Vm<'a> {
                             v.copy_within(base..base + arg, start);
                         }
                     }
+                    self.sp = end;
+                }
+                Pick => {
+                    let count = ins.extra as usize;
+                    if self.sp + count > CAP_VSTACK {
+                        return self.fail(E_T_STACK, ins.span);
+                    }
+                    let source = self.sp - arg;
+                    v.copy_within(source..source + count, self.sp);
+                    self.sp += count;
+                }
+                Resize(old) => {
+                    let base = self.sp - old as usize;
+                    let end = base + ins.extra as usize;
+                    if end > CAP_VSTACK {
+                        return self.fail(E_T_STACK, ins.span);
+                    }
+                    v[base + arg..end].fill(0);
                     self.sp = end;
                 }
                 Project(base_width) => {

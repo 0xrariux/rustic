@@ -363,6 +363,7 @@ fn message_ck(src: &str, mem: &Mem, chk: &Chk, api: &HostDef, d: Diag) -> String
             let (line, col, _) = locate(src, d.a);
             format!("{} (first declared at {line}:{col})", diag_text(d.code))
         }
+        E_TRY_ERROR => format!("{} (expected {}, found {})", diag_text(d.code), tl(d.a), tl(d.b)),
         E_TYPE_MISMATCH => format!("type mismatch: expected `{}`, found `{}`", tl(d.a), tl(d.b)),
         E_ARG_COUNT => format!("wrong number of arguments: expected {}, found {}", d.a, d.b),
         E_BAD_CAST => format!("cannot cast `{}` to `{}`", tl(d.a), tl(d.b)),
@@ -419,7 +420,13 @@ fn ty_label(src: &str, mem: &Mem, chk: &Chk, api: &HostDef, t: u16) -> String {
                 return format!("[{}; {}]", ty_label(src, mem, chk, api, a.elem), a.len);
             }
             if ty_is_enum(t) {
-                return tok_text(src, mem.tok(chk.einfo(t).name_tok)).to_string();
+                let info = chk.einfo(t);
+                let label = |t| ty_label(src, mem, chk, api, t);
+                return match info.family {
+                    1 => format!("Option<{}>", label(info.success)),
+                    2 => format!("Result<{}, {}>", label(info.success), label(info.error)),
+                    _ => tok_text(src, mem.tok(info.name_tok)).to_string(),
+                };
             }
             format!("ty#{t:04x}")
         }

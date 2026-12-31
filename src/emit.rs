@@ -768,6 +768,11 @@ pub fn emit_image(src: &str, mem: &Mem, chk: &Chk) -> Result<Vec<u8>, String> {
     if mem.nodes[..mem.node_n].iter().any(|n| n.kind == N_MATCH && ty_is_128(chk.ty[n.d as usize])) {
         return Err("emit: the bootstrap image cannot match a 128-bit subject".to_string());
     }
+    if chk.enums[..chk.enum_n].iter().any(|e| e.payload)
+        || mem.nodes[..mem.node_n].iter().any(|n| matches!(n.kind, N_CTOR | N_TRY | N_PAT_BIND))
+    {
+        return Err("emit: variants with fields and `?` are outside the bootstrap subset".to_string());
+    }
     let mut e = Emit {
         src,
         mem,

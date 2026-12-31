@@ -2,6 +2,7 @@
 use crate::ast::*;
 use crate::diag::*;
 use crate::lex::*;
+mod variants;
 
 /// Static nesting cap: bounds parser native recursion (PLAN.md §7.1).
 pub const PARSE_DEPTH_CAP: u16 = 64;
@@ -621,9 +622,7 @@ fn p_struct(src: &str, mem: &mut Mem, p: &mut P, derives: u16) -> u32 {
     mem.push_node(n)
 }
 
-/// `enum Name { V1, V2(Type), ... }` — an N_VARIANT chain. A variant's optional
-/// single payload `(Type)` is stored in `e` (field-less when NIL). Tuple/struct
-/// variants beyond a single positional payload are not in the subset.
+/// A variant owns a list of positional type nodes rooted at `e`.
 fn p_enum(src: &str, mem: &mut Mem, p: &mut P, derives: u16) -> u32 {
     let lo = cur(mem, p).pos;
     bump(p);
@@ -643,19 +642,9 @@ fn p_enum(src: &str, mem: &mut Mem, p: &mut P, derives: u16) -> u32 {
         if vname == NODE_NIL {
             return NODE_NIL;
         }
-        let mut payload = NODE_NIL;
-        if accept(mem, p, T_LPAREN) {
-            payload = p_type(src, mem, p);
-            if payload == NODE_NIL {
-                return NODE_NIL;
-            }
-            if !expect(mem, p, T_RPAREN) {
-                return NODE_NIL;
-            }
-        }
         let mut v = nd(N_VARIANT, vlo, prev_end(mem, p));
         v.a = vname;
-        v.e = payload;
+        if !variants::fields(src, mem, p, &mut v) { return NODE_NIL; }
         let vn = mem.push_node(v);
         chain_push(mem, &mut first, &mut last, &mut count, vn);
         if !accept(mem, p, T_COMMA) && !at(mem, p, T_RBRACE) {
@@ -828,6 +817,7 @@ fn type_inner(src: &str, mem: &mut Mem, p: &mut P) -> u32 {
         bump(p);
         let mut n = nd(N_TY_NAME, lo, prev_end(mem, p));
         n.a = name;
+        if at(mem, p, T_LT) { return variants::type_args(src, mem, p, n); }
         return mem.push_node(n);
     }
     if k == T_AMP {
@@ -1466,6 +1456,20 @@ fn p_postfix(src: &str, mem: &mut Mem, p: &mut P) -> u32 {
     }
     loop {
         let k = tk(mem, p);
+        if k == T_QUESTION {
+            bump(p);
+            let previous = mem.node(e);
+            let mut n = nd(N_TRY, previous.lo, prev_end(mem, p));
+            n.x = if previous.kind == N_TRY { previous.x + 1 } else { 1 };
+            if n.x > PARSE_DEPTH_CAP {
+                mem.diag(E_TOO_DEEP, n.lo, n.hi, 0, 0);
+                return NODE_NIL;
+            }
+            n.e = e;
+            e = mem.push_node(n);
+            if e == NODE_NIL { return NODE_NIL; }
+            continue;
+        }
         if k == T_LPAREN {
             let en = mem.node(e);
             if en.kind != N_NAME {
@@ -1691,7 +1695,20 @@ fn p_primary(src: &str, mem: &mut Mem, p: &mut P) -> u32 {
             let ty_tok = type_token(mem, p);
             bump(p);
             bump(p);
-            let member = expect_ident(mem, p, false);
+            let mut explicit = NODE_NIL;
+            if at(mem, p, T_LT) {
+                let mut ty = nd(N_TY_NAME, lo, hi);
+                ty.a = ty_tok;
+                explicit = variants::type_args(src, mem, p, ty);
+                if explicit == NODE_NIL {
+                    return NODE_NIL;
+                }
+            }
+            let member = if explicit != NODE_NIL && !accept(mem, p, T_COLONCOLON) {
+                ty_tok
+            } else {
+                expect_ident(mem, p, false)
+            };
             if member == NODE_NIL {
                 return NODE_NIL;
             }
@@ -1719,6 +1736,7 @@ fn p_primary(src: &str, mem: &mut Mem, p: &mut P) -> u32 {
                 bump(p);
                 ns_set(p, sv);
                 let mut n = nd(N_ASSOC_CALL, lo, prev_end(mem, p));
+                n.d = explicit;
                 n.a = ty_tok;
                 n.e = member;
                 n.b = first;
@@ -1726,6 +1744,7 @@ fn p_primary(src: &str, mem: &mut Mem, p: &mut P) -> u32 {
                 return mem.push_node(n);
             }
             let mut n = nd(N_PATHCONST, lo, prev_end(mem, p));
+            n.d = explicit;
             n.a = ty_tok;
             n.b = member;
             return mem.push_node(n);
@@ -2134,10 +2153,15 @@ fn p_pattern(mem: &mut Mem, p: &mut P) -> u32 {
             let mut n = nd(N_PAT_ENUM, lo, prev_end(mem, p));
             n.a = ty_tok;
             n.b = variant;
-            return mem.push_node(n);
+            return variants::pattern_fields(mem, p, n);
         }
 
         bump(p);
+        if at(mem, p, T_LPAREN) {
+            let mut n = nd(N_PAT_ENUM, lo, hi);
+            n.b = p.i - 1;
+            return variants::pattern_fields(mem, p, n);
+        }
         let mut n = nd(N_PAT_CONST, lo, hi);
         n.a = p.i - 1;
         return mem.push_node(n);

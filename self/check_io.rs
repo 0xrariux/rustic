@@ -99,6 +99,10 @@ pub const E_ASSERT_MSG: u16 = 0x032E;
 pub const E_SELF_CONTEXT: u16 = 0x032F;
 pub const E_BORROW_CONFLICT: u16 = 0x0330;
 pub const E_BORROW_UNSUPPORTED: u16 = 0x0331;
+pub const E_INFER_VARIANT: u16 = 0x0332;
+pub const E_TRY_TYPE: u16 = 0x0333;
+pub const E_TRY_ERROR: u16 = 0x0334;
+pub const E_PATTERN_FORM: u16 = 0x0335;
 pub const E_T_ARITH: u16 = 0x0401;
 pub const E_T_OOB: u16 = 0x0402;
 pub const E_T_FUEL: u16 = 0x0403;
@@ -1614,9 +1618,7 @@ fn p_struct(src: &[u8], mem: &mut Mem, p: &mut P, derives: u16) -> u32 {
     mem.push_node(n)
 }
 
-// `enum Name { V1, V2(Type), ... }` — an N_VARIANT chain. A variant's optional
-// single payload `(Type)` is stored in `e` (field-less when NIL). Tuple/struct
-// variants beyond a single positional payload are not in the subset.
+// A variant owns a list of positional type nodes rooted at `e`.
 fn p_enum(src: &[u8], mem: &mut Mem, p: &mut P, derives: u16) -> u32 {
     let lo = cur(mem, p).pos;
     bump(p);
@@ -1636,19 +1638,13 @@ fn p_enum(src: &[u8], mem: &mut Mem, p: &mut P, derives: u16) -> u32 {
         if vname == NODE_NIL {
             return NODE_NIL;
         }
-        let mut payload = NODE_NIL;
-        if accept(mem, p, T_LPAREN) {
-            payload = p_type(src, mem, p);
-            if payload == NODE_NIL {
-                return NODE_NIL;
-            }
-            if !expect(mem, p, T_RPAREN) {
-                return NODE_NIL;
-            }
-        }
         let mut v = nd(N_VARIANT, vlo, prev_end(mem, p));
         v.a = vname;
-        v.e = payload;
+
+        if at(mem, p, T_LPAREN) {
+            mem.diag(E_ENUM_PAYLOAD, vlo, cur(mem, p).pos, 0, 0);
+            return NODE_NIL;
+        }
         let vn = mem.push_node(v);
         chain_push(mem, &mut first, &mut last, &mut count, vn);
         if !accept(mem, p, T_COMMA) && !at(mem, p, T_RBRACE) {
@@ -3859,21 +3855,7 @@ fn collect_enum(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef, it: u3
     chk.enum_n += 1;
 }
 
-// Lay out an enum: one tag slot plus the max variant payload. Field-less enums
-// (the current subset) are a single tag slot.
-fn size_enum(_src: &[u8], mem: &mut Mem, chk: &mut Chk, _host: &HostDef, k: usize) {
-    if chk.enums[k].state == 2 {
-        return;
-    }
-    chk.enums[k].state = 1;
-    let mut v = chk.enums[k].first_variant;
-    while v != NODE_NIL {
-        let vn = mem.node(v);
-        if vn.e != NODE_NIL {
-            ndiag(mem, E_ENUM_PAYLOAD, vn, 0, 0);
-        }
-        v = vn.link;
-    }
+fn size_enum(_src: &[u8], _mem: &mut Mem, chk: &mut Chk, _host: &HostDef, k: usize) {
     chk.enums[k].size = 1;
     chk.enums[k].state = 2;
 }
@@ -3910,7 +3892,7 @@ fn variant_tag(src: &[u8], mem: &Mem, chk: &Chk, et: u16, name_tok: u32) -> u32 
 fn enum_all_seen(chk: &Chk, et: u16, seen: u64) -> bool {
     let vn = chk.einfo(et).variant_n;
     let full = if vn >= 64 { u64::MAX } else { (1u64 << vn) - 1 };
-    seen & full == full
+    vn <= 64 && seen & full == full
 }
 
 fn collect_const(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef, it: u32) {
@@ -4035,6 +4017,9 @@ fn ty_of(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef, tn: u32) -> u
             TY_ERR
         }
     };
+    if ty_is_enum(t) {
+        size_enum(src, mem, chk, host, (t - TY_ENUM0) as usize);
+    }
     if tn < CAP_NODES as u32 {
         chk.ty[tn as usize] = t;
     }
@@ -6725,7 +6710,10 @@ fn ck_pattern(src: &[u8], mem: &mut Mem, chk: &mut Chk, pat: u32, st: u16, saw_w
             chk.ty[i] = st;
         }
         N_PAT_ENUM => {
-
+            if p.x != 0 {
+                ndiag(mem, E_ARG_COUNT, p, 0, p.c);
+                return;
+            }
             if !ty_is_enum(st) {
                 ndiag(mem, E_PATTERN_TYPE, p, st as u32, 0);
                 return;
@@ -6769,7 +6757,11 @@ fn ck_pattern(src: &[u8], mem: &mut Mem, chk: &mut Chk, pat: u32, st: u16, saw_w
                 ndiag(mem, E_NEG_UNSIGNED, p, 0, 0);
                 return;
             }
-            // The pattern table currently stores only one slot per arm.
+            let suffix = int_suffix(src, mem, p.a);
+            if suffix != TY_INTLIT && suffix != st {
+                ndiag(mem, E_PATTERN_TYPE, p, st as u32, suffix as u32);
+                return;
+            }
             if ty_is_128(st) {
                 ndiag(mem, E_PATTERN_TYPE, p, st as u32, 0);
                 return;

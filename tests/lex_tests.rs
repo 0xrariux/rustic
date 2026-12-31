@@ -157,7 +157,8 @@ fn rejected_lexemes() {
     assert_eq!(err("'a'"), E_CHAR_LITERAL);
     assert_eq!(err("let é = 3;"), E_NON_ASCII);
     assert_eq!(err("a @ b"), E_UNEXPECTED_CHAR);
-    assert_eq!(err("a ? b"), E_UNEXPECTED_CHAR);
+    assert_eq!(kinds("a?"), vec![T_IDENT, T_QUESTION]);
+    assert_eq!(err("a @ b"), E_UNEXPECTED_CHAR);
 }
 
 #[test]

@@ -4,7 +4,7 @@
 # (self/check.rs) that subrust itself checks and runs — lexing, parsing, then
 # type-checking a sample on subrust.
 #
-# The lex()/parse()/check() logic is VERBATIM except:
+# The lex()/parse()/check() logic is from the seed subset except:
 #   - `///`/`//!` doc comments -> `//` (doc comments intentionally rejected)
 #   - parse.rs's `tok_is` is dropped: check.rs's identical-signature `tok_is`
 #     (which uses tok_bytes, a return-borrow slice) serves both, so no `&str`
@@ -20,11 +20,10 @@
 # dead but must type-check.
 import re, os
 
+# Keep the seed syntax and fixed image format independent of the host extensions.
+from seed_source import read
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-
-
-def read(name):
-    return open(os.path.join(HERE, "..", "src", name)).read()
 
 
 def strip_docs(s):

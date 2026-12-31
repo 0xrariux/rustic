@@ -1,4 +1,6 @@
 
+mod variants;
+
 use crate::ast::*;
 use crate::check::*;
 use crate::diag::*;
@@ -291,6 +293,12 @@ pub fn start(mem: &Mem, chk: &Chk, inst: &mut Instance, fn_idx: usize, args: &[u
     }
     let f = chk.fns[fn_idx];
     let fnode = mem.node(f.node);
+    if (f.param_n != 0 || !args.is_empty()) && chk.enums[..chk.enum_n].iter().any(|e| e.payload)
+        && !variants::valid_args(mem, chk, f.first_param, args)
+    {
+        trap(inst, E_T_HOST, fnode);
+        return inst.status;
+    }
     if f.frame as usize > CAP_FRAME_MEM {
         trap(inst, E_T_STACK, fnode);
         return inst.status;
@@ -776,9 +784,22 @@ fn step(mem: &Mem, chk: &Chk, inst: &mut Instance) {
             }
             inst.v_n = base + total;
         }
-        N_ARRAY_LIT | N_TUPLE => {
-
+        N_TRY => {
             if c.step == 0 {
+                inst.cstack[ci].step = 1;
+                push_eval(mem, chk, inst, n.e, n);
+                return;
+            }
+            variants::propagate(chk, inst, n, i);
+        }
+        N_ARRAY_LIT | N_TUPLE | N_CTOR => {
+            if c.step == 0 {
+                if n.kind == N_CTOR {
+                    inst.cstack[ci].b = inst.v_n as u32;
+                    if !vpush(inst, chk.res[i] as u64, n) {
+                        return;
+                    }
+                }
                 inst.cstack[ci].a = n.b;
                 inst.cstack[ci].step = 1;
                 return;
@@ -788,6 +809,10 @@ fn step(mem: &Mem, chk: &Chk, inst: &mut Instance) {
                 inst.cstack[ci].a = mem.node(cur).link;
                 push_eval(mem, chk, inst, cur, n);
                 return;
+            }
+            if n.kind == N_CTOR {
+                let end = c.b as usize + chk.size_of(chk.ty[i]) as usize;
+                variants::pad(inst, inst.v_n, end, n);
             }
             inst.c_n -= 1;
         }
@@ -887,6 +912,16 @@ fn step(mem: &Mem, chk: &Chk, inst: &mut Instance) {
             }
             if c.step == 1 {
                 let subject = chk.ty[n.d as usize];
+                if ty_is_enum(subject) && chk.einfo(subject).payload {
+                    let body = variants::choose(mem, chk, inst, n, subject);
+                    if body == NODE_NIL {
+                        trap(inst, E_T_INTERNAL, n);
+                        return;
+                    }
+                    inst.cstack[ci].step = 2;
+                    push_eval(mem, chk, inst, body, n);
+                    return;
+                }
                 let high = if ty_is_128(subject) { vpop(inst) } else { 0 };
                 let v = vpop(inst);
                 let mut arm = n.b;

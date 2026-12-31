@@ -7,6 +7,9 @@ use crate::platform::*;
 use crate::{CAP_ARRS, CAP_CONSTS, CAP_ENUMS, CAP_FNS, CAP_LOCALS, CAP_NODES, CAP_REFS, CAP_SLICES,
             CAP_STRS, CAP_STR_POOL, CAP_STRUCTS, CAP_TUPLES, CAP_VALS, FRAME_MAX};
 
+pub(crate) mod variants;
+use variants::size_enum;
+
 pub const TY_ERR: u16 = 0;
 pub const TY_UNIT: u16 = 1;
 pub const TY_BOOL: u16 = 2;
@@ -167,6 +170,10 @@ pub const SINFO_NONE: SInfo = SInfo {
 
 #[derive(Clone, Copy)]
 pub struct EInfo {
+    pub family: u16,
+    pub success: u16,
+    pub error: u16,
+    pub payload: bool,
     pub name_tok: u32,
     pub first_variant: u32,
     pub variant_n: u32,
@@ -174,6 +181,10 @@ pub struct EInfo {
     pub state: u16,
 }
 pub const EINFO_NONE: EInfo = EInfo {
+    family: 0,
+    success: TY_UNIT,
+    error: TY_UNIT,
+    payload: false,
     name_tok: NODE_NIL,
     first_variant: NODE_NIL,
     variant_n: 0,
@@ -800,30 +811,11 @@ fn collect_enum(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, it: u32
     chk.enum_n += 1;
 }
 
-/// Lay out an enum: one tag slot plus the max variant payload. Field-less enums
-/// (the current subset) are a single tag slot.
-fn size_enum(_src: &str, mem: &mut Mem, chk: &mut Chk, _host: &HostDef, k: usize) {
-    if chk.enums[k].state == 2 {
-        return;
-    }
-    chk.enums[k].state = 1;
-    let mut v = chk.enums[k].first_variant;
-    while v != NODE_NIL {
-        let vn = mem.node(v);
-        if vn.e != NODE_NIL {
-            ndiag(mem, E_ENUM_PAYLOAD, vn, 0, 0);
-        }
-        v = vn.link;
-    }
-    chk.enums[k].size = 1;
-    chk.enums[k].state = 2;
-}
-
 /// Enum index by ident token, u16::MAX if none.
 fn find_enum(src: &str, mem: &Mem, chk: &Chk, name_tok: u32) -> u16 {
     let mut i = 0;
     while i < chk.enum_n {
-        if tok_eq(src, mem, chk.enums[i].name_tok, name_tok) {
+        if chk.enums[i].family == 0 && tok_eq(src, mem, chk.enums[i].name_tok, name_tok) {
             return i as u16;
         }
         i += 1;
@@ -851,7 +843,7 @@ fn variant_tag(src: &str, mem: &Mem, chk: &Chk, et: u16, name_tok: u32) -> u32 {
 fn enum_all_seen(chk: &Chk, et: u16, seen: u64) -> bool {
     let vn = chk.einfo(et).variant_n;
     let full = if vn >= 64 { u64::MAX } else { (1u64 << vn) - 1 };
-    seen & full == full
+    vn <= 64 && seen & full == full
 }
 
 fn collect_const(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, it: u32) {
@@ -947,6 +939,7 @@ fn ty_of(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, tn: u32) -> u1
             }
             intern_slice(mem, chk, elem, n.x & FLAG_MUT, n)
         }
+        N_TY_NAME if n.b != NODE_NIL => variants::generic(src, mem, chk, host, n),
         N_TY_NAME => named_ty(src, mem, chk, host, n.a, n),
         N_TY_ARRAY => {
             let elem = ty_of(src, mem, chk, host, n.d);
@@ -976,6 +969,9 @@ fn ty_of(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, tn: u32) -> u1
             TY_ERR
         }
     };
+    if ty_is_enum(t) {
+        size_enum(src, mem, chk, host, (t - TY_ENUM0) as usize);
+    }
     if tn < CAP_NODES as u32 {
         chk.ty[tn as usize] = t;
     }
@@ -3040,7 +3036,17 @@ fn ck_expr(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, node: u32, e
 fn ck_expr_inner(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, node: u32, n: Node,
                  expected: u16) -> u16 {
     let i = node as usize;
+    if matches!(n.kind, N_CALL | N_ASSOC_CALL | N_PATHCONST)
+        || (n.kind == N_NAME && tok_is(src, mem, n.a, b"None")
+            && local_find(src, mem, chk, n.a) == usize::MAX)
+    {
+        if let Some(t) = variants::constructor(src, mem, chk, host, node, expected) {
+            return t;
+        }
+    }
     match n.kind {
+        N_TRY => variants::propagation(src, mem, chk, host, node, expected),
+        N_CTOR => chk.ty[i],
         N_LIT_UNIT => TY_UNIT,
         N_LIT_BOOL => TY_BOOL,
         N_LIT_STR => {
@@ -3728,6 +3734,7 @@ fn ck_expr_inner(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, node: 
             }
 
             let mut result = TY_ANY;
+            let payload = ty_is_enum(st) && chk.einfo(st).payload;
             let mut saw_wild = false;
             let mut saw_true = false;
             let mut saw_false = false;
@@ -3735,10 +3742,17 @@ fn ck_expr_inner(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, node: 
             let mut arm = n.b;
             while arm != NODE_NIL {
                 let an = mem.node(arm);
+                if payload {
+                    scope_push(chk);
+                }
                 let mut pat = an.b;
                 while pat != NODE_NIL {
-                    ck_pattern(src, mem, chk, pat, st, &mut saw_wild, &mut saw_true,
-                               &mut saw_false, &mut seen_variants);
+                    if payload {
+                        variants::pattern(src, mem, chk, pat, st, 0, an.c > 1);
+                    } else {
+                        ck_pattern(src, mem, chk, pat, st, &mut saw_wild, &mut saw_true,
+                                   &mut saw_false, &mut seen_variants);
+                    }
                     pat = mem.node(pat).link;
                 }
                 let guide = if result != TY_ANY && result != TY_INTLIT && result != TY_NEVER {
@@ -3747,6 +3761,9 @@ fn ck_expr_inner(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, node: 
                     expected
                 };
                 let t = ck_expr(src, mem, chk, host, an.e, guide);
+                if payload {
+                    scope_pop(chk);
+                }
                 let t = if t == TY_FLOATLIT { concrete(src, mem, chk, an.e, t) } else { t };
                 if t == TY_ERR {
                     return TY_ERR;
@@ -3808,6 +3825,12 @@ fn ck_expr_inner(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, node: 
             while back != NODE_NIL {
                 chk.ty[back as usize] = result;
                 back = mem.node(back).link;
+            }
+            if payload {
+                if mem.diag_n != 0 {
+                    return TY_ERR;
+                }
+                saw_wild = variants::exhaustive(mem, chk, n, st);
             }
             let exhaustive = saw_wild
                 || (st == TY_BOOL && saw_true && saw_false)
@@ -3965,7 +3988,10 @@ fn ck_pattern(src: &str, mem: &mut Mem, chk: &mut Chk, pat: u32, st: u16, saw_wi
             chk.ty[i] = st;
         }
         N_PAT_ENUM => {
-
+            if p.x != 0 {
+                ndiag(mem, E_ARG_COUNT, p, 0, p.c);
+                return;
+            }
             if !ty_is_enum(st) {
                 ndiag(mem, E_PATTERN_TYPE, p, st as u32, 0);
                 return;

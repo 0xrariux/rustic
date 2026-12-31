@@ -4,7 +4,7 @@
 # program (self/parse.rs) that subrust itself checks and runs — lexing then
 # parsing a sample and reporting the item/node/diag counts.
 #
-# Like generate_lex.py, the lex()/parse() logic is VERBATIM but for two rewrites:
+# Like generate_lex.py, the lex()/parse() logic is from the seed subset but for two rewrites:
 #   - `///`/`//!` doc comments -> plain `//` (doc comments intentionally rejected)
 #   - tok_is's body is inlined to compare `src.as_bytes()` bytes directly,
 #     because its real body calls `ast::tok_text(src,t).as_bytes()` and tok_text
@@ -17,11 +17,10 @@
 # the real 16 384-node pool overflows subrust's 1024-slot frame cap.
 import re, os
 
+# Keep the seed syntax and fixed image format independent of the host extensions.
+from seed_source import read
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-
-
-def read(name):
-    return open(os.path.join(HERE, "..", "src", name)).read()
 
 
 def strip_docs(s):

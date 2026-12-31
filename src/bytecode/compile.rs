@@ -95,20 +95,22 @@ pub fn compile<'a>(
         let mut p = f.first_param;
         let mut argc = 0;
         let params = c.pc;
+        let mut slots = 0;
         while p != NODE_NIL {
             let t = c.ty(p);
             if !supported(t) {
                 return Err(c.error(p, UNSUPPORTED));
             }
-            if c.res(p) as usize != c.pc - params {
+            if c.res(p) as usize != slots {
                 return Err(c.error(p, INVALID));
             }
             c.declare(p, t)?;
             c.layout(p, t, 0)?;
+            slots += c.width(t);
             argc += 1;
             p = mem.node(p).link;
         }
-        if argc != f.param_n || c.pc - params > c.frame {
+        if argc != f.param_n || slots > c.frame {
             return Err(c.error(f.node, INVALID));
         }
         let start = c.pc;
@@ -116,7 +118,12 @@ pub fn compile<'a>(
             op: Op::Slot,
             arg: start as u32,
             extra: f.frame,
-            height: (start - params) as u16,
+            height: slots as u16,
+            // Entry records are never executed. Their span delimits the ABI.
+            span: Span {
+                lo: params as u32,
+                hi: start as u32,
+            },
             ..EMPTY
         };
         let body = mem.node(f.node).e;
@@ -252,8 +259,8 @@ impl Compiler<'_, '_> {
         Ok(())
     }
 
-    // One descriptor per flattened external slot. No checker metadata is
-    // retained by the VM, even for nested arrays of user-defined structures.
+    // One descriptor per ordinary flattened slot. Sum types additionally
+    // describe the active slots and sub-layout for every discriminant.
     #[inline(never)]
     fn layout(&mut self, id: u32, t: u16, depth: u16) -> Result<()> {
         if depth > PARSE_DEPTH_CAP || self.width(t) > CAP_VSTACK {
@@ -308,6 +315,23 @@ impl Compiler<'_, '_> {
             // produce an address/length pair.
             self.emit(id, Op::Slot, t, 0)?;
             self.emit(id, Op::Slot, t, 0)?;
+        } else if ty_is_enum(t) && self.width(t) > 1 {
+            let count = self.chk.einfo(t).variant_n;
+            self.emit(id, Op::Slot, t, count)?;
+            for tag in 0..count {
+                let header = self.emit(id, Op::Slot, TY_UNIT, 0)? as usize;
+                let mut fields = variants::fields(self.mem, self.chk, t, tag);
+                let mut active = 0;
+                while let Some(field) = fields.next(self.mem, self.chk) {
+                    self.layout(id, field, depth + 1)?;
+                    active += self.width(field);
+                }
+                if active >= self.width(t) {
+                    return Err(self.error(id, INVALID));
+                }
+                self.code[header].arg = active as u32;
+                self.code[header].extra = (self.pc - header - 1) as u32;
+            }
         } else if scalar(t) || ty_is_ref(t) {
             let limit = if ty_is_enum(t) {
                 self.chk.einfo(t).variant_n
@@ -318,7 +342,7 @@ impl Compiler<'_, '_> {
         } else if t != TY_UNIT {
             return Err(self.error(id, UNSUPPORTED));
         }
-        if self.pc - start != self.width(t) {
+        if self.pc - start < self.width(t) {
             return Err(self.error(id, INVALID));
         }
         Ok(())
@@ -406,6 +430,8 @@ impl Compiler<'_, '_> {
         use Op::*;
         let r = self.res(id);
         match n.kind {
+            N_CTOR => self.constructor(id, n, t, r)?,
+            N_TRY => self.propagate(id, n, t)?,
             N_LIT_UNIT => {}
             N_LIT_BOOL => {
                 self.emit(id, Small, t, n.x as u32)?;
@@ -844,10 +870,110 @@ impl Compiler<'_, '_> {
         Ok(())
     }
 
+    fn constructor(&mut self, id: u32, n: Node, t: u16, tag: u32) -> Result<()> {
+        if !ty_is_enum(t) || tag >= self.chk.einfo(t).variant_n {
+            return Err(self.error(id, INVALID));
+        }
+        let base = self.height;
+        self.literal(id, TY_U64, tag as u64)?;
+        let mut fields = variants::fields(self.mem, self.chk, t, tag);
+        let mut arg = n.b;
+        while let Some(field) = fields.next(self.mem, self.chk) {
+            self.value(arg, field)?;
+            arg = self.mem.node(arg).link;
+        }
+        let used = self.height - base;
+        if arg != NODE_NIL || used > self.width(t) {
+            return Err(self.error(id, INVALID));
+        }
+        if used < self.width(t) {
+            self.emit(id, Op::Resize(used as u16), t, used as u32)?;
+        }
+        Ok(())
+    }
+
+    fn propagate(&mut self, id: u32, n: Node, t: u16) -> Result<()> {
+        use Op::*;
+        let input = self.ty(n.e);
+        let info = self.chk.einfo(input);
+        let dest = self.chk.einfo(self.ret);
+        if info.family == 0
+            || info.family != dest.family
+            || info.error != dest.error
+            || t != info.success
+        {
+            return Err(self.error(id, INVALID));
+        }
+        self.value(n.e, input)?;
+        self.emit(id, Pick, TY_U64, info.size)?;
+        let success = self.emit(
+            id,
+            Branch(info.family == variants::OPTION),
+            TY_BOOL,
+            NODE_NIL,
+        )?;
+        let saved = self.height;
+        let live = 1 + self.chk.size_of(info.error);
+        self.emit(id, Resize(info.size as u16), self.ret, live)?;
+        self.emit(id, Return, self.ret, 0)?;
+        self.patch(success);
+        self.height = saved;
+        self.emit(id, Project(info.size as u16), t, 1)?;
+        Ok(())
+    }
+
+    // Every failure leaves the scrutinee intact for the next alternative.
+    // Test the tag before touching any of its active fields.
+    fn pattern(&mut self, id: u32, width: u32, misses: &mut u32) -> Result<()> {
+        use Op::*;
+        let p = self.mem.node(id);
+        if p.kind == N_PAT_WILD {
+            return Ok(());
+        }
+        let t = self.ty(id);
+        let distance = width
+            .checked_sub(p.e)
+            .ok_or_else(|| self.error(id, INVALID))?;
+        let k = self.res(id) as usize;
+        if p.kind == N_PAT_BIND {
+            self.declare(id, t)?;
+            self.emit(id, Pick, t, distance)?;
+            self.emit(id, Store(0), t, k as u32)?;
+            return Ok(());
+        }
+        let ty = if p.kind == N_PAT_ENUM { TY_U64 } else { t };
+        self.emit(id, Pick, ty, distance)?;
+        let values = &self.chk.vals[..self.chk.val_n];
+        let bits = match p.kind {
+            N_PAT_BOOL => p.x as u64,
+            N_PAT_STR => k as u64,
+            N_PAT_INT | N_PAT_BYTE | N_PAT_ENUM | N_PAT_CONST if k < values.len() => values[k],
+            _ => return Err(self.error(id, INVALID)),
+        };
+        if ty_is_128(ty) {
+            let high = *values.get(k + 1).ok_or_else(|| self.error(id, INVALID))?;
+            self.literal(id, TY_U64, bits)?;
+            self.literal(id, TY_U64, high)?;
+            self.emit(id, WideBinary(OP_EQ), ty, 0)?;
+        } else {
+            self.immediate(id, BinaryImmediate(OP_EQ), ty, bits)?;
+        }
+        *misses = self.emit(id, Branch(false), TY_BOOL, *misses)?;
+        if p.kind == N_PAT_ENUM {
+            let mut field = p.d;
+            while field != NODE_NIL {
+                self.pattern(field, width, misses)?;
+                field = self.mem.node(field).link;
+            }
+        }
+        Ok(())
+    }
+
     fn match_expr(&mut self, id: u32, n: Node, t: u16) -> Result<()> {
         use Op::*;
         let base = self.height;
         let subject = self.ty(n.d);
+        let payload = ty_is_enum(subject) && self.chk.einfo(subject).payload;
         let wide = ty_is_128(subject);
         if !scalar(subject) && !wide {
             return Err(self.error(n.d, UNSUPPORTED));
@@ -861,7 +987,12 @@ impl Compiler<'_, '_> {
             let mut hits = NODE_NIL;
             while pat != NODE_NIL {
                 let p = self.mem.node(pat);
-                if p.kind == N_PAT_WILD {
+                if payload {
+                    let mut misses = NODE_NIL;
+                    self.pattern(pat, self.chk.size_of(subject), &mut misses)?;
+                    hits = self.emit(pat, Jump, TY_UNIT, hits)?;
+                    self.patch(misses);
+                } else if p.kind == N_PAT_WILD {
                     hits = self.emit(pat, Jump, TY_UNIT, hits)?;
                 } else {
                     let k = self.res(pat) as usize;
@@ -1116,6 +1247,12 @@ fn valid_edges(code: &[Instruction], start: usize, pc: usize) -> bool {
     let Some(rest) = (ins.height as usize).checked_sub(pop) else {
         return false;
     };
+    match ins.op {
+        Op::Pick if ins.arg < ins.extra || ins.arg > ins.height as u32 => return false,
+        Op::Resize(old) if ins.arg > u32::from(old).min(ins.extra) => return false,
+        Op::Project(old) if ins.arg.saturating_add(ins.extra) > u32::from(old) => return false,
+        _ => {}
+    }
     let after = rest + push;
     let valid = |target: usize| {
         target >= start

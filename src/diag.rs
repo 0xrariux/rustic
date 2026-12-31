@@ -102,6 +102,10 @@ pub const E_SELF_CONTEXT: u16 = 0x032F;
 
 pub const E_BORROW_CONFLICT: u16 = 0x0330;
 pub const E_BORROW_UNSUPPORTED: u16 = 0x0331;
+pub const E_INFER_VARIANT: u16 = 0x0332;
+pub const E_TRY_TYPE: u16 = 0x0333;
+pub const E_TRY_ERROR: u16 = 0x0334;
+pub const E_PATTERN_FORM: u16 = 0x0335;
 
 pub const E_T_ARITH: u16 = 0x0401;
 pub const E_T_OOB: u16 = 0x0402;
@@ -178,7 +182,7 @@ pub fn diag_text(code: u16) -> &'static str {
         E_NO_ELSE => "this `if` is used as a value, so it needs an `else`",
         E_NEG_UNSIGNED => "cannot negate an unsigned integer",
         E_USE_UNSUPPORTED => "`use` is not needed: the host API is already in scope",
-        E_RECURSIVE_STRUCT => "recursive struct type",
+        E_RECURSIVE_STRUCT => "recursive type of infinite size",
         E_STR_FIELD => "&str cannot be stored in a struct in v0.1 (references)",
         E_BAD_OPERAND => "operator not supported for this type",
         E_CONST_OVERFLOW => "overflow or division by zero in constant evaluation",
@@ -195,7 +199,11 @@ pub fn diag_text(code: u16) -> &'static str {
         E_BAD_RECEIVER => "invalid receiver or associated function called as a method (use Type::function)",
         E_SUBSLICE_REF => "a sub-slice must be borrowed: write `&base[lo..hi]` (or `&mut …`)",
         E_UNKNOWN_VARIANT => "no such variant on this enum",
-        E_ENUM_PAYLOAD => "enum variant payloads are not yet in the subset (field-less enums only)",
+        E_ENUM_PAYLOAD => "only positional, owned Copy variant fields are supported",
+        E_INFER_VARIANT => "cannot infer Option or Result parameters; add a type annotation",
+        E_TRY_TYPE => "`?` requires matching Option or Result families for operand and function return",
+        E_TRY_ERROR => "`?` requires the same Result error type (no From conversion)",
+        E_PATTERN_FORM => "unsupported pattern combination; use separate arms and a catch-all pattern",
         E_BAD_MACRO => "unknown macro; only `assert!` is recognized in the subset",
         E_ASSERT_MSG => "assert! message must be a plain string literal (no format arguments)",
 

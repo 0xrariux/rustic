@@ -87,6 +87,10 @@ pub const E_ASSERT_MSG: u16 = 0x032E;
 pub const E_SELF_CONTEXT: u16 = 0x032F;
 pub const E_BORROW_CONFLICT: u16 = 0x0330;
 pub const E_BORROW_UNSUPPORTED: u16 = 0x0331;
+pub const E_INFER_VARIANT: u16 = 0x0332;
+pub const E_TRY_TYPE: u16 = 0x0333;
+pub const E_TRY_ERROR: u16 = 0x0334;
+pub const E_PATTERN_FORM: u16 = 0x0335;
 pub const E_T_ARITH: u16 = 0x0401;
 pub const E_T_OOB: u16 = 0x0402;
 pub const E_T_FUEL: u16 = 0x0403;
@@ -1660,9 +1664,7 @@ fn p_struct(src: &str, mem: &mut Mem, p: &mut P, derives: u16) -> u32 {
     mem.push_node(n)
 }
 
-// `enum Name { V1, V2(Type), ... }` — an N_VARIANT chain. A variant's optional
-// single payload `(Type)` is stored in `e` (field-less when NIL). Tuple/struct
-// variants beyond a single positional payload are not in the subset.
+// A variant owns a list of positional type nodes rooted at `e`.
 fn p_enum(src: &str, mem: &mut Mem, p: &mut P, derives: u16) -> u32 {
     let lo = cur(mem, p).pos;
     bump(p);
@@ -1682,19 +1684,13 @@ fn p_enum(src: &str, mem: &mut Mem, p: &mut P, derives: u16) -> u32 {
         if vname == NODE_NIL {
             return NODE_NIL;
         }
-        let mut payload = NODE_NIL;
-        if accept(mem, p, T_LPAREN) {
-            payload = p_type(src, mem, p);
-            if payload == NODE_NIL {
-                return NODE_NIL;
-            }
-            if !expect(mem, p, T_RPAREN) {
-                return NODE_NIL;
-            }
-        }
         let mut v = nd(N_VARIANT, vlo, prev_end(mem, p));
         v.a = vname;
-        v.e = payload;
+
+        if at(mem, p, T_LPAREN) {
+            mem.diag(E_ENUM_PAYLOAD, vlo, cur(mem, p).pos, 0, 0);
+            return NODE_NIL;
+        }
         let vn = mem.push_node(v);
         chain_push(mem, &mut first, &mut last, &mut count, vn);
         if !accept(mem, p, T_COMMA) && !at(mem, p, T_RBRACE) {

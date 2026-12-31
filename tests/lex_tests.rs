@@ -97,7 +97,11 @@ fn numbers() {
         ]
     );
 
-    assert_eq!(kinds("1."), vec![T_INT, T_DOT]);
+    assert_eq!(kinds("1."), vec![T_FLOAT]);
+    assert_eq!(kinds("1.; -1. 1. + 2."), vec![T_FLOAT, T_SEMI, T_MINUS, T_FLOAT, T_FLOAT, T_PLUS, T_FLOAT]);
+    assert_eq!(kinds("1..2 1..=2"), vec![T_INT, T_DOTDOT, T_INT, T_INT, T_DOTDOTEQ, T_INT]);
+    assert_eq!(kinds("1.max(2)"), vec![T_INT, T_DOT, T_IDENT, T_LPAREN, T_INT, T_RPAREN]);
+    assert_eq!(kinds("1._x"), vec![T_INT, T_DOT, T_IDENT]);
     assert_eq!(kinds("1..4"), vec![T_INT, T_DOTDOT, T_INT]);
     assert_eq!(kinds("x.0"), vec![T_IDENT, T_DOT, T_INT]);
 

@@ -477,7 +477,11 @@ pub fn lex(src: &str, mem: &mut Mem) -> bool {
                     i += 1;
                 }
 
-                if i + 1 < n && b[i] == b'.' && is_digit(b[i + 1]) {
+                // An empty fractional part is legal unless this starts a
+                // range or a field/method access (ASCII identifier subset).
+                if i < n && b[i] == b'.'
+                    && (i + 1 == n || (b[i + 1] != b'.' && !is_ident_start(b[i + 1])))
+                {
                     kind = T_FLOAT;
                     i += 1;
                     while i < n && (is_digit(b[i]) || b[i] == b'_') {

@@ -2001,3 +2001,17 @@ fn ticket3_parameters() {
         fn main() { print_i64(g(f(41, 0, 0))); }
     "#);
 }
+
+#[test]
+fn ticket7_trailing_dot() {
+    parity("dot", r#"
+        const X: f64 = 1.;
+        fn main() {
+            print_f64(X);
+            print_f64(-1.);
+            print_f64(1. + 2.);
+            print_f64(1.25 + 1e3);
+        }
+    "#);
+    rejected("dot_type", "const X: u64 = 1.;", E_TYPE_MISMATCH, "E0308");
+}

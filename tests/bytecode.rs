@@ -884,3 +884,35 @@ fn detached_telemetry_after_compiling_second_program() {
         assert_eq!(second.result(), value);
     }
 }
+
+#[test]
+fn jumps_past_64k_records_and_absolute_code_limit() {
+    // A small source can copy many slots from a single named constant.
+    let script = |n: usize| {
+        format!(
+        "const A:[u64;512]=[7;512]; fn f(left:bool)->u128 {{ if left {{ {} u128::MAX }} else {{ 9u128 }} }}",
+        "A;".repeat(n)
+    )
+    };
+    let (mut m, mut c) = checked(&script(257), &EMPTY_API);
+    let mut code = vec![EMPTY; code_capacity(&m, &c)];
+    assert_eq!(code.len(), 131584);
+    let err = compile(&m, &c, &EMPTY_API, &mut code).err().unwrap();
+    assert!(err.out_of_space() && err.hi > err.lo);
+    assert!(check_source(&script(130), &mut m, &mut c, &EMPTY_API));
+    let p = compile(&m, &c, &EMPTY_API, &mut code).unwrap();
+    assert!(p.len() > u16::MAX as usize);
+    let mut stacks = Box::new(STACKS_INIT);
+    let mut vm = Vm::new(&p, &mut stacks);
+    for left in [0, 1] {
+        assert_eq!(vm.start(0, &[left], FUEL), RAN_DONE);
+        assert_eq!(
+            vm.result(),
+            if left == 0 {
+                [9, 0]
+            } else {
+                [u64::MAX, u64::MAX]
+            }
+        );
+    }
+}

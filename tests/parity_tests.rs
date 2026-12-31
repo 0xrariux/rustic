@@ -2277,3 +2277,26 @@ fn main() {
 fn parity_wide_workload() {
     parity("wide_workload", include_str!("data/wide.rs"));
 }
+
+#[test]
+fn parity_slice_of_wide_tuples() {
+    parity("wide_tuple_slice", r#"
+        fn update(s:&mut [(i128,u64)]) {
+            s[1].0 += 3;
+            s[0].1 = 44;
+        }
+        fn take(s:&[(i128,u64)]) -> (i128,u64) { s[1] }
+        fn main() {
+            let mut a=[(i128::MIN, 5u64), (-9i128, 7u64), (u64::MAX as i128, 12u64)];
+            update(&mut a[1..3]);
+            let (n,c)=take(&a[1..]);
+            print_u64(n as u64);
+            print_i64((n>>64) as i64);
+            print_u64(c);
+            print_u64(a[1].1);
+            print_i64((a[1].0 as f64 as i128) as i64);
+            print_u64((a[1].0 as u128 >> 64) as u64);
+            print_bool((a[0].0 as f32 as i128)==i128::MIN);
+        }
+    "#);
+}

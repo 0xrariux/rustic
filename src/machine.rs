@@ -356,6 +356,9 @@ fn run(mem: &Mem, chk: &Chk, inst: &mut Instance) -> u16 {
     inst.status
 }
 
+// This has one caller. Keep the dispatch in the fuel loop so each AST
+// transition does not save and restore a separate native stack frame.
+#[inline(always)]
 fn step(mem: &Mem, chk: &Chk, inst: &mut Instance) {
     let ci = inst.c_n - 1;
     let c = inst.cstack[ci];

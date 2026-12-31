@@ -308,6 +308,40 @@ impl<'a> Vm<'a> {
                     v.copy_within(base + arg..base + arg + count, base);
                     self.sp = base + count;
                 }
+                Str(bytes) => {
+                    let id = v[self.sp - 1] as usize;
+                    if id >= program.strings {
+                        return self.fail(E_T_INTERNAL, ins.span);
+                    }
+                    let entry = program.data[id];
+                    if bytes {
+                        if self.sp == CAP_VSTACK {
+                            return self.fail(E_T_STACK, ins.span);
+                        }
+                        v[self.sp - 1] = POOL_TAG | entry.arg as u64;
+                        self.sp += 1;
+                    }
+                    v[self.sp - 1] = entry.extra as u64;
+                }
+                Subslice(has_end) => {
+                    self.sp -= 1 + has_end as usize;
+                    let len = v[self.sp - 1];
+                    let lo = v[self.sp];
+                    let hi = if has_end { v[self.sp + 1] } else { len };
+                    if lo > hi || hi > len {
+                        return self.fail(E_T_OOB, ins.span);
+                    }
+                    v[self.sp - 2] += lo * arg as u64;
+                    v[self.sp - 1] = hi - lo;
+                }
+                SliceIndex => {
+                    self.sp -= 2;
+                    let index = v[self.sp + 1];
+                    if index >= v[self.sp] {
+                        return self.fail(E_T_OOB, ins.span);
+                    }
+                    v[self.sp - 1] += index * ins.extra as u64;
+                }
                 Index | IndexAddress => {
                     self.sp -= 1;
                     let idx = v[self.sp];
@@ -328,6 +362,16 @@ impl<'a> Vm<'a> {
                 Read => {
                     self.sp -= 1;
                     let start = v[self.sp];
+                    if start & POOL_TAG != 0 && ty == TY_U8 {
+                        let offset = (start & !POOL_TAG) as usize;
+                        let Some(word) = program.data.get(program.strings + offset / 8) else {
+                            return self.fail(E_T_INTERNAL, ins.span);
+                        };
+                        let bits = word.arg as u64 | (word.extra as u64) << 32;
+                        v[self.sp] = (bits >> ((offset % 8) * 8)) & 255;
+                        self.sp += 1;
+                        continue;
+                    }
                     let count = ins.extra as usize;
                     if start > self.frame.end as u64 || start as usize + count > self.frame.end {
                         return self.fail(E_T_INTERNAL, ins.span);

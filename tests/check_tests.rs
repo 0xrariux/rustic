@@ -930,3 +930,11 @@ fn tuple_type_limits_and_fields() {
     assert_eq!(check_err("fn f()->(&u64,bool){let x=2u64; (&x,true)}"), E_REF_ESCAPES);
     assert_eq!(check_err("fn f()->(u8,u64){ (1u64,2u64) }"), E_TYPE_MISMATCH);
 }
+
+#[test]
+fn incompatible_slice_loans() {
+    let s = "fn read(a:&[u8], b:&mut [u8]){} fn main(){let mut x=[1u8,2]; read(&x, &mut x);}";
+    assert_eq!(check_err(s), E_BORROW_CONFLICT);
+    let s = "fn main(){let mut x=[1u8,2]; let y=&x[0..1]; x[0]=0; let _=y[0];}";
+    assert_eq!(check_err(s), E_BORROW_CONFLICT);
+}

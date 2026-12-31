@@ -32,6 +32,9 @@ enum Op {
     Address,
     Offset,
     IndexAddress,
+    SliceIndex,
+    Subslice(bool),
+    Str(bool),
     Read,
     Write(u16),
     Project(u16),
@@ -93,7 +96,9 @@ impl Instruction {
             Primitive(_) => (1 + self.arg as usize, 1),
             Jump | Unreachable | Slot => (0, 0),
             Call(argc) | Host(argc) => (argc as usize, n),
-            Read => (1, n),
+            Read | Str(_) => (1, n),
+            SliceIndex => (3, 1),
+            Subslice(end) => (3 + end as usize, 2),
             Write(_) => (n + 1, 0),
             Project(base) => (base as usize, n),
             Index => (self.arg as usize * n + 1, n),
@@ -135,10 +140,21 @@ pub fn initial_capacity(mem: &Mem, chk: &Chk) -> usize {
 /// Embedders may supply any buffer length and handle a capacity diagnostic.
 pub fn code_capacity(mem: &Mem, chk: &Chk) -> usize {
     let mut count = initial_capacity(mem, chk);
+    let mut bytes = false;
     for (i, n) in mem.nodes[..mem.node_n].iter().enumerate() {
         count = count.saturating_add(match n.kind {
             N_FOR => 12,
-            N_IF | N_WHILE | N_DOT | N_INDEX | N_METHOD => 1,
+            N_LIT_BSTR => {
+                bytes = true;
+                1
+            }
+            N_METHOD if matches!(chk.res[i], RES_STR_LEN | RES_STR_BYTES) => {
+                bytes = true;
+                0
+            }
+            N_SLICE | N_REFOF => 1,
+            N_INDEX => 2,
+            N_IF | N_WHILE | N_DOT | N_METHOD => 1,
             N_BINARY if matches!(n.x, OP_AND | OP_OR) => 2,
             N_ARM => 2,
             N_PAT_INT | N_PAT_BYTE | N_PAT_ENUM | N_PAT_CONST | N_PAT_BOOL | N_PAT_STR => 2,
@@ -152,6 +168,9 @@ pub fn code_capacity(mem: &Mem, chk: &Chk) -> usize {
             _ => 0,
         });
     }
+    if bytes {
+        count = count.saturating_add(chk.str_n + chk.pool_n.div_ceil(8));
+    }
     count.min(4 * crate::CAP_NODES + CAP_FNS)
 }
 
@@ -161,6 +180,8 @@ pub struct Program<'a> {
     code: &'a [Instruction],
     // Non-executable prefix, kept separate from all jump destinations.
     entries: &'a [Instruction],
+    // Optional read-only string offsets and packed bytes, never executable.
+    data: &'a [Instruction],
     strings: usize,
     descriptors: usize,
 }
@@ -175,7 +196,9 @@ impl Program<'_> {
     }
     /// Total bytes used in the code buffer, including ABI descriptors.
     pub fn code_bytes(&self) -> usize {
-        core::mem::size_of_val(self.code) + core::mem::size_of_val(self.entries)
+        core::mem::size_of_val(self.code)
+            + core::mem::size_of_val(self.entries)
+            + core::mem::size_of_val(self.data)
     }
 }
 

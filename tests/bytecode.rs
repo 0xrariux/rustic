@@ -770,3 +770,58 @@ fn tuple_abi_and_projections() {
         &[(0, 0), (7, 0)],
     );
 }
+
+#[test]
+fn slice_windows_and_host_effects() {
+    compare(
+        "slice_windows",
+        r#"
+        fn window(s:&[u64], lo:usize, end:usize)->&[u64] { &s[lo..end] }
+        fn step(s:&mut [u64]) { s[1] += 1; }
+        fn demo(x:u64)->u64 {
+            let mut a=[10u64,20,30,40];
+            step(&mut a);
+            event(x,true);
+            let hi=if x==5 { 6usize } else { 4usize };
+            let lo=if x==5 { 0usize } else { x as usize };
+            let w=window(&a,lo,hi);
+            event(w.len() as u64,false);
+            if w.len()==0 { 0 } else { sample(w[0]) }
+        }
+    "#,
+        &[(1, 0), (4, 0), (5, E_T_OOB), (6, E_T_OOB), (0, 0)],
+    );
+    let src = include_str!("data/slices.rs");
+    let (m, c) = checked(src, &EMPTY_API);
+    let mut code = vec![EMPTY; code_capacity(&m, &c)];
+    let p = compile(&m, &c, &EMPTY_API, &mut code).unwrap();
+    let mut stack = Box::new(STACKS_INIT);
+    let mut vm = Vm::new(&p, &mut stack);
+    for addr in [0, POOL_TAG, u64::MAX] {
+        assert_eq!(vm.start(0, &[addr, 2], FUEL), RAN_TRAP);
+        assert_eq!(vm.trap.code, E_T_HOST);
+    }
+    assert_eq!(vm.start(2, &[], FUEL), RAN_DONE);
+    assert_eq!(
+        machine::start(&m, &c, &mut Box::new(INSTANCE_INIT), 2, &[], FUEL),
+        RAN_DONE
+    );
+    assert_eq!(native("slice_case", src), (true, String::new()));
+}
+
+#[test]
+fn detached_byte_slices() {
+    let src = r#"fn demo()->u8 {
+        let s="abcdefghijk".as_bytes();
+        let x=&s[7..10];
+        x[1] + b"\n"[0]
+    }"#;
+    let (m, c) = checked(src, &EMPTY_API);
+    let mut code = vec![EMPTY; code_capacity(&m, &c)];
+    let p = compile(&m, &c, &EMPTY_API, &mut code).unwrap();
+    drop((m, c));
+    let mut buf = Box::new(STACKS_INIT);
+    let mut vm = Vm::new(&p, &mut buf);
+    assert_eq!(vm.start(0, &[], FUEL), RAN_DONE);
+    assert_eq!(vm.result(), &[115]);
+}

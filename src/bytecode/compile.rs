@@ -33,6 +33,7 @@ struct Compiler<'a, 'b> {
     frame: usize,
     ret: u16,
     jumps: Loop,
+    pool_use: u32,
 }
 
 /// Lower every function before starting any execution. The caller must pass
@@ -71,6 +72,7 @@ pub fn compile<'a>(
         frame: 0,
         ret: TY_UNIT,
         jumps: NO_LOOP,
+        pool_use: NODE_NIL,
     };
     let mut item = mem.root_first;
     while item != NODE_NIL {
@@ -122,16 +124,36 @@ pub fn compile<'a>(
         c.emit(body, Op::Return, f.ret, 0)?;
         c.verify(start)?;
     }
+    // Only programs which inspect string bytes need an owned pool.
+    // Keep this suffix outside the range verified as executable.
+    let used = c.pc;
+    if c.pool_use != NODE_NIL {
+        let id = c.pool_use;
+        for entry in &chk.strs[..chk.str_n] {
+            c.immediate(
+                id,
+                Op::Slot,
+                TY_STR,
+                entry.off as u64 | (entry.len as u64) << 32,
+            )?;
+        }
+        for chunk in chk.str_pool[..chk.pool_n].chunks(8) {
+            let mut word = [0; 8];
+            word[..chunk.len()].copy_from_slice(chunk);
+            c.immediate(id, Op::Slot, TY_U64, u64::from_le_bytes(word))?;
+        }
+    }
     Ok(Program {
-        code: &c.code[..c.pc],
+        code: &c.code[..used],
+        data: &c.code[used..c.pc],
         entries,
         strings: chk.str_n,
-        descriptors: c.descriptors,
+        descriptors: c.descriptors - (c.pc - used),
     })
 }
 
 fn supported(t: u16) -> bool {
-    scalar(t) || aggregate(t) || ty_is_ref(t) || t == TY_UNIT || t == TY_NEVER
+    scalar(t) || aggregate(t) || ty_is_ref(t) || ty_is_slice(t) || t == TY_UNIT || t == TY_NEVER
 }
 
 impl Compiler<'_, '_> {
@@ -265,6 +287,11 @@ impl Compiler<'_, '_> {
                     self.layout(id, a.elem, depth + 1)?;
                 }
             }
+        } else if ty_is_slice(t) {
+            // Neither half is an external argument. Only the script can
+            // produce an address/length pair.
+            self.emit(id, Op::Slot, t, 0)?;
+            self.emit(id, Op::Slot, t, 0)?;
         } else if scalar(t) || ty_is_ref(t) {
             let limit = if ty_is_enum(t) {
                 self.chk.einfo(t).variant_n
@@ -312,11 +339,14 @@ impl Compiler<'_, '_> {
                     // A checked shared reborrow reads the original mutable
                     // reference slot without changing its representation.
                     let local = self.vars[slot];
-                    if !matches!(ins.op, Op::Load)
-                        || !ty_is_ref(local)
-                        || !ty_is_ref(ins.ty)
-                        || self.chk.rinfo(ins.ty).mutable != 0
-                        || self.chk.rinfo(ins.ty).pointee != self.chk.rinfo(local).pointee
+                    let (from, to) = if ty_is_slice(local) && ty_is_slice(ins.ty) {
+                        (self.chk.slinfo(local), self.chk.slinfo(ins.ty))
+                    } else if ty_is_ref(local) && ty_is_ref(ins.ty) {
+                        (self.chk.rinfo(local), self.chk.rinfo(ins.ty))
+                    } else {
+                        return Err(fault(INVALID));
+                    };
+                    if !matches!(ins.op, Op::Load) || to.mutable != 0 || to.pointee != from.pointee
                     {
                         return Err(fault(INVALID));
                     }
@@ -362,6 +392,15 @@ impl Compiler<'_, '_> {
             N_LIT_UNIT => {}
             N_LIT_BOOL => {
                 self.emit(id, Small, t, n.x as u32)?;
+            }
+            N_LIT_BSTR => {
+                self.pool_use = id;
+                let k = r as usize;
+                if k + 1 >= self.chk.val_n {
+                    return Err(self.error(id, INVALID));
+                }
+                self.literal(id, TY_U64, self.chk.vals[k])?;
+                self.literal(id, TY_USIZE, self.chk.vals[k + 1])?;
             }
             N_LIT_STR => {
                 self.emit(id, Small, t, r)?;
@@ -492,6 +531,19 @@ impl Compiler<'_, '_> {
                 self.value(n.b, if t == TY_F32 { TY_U32 } else { TY_U64 })?;
             }
             N_ASSOC_CALL => self.call(id, n, t, r)?,
+            N_METHOD if r == RES_SLICE_LEN => {
+                let recv = self.ty(n.d);
+                if !ty_is_slice(recv) || t != TY_USIZE {
+                    return Err(self.error(id, INVALID));
+                }
+                self.value(n.d, recv)?;
+                self.emit(id, Project(2), t, 1)?;
+            }
+            N_METHOD if matches!(r, RES_STR_LEN | RES_STR_BYTES) => {
+                self.pool_use = id;
+                self.value(n.d, TY_STR)?;
+                self.emit(id, Str(r == RES_STR_BYTES), t, 0)?;
+            }
             N_METHOD if r & RES_ARRAY_LEN != 0 => {
                 let recv = self.ty(n.d);
                 self.value(n.d, recv)?;
@@ -543,6 +595,28 @@ impl Compiler<'_, '_> {
                 self.emit(id, Repeat, t, self.chk.size_of(a.elem))?;
             }
             N_REFOF if ty_is_ref(t) => self.place(n.e)?,
+            N_REFOF if ty_is_slice(t) => {
+                let inner = self.mem.node(n.e);
+                let elem = self.chk.slinfo(t).pointee;
+                if inner.kind == N_ARRAY_LIT && inner.c == 0 {
+                    self.literal(id, TY_U64, 0)?;
+                    self.literal(id, TY_USIZE, 0)?;
+                } else if inner.kind == N_SLICE {
+                    self.slice_base(inner.d, elem)?;
+                    self.value(inner.b, TY_USIZE)?;
+                    if inner.c != NODE_NIL {
+                        self.value(inner.c, TY_USIZE)?;
+                    }
+                    self.emit(
+                        n.e,
+                        Subslice(inner.c != NODE_NIL),
+                        t,
+                        self.chk.size_of(elem),
+                    )?;
+                } else {
+                    self.slice_base(n.e, elem)?;
+                }
+            }
             N_DEREF => {
                 self.value(n.e, self.ty(n.e))?;
                 self.emit(id, Read, t, 0)?;
@@ -598,9 +672,33 @@ impl Compiler<'_, '_> {
         Ok(())
     }
 
+    fn slice_base(&mut self, id: u32, elem: u16) -> Result<()> {
+        let t = self.ty(id);
+        if ty_is_arr(t) && self.chk.ainfo(t).elem == elem {
+            self.place(id)?;
+            self.literal(id, TY_USIZE, self.chk.ainfo(t).len as u64)
+        } else if ty_is_slice(t) && self.chk.slinfo(t).pointee == elem {
+            self.value(id, t)
+        } else {
+            Err(self.error(id, INVALID))
+        }
+    }
+
     fn project(&mut self, id: u32, n: Node, place: bool) -> Result<()> {
         let base = self.ty(n.d);
         let t = self.ty(id);
+        if n.kind == N_INDEX && ty_is_slice(base) {
+            if self.chk.slinfo(base).pointee != t {
+                return Err(self.error(id, INVALID));
+            }
+            self.value(n.d, base)?;
+            self.value(n.e, TY_USIZE)?;
+            self.emit(id, Op::SliceIndex, t, 0)?;
+            if !place {
+                self.emit(id, Op::Read, t, 0)?;
+            }
+            return Ok(());
+        }
         let deref = self.res(id) & RES_DEREF != 0;
         if deref && !ty_is_ref(base) {
             return Err(self.error(id, INVALID));

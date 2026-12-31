@@ -2015,3 +2015,25 @@ fn ticket7_trailing_dot() {
     "#);
     rejected("dot_type", "const X: u64 = 1.;", E_TYPE_MISMATCH, "E0308");
 }
+
+#[test]
+fn ticket5_self_type() {
+    parity("self_type", r#"
+        #[derive(Copy, Clone)] struct A { n: i64 }
+        #[derive(Copy, Clone)] struct B { b: bool }
+        impl A {
+            fn combine(&self, x: Self) -> Self {
+                let v: Self = Self { n: self.n + x.n }; v
+            }
+        }
+        impl B { fn invert(self) -> Self { Self { b: !self.b } } }
+        fn main() {
+            let a = A { n: 20 };
+            print_i64(a.combine(A { n: 22 }).n);
+            print_bool(B { b: false }.invert().b);
+        }
+    "#);
+    rejected("self_outside", "#[derive(Clone, Copy)] struct A {} impl A { fn f(self) {} } fn bad(x: Self) {}",
+             E_SELF_CONTEXT, "E0411");
+    rejected("self_literal", "fn bad() { let x = Self {}; }", E_SELF_CONTEXT, "E0411");
+}

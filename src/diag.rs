@@ -98,6 +98,8 @@ pub const E_ENUM_PAYLOAD: u16 = 0x032C;
 pub const E_BAD_MACRO: u16 = 0x032D;
 pub const E_ASSERT_MSG: u16 = 0x032E;
 
+pub const E_SELF_CONTEXT: u16 = 0x032F;
+
 pub const E_T_ARITH: u16 = 0x0401;
 pub const E_T_OOB: u16 = 0x0402;
 pub const E_T_FUEL: u16 = 0x0403;
@@ -184,6 +186,7 @@ pub fn diag_text(code: u16) -> &'static str {
         E_REF_ESCAPES => "references may only be function parameters/arguments in this version (not stored, returned, or in aggregates)",
         E_REF_MUT_NEEDED => "cannot take `&mut` of an immutable place",
         E_UNKNOWN_METHOD => "no method with this name on the receiver's type",
+        E_SELF_CONTEXT => "`Self` requires an enclosing impl",
         E_BAD_RECEIVER => "unsupported receiver: methods need `&self`/`&mut self` on a place or reference receiver in this version",
         E_SUBSLICE_REF => "a sub-slice must be borrowed: write `&base[lo..hi]` (or `&mut …`)",
         E_UNKNOWN_VARIANT => "no such variant on this enum",

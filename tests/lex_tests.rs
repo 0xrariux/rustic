@@ -81,7 +81,7 @@ fn keywords_and_reserved() {
     assert_eq!(kinds("return"), vec![T_KW_RETURN]);
     assert_eq!(kinds("enum"), vec![T_KW_ENUM]);
 
-    assert_eq!(kinds("Self"), vec![T_KW_RESERVED]);
+    assert_eq!(kinds("Self"), vec![T_KW_SELF_TYPE]);
 
     assert_eq!(kinds("union"), vec![T_IDENT]);
 

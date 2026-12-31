@@ -12,6 +12,7 @@ pub struct P {
     pub i: u32,
     pub depth: u16,
     pub no_struct: u16,
+    pub impl_tok: u32,
 }
 
 fn tk(mem: &Mem, p: &P) -> u16 {
@@ -229,6 +230,7 @@ pub fn parse(src: &str, mem: &mut Mem) -> bool {
         i: 0,
         depth: 0,
         no_struct: 0,
+        impl_tok: NODE_NIL,
     };
     let mut first = NODE_NIL;
     let mut last = NODE_NIL;
@@ -543,7 +545,9 @@ fn p_impl(src: &str, mem: &mut Mem, p: &mut P) -> u32 {
             mem.diag(E_EXPECTED_ITEM, t.pos, t.pos + t.len as u32, 0, t.kind as u32);
             return NODE_NIL;
         }
+        p.impl_tok = type_tok;
         let m = p_fn(src, mem, p, type_tok);
+        p.impl_tok = NODE_NIL;
         if m == NODE_NIL {
             return NODE_NIL;
         }
@@ -801,14 +805,28 @@ fn p_type(src: &str, mem: &mut Mem, p: &mut P) -> u32 {
     r
 }
 
+// Keep the span at the use site, but resolve the type as if the owner
+// were spelled out. The parser restores this context even on error.
+fn type_token(mem: &mut Mem, p: &P) -> u32 {
+    let t = cur(mem, p);
+    if t.kind != T_KW_SELF_TYPE {
+        return p.i;
+    }
+    if p.impl_tok == NODE_NIL {
+        mem.diag(E_SELF_CONTEXT, t.pos, t.pos + t.len as u32, 0, 0);
+    }
+    p.impl_tok
+}
+
 fn type_inner(src: &str, mem: &mut Mem, p: &mut P) -> u32 {
     let t = cur(mem, p);
     let lo = t.pos;
     let k = t.kind;
-    if k == T_IDENT {
+    if k == T_IDENT || k == T_KW_SELF_TYPE {
+        let name = type_token(mem, p);
         bump(p);
         let mut n = nd(N_TY_NAME, lo, prev_end(mem, p));
-        n.a = p.i - 1;
+        n.a = name;
         return mem.push_node(n);
     }
     if k == T_AMP {
@@ -1638,8 +1656,11 @@ fn p_primary(src: &str, mem: &mut Mem, p: &mut P) -> u32 {
         }
         return mem.push_node(n);
     }
-    if k == T_IDENT {
-
+    if k == T_IDENT || k == T_KW_SELF_TYPE {
+        if k == T_KW_SELF_TYPE && tk1(mem, p) != T_LBRACE && tk1(mem, p) != T_COLONCOLON {
+            mem.diag(E_EXPECTED_EXPR, lo, hi, 0, k as u32);
+            return NODE_NIL;
+        }
         if tk1(mem, p) == T_BANG {
             return p_macro(src, mem, p);
         }
@@ -1649,7 +1670,7 @@ fn p_primary(src: &str, mem: &mut Mem, p: &mut P) -> u32 {
         }
 
         if tk1(mem, p) == T_COLONCOLON {
-            let ty_tok = p.i;
+            let ty_tok = type_token(mem, p);
             bump(p);
             bump(p);
             let member = expect_ident(mem, p, false);
@@ -1812,7 +1833,7 @@ fn p_primary(src: &str, mem: &mut Mem, p: &mut P) -> u32 {
 
 /// `Name { field: expr, shorthand, ... }`
 fn p_struct_lit(src: &str, mem: &mut Mem, p: &mut P) -> u32 {
-    let name = p.i;
+    let name = type_token(mem, p);
     let lo = cur(mem, p).pos;
     bump(p);
     bump(p);
@@ -2085,7 +2106,7 @@ fn p_pattern(mem: &mut Mem, p: &mut P) -> u32 {
     if k == T_IDENT {
 
         if tk1(mem, p) == T_COLONCOLON {
-            let ty_tok = p.i;
+            let ty_tok = type_token(mem, p);
             bump(p);
             bump(p);
             let variant = expect_ident(mem, p, false);

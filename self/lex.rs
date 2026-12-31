@@ -51,6 +51,7 @@ pub const T_KW_RETURN: u16 = 31;
 pub const T_KW_PUB: u16 = 32;
 pub const T_KW_ENUM: u16 = 33;
 
+pub const T_KW_SELF_TYPE: u16 = 34;
 pub const T_KW_RESERVED: u16 = 28;
 
 pub const T_LPAREN: u16 = 40;
@@ -287,6 +288,9 @@ fn kw_lookup(w: &[u8]) -> u16 {
     if bytes_eq(w, b"impl") {
         return T_KW_IMPL;
     }
+    if bytes_eq(w, b"Self") {
+        return T_KW_SELF_TYPE;
+    }
     if bytes_eq(w, b"self") {
         return T_KW_SELF;
     }
@@ -313,7 +317,6 @@ fn kw_lookup(w: &[u8]) -> u16 {
         || bytes_eq(w, b"override")
         || bytes_eq(w, b"priv")
         || bytes_eq(w, b"ref")
-        || bytes_eq(w, b"Self")
         || bytes_eq(w, b"static")
         || bytes_eq(w, b"super")
         || bytes_eq(w, b"trait")

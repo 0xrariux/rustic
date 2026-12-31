@@ -660,3 +660,22 @@ fn benchmark_entry_and_event_counts() {
         }
     }
 }
+
+#[test]
+fn immediate_rhs_preserves_all_bits_overflow_and_budget() {
+    let src = "fn demo(x:u64) -> u64 { x + 0x8000000000000001u64 }";
+    compare("immediate", src, &[(1, 0), (1 << 63, E_T_ARITH), (42, 0)]);
+    let (mem, chk) = checked(src, &EMPTY_API);
+    let mut code = [EMPTY; 8];
+    let prog = compile(&mem, &chk, &EMPTY_API, &mut code).unwrap();
+    // Load x, checked add with a literal, return. The parameter descriptor
+    // consumes buffer space but never any execution budget.
+    assert_eq!(prog.len(), 3);
+    let mut stack = Box::new(STACKS_INIT);
+    let mut vm = Vm::new(&prog, &mut stack);
+    assert_eq!(vm.start(0, &[1], 2), RAN_TRAP);
+    assert_eq!(vm.trap.code, E_T_FUEL);
+    assert_eq!(vm.start(0, &[1], 3), RAN_DONE);
+    assert_eq!(vm.remaining(), 0);
+    assert_eq!(vm.result(), &[0x8000000000000002]);
+}

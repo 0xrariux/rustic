@@ -192,7 +192,11 @@ impl Compiler<'_, '_> {
     }
 
     fn literal(&mut self, id: u32, ty: u16, bits: u64) -> Result<()> {
-        let i = self.emit(id, Op::Small, ty, bits as u32)?;
+        self.immediate(id, Op::Small, ty, bits)
+    }
+
+    fn immediate(&mut self, id: u32, op: Op, ty: u16, bits: u64) -> Result<()> {
+        let i = self.emit(id, op, ty, bits as u32)?;
         self.code[i as usize].extra = (bits >> 32) as u32;
         Ok(())
     }
@@ -404,8 +408,23 @@ impl Compiler<'_, '_> {
                     return Err(self.error(id, INVALID));
                 }
                 self.value(n.d, lhs)?;
-                self.value(n.e, rhs)?;
-                self.emit(id, Binary(n.x), lhs, 0)?;
+                // A checked scalar literal has no effects. Carry its exact
+                // bits in the operation and keep the binary expression span.
+                if scalar(rhs)
+                    && matches!(
+                        self.mem.node(n.e).kind,
+                        N_LIT_INT | N_LIT_FLOAT | N_LIT_BYTE | N_PATHCONST
+                    )
+                {
+                    let k = self.res(n.e) as usize;
+                    if k >= self.chk.val_n {
+                        return Err(self.error(n.e, INVALID));
+                    }
+                    self.immediate(id, BinaryImmediate(n.x), lhs, self.chk.vals[k])?;
+                } else {
+                    self.value(n.e, rhs)?;
+                    self.emit(id, Binary(n.x), lhs, 0)?;
+                }
             }
             N_CAST => {
                 let from = self.ty(n.d);
@@ -627,8 +646,7 @@ impl Compiler<'_, '_> {
                         _ => return Err(self.error(pat, UNSUPPORTED)),
                     };
                     self.emit(pat, Dup, subject, 0)?;
-                    self.literal(pat, subject, bits)?;
-                    self.emit(pat, Binary(OP_EQ), subject, 0)?;
+                    self.immediate(pat, BinaryImmediate(OP_EQ), subject, bits)?;
                     hits = self.emit(pat, Branch(true), TY_BOOL, hits)?;
                 }
                 pat = p.link;

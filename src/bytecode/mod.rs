@@ -19,6 +19,7 @@ enum Op {
     Dup,
     Unary(u16),
     Binary(u16),
+    BinaryImmediate(u16),
     Cast(u16),
     Primitive(u16),
     Jump,
@@ -50,7 +51,7 @@ pub struct Instruction {
     ty: u16,
     height: u16,
     arg: u32,
-    // Upper immediate bits for Small, flattened slot count otherwise.
+    // Upper bits for immediate operands, flattened slot count otherwise.
     extra: u32,
     span: Span,
 }
@@ -87,7 +88,7 @@ impl Instruction {
             Assert | Branch(_) => (1, 0),
             Dup => (1, 2),
             Binary(_) | IndexAddress => (2, 1),
-            Unary(_) | Cast(_) | Offset => (1, 1),
+            Unary(_) | Cast(_) | Offset | BinaryImmediate(_) => (1, 1),
             Primitive(_) => (1 + self.arg as usize, 1),
             Jump | Unreachable | Slot => (0, 0),
             Call(argc) | Host(argc) => (argc as usize, n),

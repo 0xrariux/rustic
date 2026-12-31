@@ -349,6 +349,11 @@ impl<'a> Vm<'a> {
                     self.sp -= 1;
                     v[self.sp - 1] = ce_bin(op, v[self.sp - 1], v[self.sp], ty, &mut err);
                 }
+                BinaryImmediate(op) => {
+                    let rhs = ins.arg as u64 | (ins.extra as u64) << 32;
+                    let top = &mut v[self.sp - 1];
+                    *top = ce_bin(op, *top, rhs, ty, &mut err);
+                }
                 Cast(from) => {
                     let top = &mut v[self.sp - 1];
                     *top = cast_bits(*top, from, ty);

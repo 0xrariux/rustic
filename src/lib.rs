@@ -9,6 +9,8 @@
 
 mod borrow;
 pub mod apis;
+#[cfg(feature = "bytecode")]
+pub mod bytecode;
 pub mod ast;
 pub mod check;
 pub mod diag;

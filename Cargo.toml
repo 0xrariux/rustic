@@ -14,6 +14,7 @@ exclude = ["subrust-boot/vendor/", "self/", "/tests/data/"]
 [features]
 default = ["profile-host"]
 profile-host = []
+bytecode = []
 
 [lib]
 name = "rustic_script"

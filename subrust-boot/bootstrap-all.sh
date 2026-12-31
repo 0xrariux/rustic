@@ -62,6 +62,7 @@ p_clean() { cd "$here/$ST"; git clean -xdfq . >/dev/null 2>&1 || true; cd "$here
 
 p_stage0() { # 256-byte seed -> hex0/1/2 -> M0 -> M2-Planet + mescc-tools
     cd "$here/$ST"
+    mkdir -p AMD64/bin AMD64/artifact
     ./bootstrap-seeds/POSIX/AMD64/kaem-optional-seed kaem.amd64
     cd "$here"
 }

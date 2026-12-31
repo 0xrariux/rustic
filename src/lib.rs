@@ -1,12 +1,8 @@
 //! Rustic — an interpreter for a small subset of Rust.
 //!
 //! `no_std`, no alloc, zero dependencies, `forbid(unsafe_code)`. Scripts are
-//! real Rust source files; rustc is the reference implementation (PLAN.md §2).
-//!
-//! This file and `platform.rs` are the QUARANTINE ZONE (PLAN.md §4): the only
-//! modules allowed to use Rust constructs outside the bootstrap dialect
-//! (traits, cfg wiring, public-API conveniences). Every other module is pure
-//! dialect — the long-term self-hosting target.
+//! tested against rustc on the differential corpus. The bootstrap adapts
+//! the lexer, parser and checker. The separate loan pass uses native Rust.
 
 #![no_std]
 #![forbid(unsafe_code)]

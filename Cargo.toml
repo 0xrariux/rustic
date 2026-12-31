@@ -13,6 +13,7 @@ exclude = ["subrust-boot/vendor/", "self/", "/tests/data/"]
 
 [features]
 default = ["profile-host"]
+# Retained for callers that explicitly select the original capacity profile.
 profile-host = []
 bytecode = []
 

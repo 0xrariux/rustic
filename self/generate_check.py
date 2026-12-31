@@ -138,6 +138,14 @@ assert F64_TAIL in check_body, "parse_f64 tail drifted"
 check_body = check_body.replace(F64_TAIL,
     "    let _ = n; // float parsing (core's parser) stubbed in the self-hosted checker\n"
     "    ndiag(mem, E_BAD_NUMBER, at, 0, 0);\n    0")
+# Do not spend the fixed node pool on execution helpers not called by
+# the checker, the dialect emitter or the bootstrap harness.
+for name in ("wrap_prim", "wrap_prim128", "sat_prim", "sat_prim128",
+             "ce_bin128", "un_op128", "prim_is_sat", "fn_find_name",
+             "str_bytes", "str_pool_at"):
+    pattern = rf"^( *)pub fn {name}\(.*?^\1}}\n"
+    check_body, count = re.subn(pattern, "", check_body, flags=re.M | re.S)
+    assert count == 1, name
 # subrust requires `let` initializers (no deferred init + definite-assignment
 # analysis). The three declare-then-assign sites are each behaviour-equivalent to
 # a pre-initialized `let mut` (the default is dead — every path assigns before

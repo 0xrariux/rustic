@@ -3236,9 +3236,6 @@ pub const PRIM_ROTL: u32 = 10;
 pub const PRIM_ROTR: u32 = 11;
 
 // Is a primitive opcode saturating (vs wrapping)?
-pub fn prim_is_sat(op: u32) -> bool {
-    op == PRIM_SAT_ADD || op == PRIM_SAT_MUL
-}
 
 pub const RES_STR_LEN: u32 = 0x0400_0000;
 pub const RES_STR_BYTES: u32 = 0x0200_0000;
@@ -3576,20 +3573,6 @@ impl Chk {
     }
 
     // Bytes of an unescaped string literal entry.
-    pub fn str_bytes(&self, idx: u32) -> &[u8] {
-        let idx = idx as usize;
-        if idx >= self.str_n {
-            return &[];
-        }
-        let e = self.strs[idx];
-        let lo = e.off as usize;
-        let hi = lo + e.len as usize;
-        if hi <= self.pool_n {
-            &self.str_pool[lo..hi]
-        } else {
-            &[]
-        }
-    }
 
     // `&str` runtime span: (pool offset, byte length) for a string id, both 0
     // if out of range. Backs `.as_bytes()`/`.len()` on `&str` in the machine.
@@ -3597,13 +3580,6 @@ impl Chk {
 
     // One byte of the string pool by absolute offset (0 out of range). Used
     // by the machine to read pool-backed byte-string slices.
-    pub fn str_pool_at(&self, off: usize) -> u8 {
-        if off < self.pool_n {
-            self.str_pool[off]
-        } else {
-            0
-        }
-    }
 }
 
 // (bytes_eq provided by the lexer body)
@@ -5028,16 +5004,6 @@ pub fn un_op(op: u16, v: u64, t: u16, err: &mut CeErr) -> u64 {
 }
 
 // Function index by source name (entry-point lookup), or usize::MAX.
-pub fn fn_find_name(src: &str, mem: &Mem, chk: &Chk, name: &str) -> usize {
-    let mut i = 0;
-    while i < chk.fn_n {
-        if chk.fns[i].self_tok == NODE_NIL && bytes_eq(tok_bytes(src, mem.tok(chk.fns[i].name_tok)), name.as_bytes()) {
-            return i;
-        }
-        i += 1;
-    }
-    usize::MAX
-}
 
 pub fn min_signed(t: u16) -> u64 {
     match int_bits(t) {
@@ -5086,79 +5052,12 @@ pub fn mask_to(v: u64, t: u16) -> u64 {
 
 // A wrapping primitive op on 1-slot integers (sign-extended bits in/out).
 // Never traps — `.wrapping_*()` is defined for every input.
-pub fn wrap_prim(op: u32, a: u64, b: u64, t: u16) -> u64 {
-    let r = match op {
-        PRIM_WRAP_ADD => a.wrapping_add(b),
-        PRIM_WRAP_SUB => a.wrapping_sub(b),
-        PRIM_WRAP_MUL => a.wrapping_mul(b),
-        PRIM_WRAP_NEG => 0u64.wrapping_sub(a),
-        PRIM_WRAP_SHL => {
-            let w = int_bits(t) as u64;
-            a.wrapping_shl((b % w) as u32)
-        }
-        PRIM_ROTL | PRIM_ROTR => {
-            let w = int_bits(t) as u32;
-            let mut sh = (b as u32) % w;
-            if op == PRIM_ROTR {
-                sh = (w - sh) % w;
-            }
-            let m = if w >= 64 { u64::MAX } else { (1u64 << w) - 1 };
-            let v = a & m;
-            (v << sh) | (v >> ((w - sh) % w))
-        }
-        _ => 0,
-    };
-    mask_to(r, t)
-}
 
 // A wrapping primitive op on 128-bit integers (2-slot).
-pub fn wrap_prim128(op: u32, a: u128, b: u128) -> u128 {
-    match op {
-        PRIM_WRAP_ADD => a.wrapping_add(b),
-        PRIM_WRAP_SUB => a.wrapping_sub(b),
-        PRIM_WRAP_MUL => a.wrapping_mul(b),
-        PRIM_WRAP_NEG => 0u128.wrapping_sub(a),
-        PRIM_WRAP_SHL => a.wrapping_shl((b % 128) as u32),
-        PRIM_ROTL => a.rotate_left((b % 128) as u32),
-        PRIM_ROTR => a.rotate_right((b % 128) as u32),
-        _ => 0,
-    }
-}
 
 // A saturating primitive op on 1-slot integers: clamp to the type's range.
-pub fn sat_prim(op: u32, a: u64, b: u64, t: u16) -> u64 {
-    let w = int_bits(t);
-    if ty_is_signed(t) {
-        let sa = a as i64 as i128;
-        let sb = b as i64 as i128;
-        let r = if op == PRIM_SAT_ADD { sa + sb } else { sa * sb };
-        let max = (1i128 << (w - 1)) - 1;
-        let min = -(1i128 << (w - 1));
-        let c = if r > max { max } else if r < min { min } else { r };
-        mask_to(c as u64, t)
-    } else {
-        let ua = a as u128;
-        let ub = b as u128;
-        let r = if op == PRIM_SAT_ADD { ua + ub } else { ua * ub };
-        let max: u128 = if w == 64 { u64::MAX as u128 } else { (1u128 << w) - 1 };
-        let c = if r > max { max } else { r };
-        mask_to(c as u64, t)
-    }
-}
 
 // A saturating primitive op on 128-bit integers (2-slot).
-pub fn sat_prim128(op: u32, a: u128, b: u128, signed: bool) -> u128 {
-    if signed {
-        let sa = a as i128;
-        let sb = b as i128;
-        let r = if op == PRIM_SAT_ADD { sa.saturating_add(sb) } else { sa.saturating_mul(sb) };
-        r as u128
-    } else if op == PRIM_SAT_ADD {
-        a.saturating_add(b)
-    } else {
-        a.saturating_mul(b)
-    }
-}
 
 // Constant binary op on sign-extended bits; debug-profile semantics
 // (overflow/div0 = error). Also used by the machine in M3.
@@ -5312,106 +5211,8 @@ pub fn ce_bin(op: u16, a: u64, b: u64, t: u16, err: &mut CeErr) -> u64 {
 
 // 128-bit binary op (native i128/u128); comparisons return 0/1. Shared by
 // the machine for TY_I128/TY_U128 operands.
-pub fn ce_bin128(op: u16, a: u128, b: u128, signed: bool, err: &mut CeErr) -> u128 {
-    if op == OP_EQ { return (a == b) as u128; }
-    if op == OP_NE { return (a != b) as u128; }
-    if op == OP_LT { return (if signed { (a as i128) < (b as i128) } else { a < b }) as u128; }
-    if op == OP_LE { return (if signed { (a as i128) <= (b as i128) } else { a <= b }) as u128; }
-    if op == OP_GT { return (if signed { (a as i128) > (b as i128) } else { a > b }) as u128; }
-    if op == OP_GE { return (if signed { (a as i128) >= (b as i128) } else { a >= b }) as u128; }
-    if op == OP_BAND { return a & b; }
-    if op == OP_BOR { return a | b; }
-    if op == OP_BXOR { return a ^ b; }
-    if op == OP_SHL || op == OP_SHR {
-        if b >= 128 { err.any = true; return 0; }
-        let sh = b as u32;
-        return if op == OP_SHL {
-            a << sh
-        } else if signed {
-            ((a as i128) >> sh) as u128
-        } else {
-            a >> sh
-        };
-    }
-    if op == OP_DIV || op == OP_REM {
-        if b == 0 { err.any = true; return 0; }
-        if signed {
-            let x = a as i128;
-            let y = b as i128;
-            if x == i128::MIN && y == -1 { err.any = true; return 0; }
-            return (if op == OP_DIV { x / y } else { x % y }) as u128;
-        }
-        return if op == OP_DIV { a / b } else { a % b };
-    }
-    if signed {
-        let x = a as i128;
-        let y = b as i128;
-        if op == OP_ADD {
-            let r = x.wrapping_add(y);
-            if (x < 0) == (y < 0) && (r < 0) != (x < 0) {
-                err.any = true;
-                return 0;
-            }
-            return r as u128;
-        }
-        if op == OP_SUB {
-            let r = x.wrapping_sub(y);
-            if (x < 0) != (y < 0) && (r < 0) != (x < 0) {
-                err.any = true;
-                return 0;
-            }
-            return r as u128;
-        }
-
-        let r = x.wrapping_mul(y);
-        if x != 0 {
-            if x == -1 && y == i128::MIN {
-                err.any = true;
-                return 0;
-            }
-            if r / x != y {
-                err.any = true;
-                return 0;
-            }
-        }
-        return r as u128;
-    }
-    if op == OP_ADD {
-        let r = a.wrapping_add(b);
-        if r < a {
-            err.any = true;
-            return 0;
-        }
-        return r;
-    }
-    if op == OP_SUB {
-        if a < b {
-            err.any = true;
-            return 0;
-        }
-        return a - b;
-    }
-
-    let r = a.wrapping_mul(b);
-    if a != 0 && r / a != b {
-        err.any = true;
-        return 0;
-    }
-    r
-}
 
 // 128-bit unary op. OP_NOT = bitwise complement; OP_NEG = signed negate.
-pub fn un_op128(op: u16, v: u128, err: &mut CeErr) -> u128 {
-    if op == OP_NOT {
-        return !v;
-    }
-    let x = v as i128;
-    if x == i128::MIN {
-        err.any = true;
-        return 0;
-    }
-    x.wrapping_neg() as u128
-}
 
 // Decode a 128-bit integer literal magnitude (dec/hex, underscores, suffix
 // stripped); sets overflow via the diag if it exceeds u128.

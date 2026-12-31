@@ -1,7 +1,7 @@
 CI TREE db4a172e2edb7b10b510d5da3a070c43a0b310c9
 CI Linux:
 Linux (none) 6.12.117+deb13-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.117-1 (2026-11-12) x86_64 GNU/Linux
-Bootstrap logs in /tmp/tmp.Hoz9d7
+Bootstrap logs in /tmp/tmp.<id>
 rustc 1.85.1 (4eb161250 2025-03-15) (built from a source tarball)
 binary: rustc
 commit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181

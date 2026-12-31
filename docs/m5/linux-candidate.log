@@ -1,6 +1,6 @@
 Linux 6.12.117+deb13-cloud-amd64 x86_64
 45786c13460b4db427beba0fbd859a30f5b91eae
-Bootstrap logs in /tmp/tmp.YpMC7O
+Bootstrap logs in /tmp/tmp.<id>
 rustc 1.85.1 (4eb161250 2025-03-15) (built from a source tarball)
 binary: rustc
 commit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181

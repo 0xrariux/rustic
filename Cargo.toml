@@ -1,10 +1,10 @@
 [package]
 name = "rustic-script"
-version = "0.1.1"
+version = "0.1.0"
 edition = "2021"
 rust-version = "1.74"
 publish = false
-description = "Rustic is a no_std, no alloc, self-hosted embeddable Subset-of-Rust interpreter."
+description = "Embeddable, statically typed scripting for Rust with a no_std core and an optional bytecode VM."
 license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["interpreter", "rust-subset", "no_std", "sandbox", "scripting"]

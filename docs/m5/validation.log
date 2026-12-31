@@ -55,9 +55,9 @@ cargo test --release --no-default-features --workspace
 cargo test --release --no-default-features --workspace --features bytecode
 260 passed 0 failed 2 ignored
 tree
-rustic-script v0.1.1 (/Users/vincent/Developer/repos/rustic)
+rustic-script v0.1.1 (.)
 tree_vm
-rustic-script v0.1.1 (/Users/vincent/Developer/repos/rustic)
+rustic-script v0.1.1 (.)
 debug_vm – selected cases
 test detached_byte_slices ... ok
 test detached_strings_and_trap_spans ... ok

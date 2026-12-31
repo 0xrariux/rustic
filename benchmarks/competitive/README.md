@@ -2,6 +2,24 @@
 
 Le [rapport en français](../../docs/benchmark-concurrents-m5.md) compare une décision appelée par l’hôte, des calculs répétés dans le script et le régulateur HVAC. Le [protocole préalable](PROTOCOL.md) fixe le périmètre. Aucun moteur n’est modifié. Les dépendances de ce workspace et ses produits de compilation restent ici.
 
+## Candidat v0.1.0
+
+La campagne archivée appartient au commit `e86621cfbf0bf2bb03aff88d41fb7875992b6d5b`.
+La version interne du paquet local était alors `0.1.1`. Le candidat aligne ce
+champ sur `0.1.0` dans les deux verrous. Le moteur, les options, les scripts et
+les entrées des mesures sont inchangés. Pour contrôler le verrou, le vérificateur
+reconstitue en mémoire la seule ligne de version du paquet local avant de vérifier
+l’empreinte historique complète. Le rapport et les relevés gardent leur provenance.
+Pour reconstruire les adaptateurs du candidat puis comparer les résultats et les
+traces sans relancer les chronos, utiliser
+`python3 benchmarks/competitive/check_delivery.py --parity` depuis la racine.
+Cette commande utilise Cargo et les outils de développement macOS.
+
+Pour refaire **les chronométrages historiques**, utiliser une copie de travail
+détachée au commit `e86621c` avec les commandes de mesure ci-dessous et un
+répertoire de sortie neuf. Le contrôle strict de la campagne refuse un autre
+manifeste. Le mode `report` fonctionne directement dans le candidat.
+
 ## Reproduire
 
 Les résultats livrés proviennent de macOS ARM64, Python 3.15.2, Rust stable 1.100.0 et des outils de ligne de commande Apple 21. Le pilote utilise la bibliothèque standard de Python (3.10 ou plus récent), Git, Cargo, rustc, cc, file, otool, pmset, ps et /usr/bin/time. Il faut une cible native aarch64-apple-darwin, un compilateur C fonctionnel et l’accès à crates.io lors du premier chargement. Aucune dépendance Python externe. Le cœur Rustic conserve son manifeste sans dépendance et son minimum Rust 1.74. Ce minimum ne s’applique pas au workspace du banc.

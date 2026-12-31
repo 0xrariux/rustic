@@ -916,3 +916,20 @@ fn jumps_past_64k_records_and_absolute_code_limit() {
         );
     }
 }
+
+#[test]
+fn retry_counts_implicit_loads_in_shorthand_fields() {
+    let source = format!(
+        "#[derive(Clone, Copy)] struct P {{ a:u64,b:u64,c:u64,d:u64 }}
+         fn demo(x:u64)->u64 {{
+             let a=x; let b=a; let c=b; let d=c;
+             {} P{{a,b,c,d}}.d
+         }}",
+        "let _=P{a,b,c,d};".repeat(16)
+    );
+    let (m, c) = checked(&source, &EMPTY_API);
+    let mut code = vec![EMPTY; initial_capacity(&m, &c)];
+    let err = compile(&m, &c, &EMPTY_API, &mut code).err().unwrap();
+    assert!(err.out_of_space());
+    compare("implicit_loads", &source, &[(42, 0), (u64::MAX, 0)]);
+}

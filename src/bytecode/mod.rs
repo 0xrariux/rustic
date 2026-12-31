@@ -165,6 +165,8 @@ pub fn code_capacity(mem: &Mem, chk: &Chk) -> usize {
             }
             N_SLICE | N_REFOF => 1,
             N_INDEX => 2,
+            // Shorthand has no expression node to account for the field load.
+            N_FIELD_INIT if n.e == NODE_NIL => 1,
             N_IF | N_WHILE | N_DOT | N_METHOD => 1,
             N_BINARY if matches!(n.x, OP_AND | OP_OR) => 2,
             N_ARM => 2,

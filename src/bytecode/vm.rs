@@ -151,6 +151,11 @@ impl<'a> Vm<'a> {
         if ret.len() != self.reply_slots {
             return self.fail(E_T_HOST, ins.span);
         }
+        if ret.is_empty() {
+            self.pending = false;
+            self.sp -= self.argc;
+            return self.run();
+        }
         let descriptors = ins.descriptors();
         if descriptors != 0 {
             for (&v, &slot) in ret.iter().zip(&self.program.code[pc..pc + descriptors]) {
@@ -158,7 +163,7 @@ impl<'a> Vm<'a> {
                     return self.fail(E_T_HOST, ins.span);
                 }
             }
-        } else if !ret.is_empty() && !self.valid(ret[0], ins) {
+        } else if !self.valid(ret[0], ins) {
             return self.fail(E_T_HOST, ins.span);
         }
         self.pending = false;
@@ -181,13 +186,21 @@ impl<'a> Vm<'a> {
         }
         let mut status = self.start(fi, args, fuel);
         while let Some((id, args, n)) = self.request() {
-            let mut ret = [0u64; crate::HOST_RET_MAX];
-            let err = host.host_call(id, args, &mut ret[..n]);
+            // Keep scalar and void requests off the wide-return path.
+            let mut scalar = [0u64; 1];
+            let mut wide;
+            let ret = if n <= 1 {
+                &mut scalar[..n]
+            } else {
+                wide = [0u64; crate::HOST_RET_MAX];
+                &mut wide[..n]
+            };
+            let err = host.host_call(id, args, ret);
             if err != SR_OK {
                 self.fail(E_T_HOST, self.program.code[self.frame.pc - 1].span);
                 return err;
             }
-            status = self.resume(&ret[..n]);
+            status = self.resume(ret);
         }
         if status == RAN_DONE {
             SR_OK

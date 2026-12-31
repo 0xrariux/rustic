@@ -854,6 +854,35 @@ mod tests {
     use super::*;
 
     #[test]
+    fn descriptors_are_not_jump_targets() {
+        let mut code = [EMPTY; 4];
+        code[0] = Instruction {
+            op: Op::Host(0),
+            ty: TY_STRUCT0,
+            extra: 1,
+            ..EMPTY
+        };
+        code[1] = Instruction {
+            op: Op::Slot,
+            height: 1,
+            ty: TY_BOOL,
+            ..EMPTY
+        };
+        code[2] = Instruction {
+            op: Op::Jump,
+            height: 1,
+            arg: 1,
+            ..EMPTY
+        };
+        assert!(valid_edges(&code, 0, 0));
+        assert!(!valid_edges(&code, 0, 1));
+        assert!(!valid_edges(&code, 0, 2));
+        code[1].op = Op::Return;
+        assert!(!valid_edges(&code, 0, 0));
+        assert!(!valid_edges(&code[..1], 0, 0));
+    }
+
+    #[test]
     fn jump_range_and_stack_effects() {
         let mut code = [EMPTY; 4];
         code[1] = Instruction {

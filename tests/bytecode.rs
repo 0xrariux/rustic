@@ -591,3 +591,72 @@ fn cli_examples() {
 
 #[path = "support/hvac.rs"]
 mod hvac;
+
+#[test]
+fn large_arrays_use_flattened_parameter_width() {
+    let source = r#"
+        const ALL: [u64; 512] = [7u64; 512];
+        fn id(a: [u64; 512]) -> [u64; 512] { a }
+        fn main() {
+            let a = id(ALL);
+            assert!(a[511] == 7, "last");
+        }
+    "#;
+    let (m, c) = checked(source, &EMPTY_API);
+    let mut code = vec![EMPTY; code_capacity(&m, &c)];
+    let prog = compile(&m, &c, &EMPTY_API, &mut code).unwrap();
+    let mut stack = Box::new(STACKS_INIT);
+    let mut vm = Vm::new(&prog, &mut stack);
+    let mut ast = Box::new(INSTANCE_INIT);
+    assert_eq!(
+        call(
+            source,
+            &m,
+            &c,
+            &mut ast,
+            &mut Trace::default(),
+            "main",
+            &[],
+            FUEL
+        ),
+        SR_OK
+    );
+    assert_eq!(
+        vm.start(fn_find_name(source, &m, &c, "main"), &[], FUEL),
+        RAN_DONE
+    );
+    assert_eq!(native("large_array", source), (true, String::new()));
+}
+
+#[test]
+fn benchmark_entry_and_event_counts() {
+    for engine in ["ast", "bytecode"] {
+        for (name, api, calls) in [
+            ("compute", "none", 0),
+            ("decisions", "none", 0),
+            ("host", "test", 9),
+            ("hvac", "hvac", 4),
+        ] {
+            let result = Command::new(env!("CARGO_BIN_EXE_rustic-script"))
+                .args([
+                    "bench",
+                    &format!("tests/data/{name}.rs"),
+                    api,
+                    "3",
+                    "--engine",
+                    engine,
+                ])
+                .output()
+                .unwrap();
+            assert!(
+                result.status.success(),
+                "{}",
+                String::from_utf8_lossy(&result.stderr)
+            );
+            let out = String::from_utf8(result.stdout).unwrap();
+            assert!(out.contains("iterations=3 "));
+            assert!(out.contains(&format!("host calls total: {}\n", 104 * calls)));
+            assert_eq!(out.contains("generation_ns="), engine == "bytecode");
+        }
+    }
+}

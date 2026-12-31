@@ -96,7 +96,8 @@ impl Checked<'_> {
             #[cfg(feature = "bytecode")]
             Engine::Bytecode => {
                 let start = std::time::Instant::now();
-                let mut instructions = vec![bc::EMPTY; self.mem.node_n * 4 + self.chk.fn_n];
+                let capacity = bc::code_capacity(self.mem, self.chk);
+                let mut instructions = vec![bc::EMPTY; capacity];
                 let alloc = start.elapsed();
                 let start = std::time::Instant::now();
                 let program = bc::compile(self.mem, self.chk, self.api, &mut instructions)
@@ -112,7 +113,7 @@ impl Checked<'_> {
                     println!("alloc_ns={} generation_ns={} instructions={} code_bytes={} program_bytes={} reserved_bytes={} instance_bytes={}",
                         alloc.as_nanos(), generation.as_nanos(), program.len(), program.code_bytes(),
                         std::mem::size_of_val(&program),
-                        (self.mem.node_n * 4 + self.chk.fn_n) * std::mem::size_of::<bc::Instruction>(),
+                        capacity * std::mem::size_of::<bc::Instruction>(),
                         std::mem::size_of::<bc::Stacks>() + std::mem::size_of::<bc::Vm>());
                 }
                 run(&mut vm);

@@ -122,6 +122,28 @@ struct Entry {
     args: u16,
 }
 
+/// Bounded reservation used by the CLI and the differential harness. Arrays
+/// may occupy many slots despite a short spelling. Keep the original absolute
+/// code limit even for a script with many uses of a large aggregate constant.
+/// Embedders may supply any buffer length and handle a capacity diagnostic.
+pub fn code_capacity(mem: &Mem, chk: &Chk) -> usize {
+    let mut count = 4 * mem.node_n + chk.fn_n;
+    if chk.arr_n != 0 || chk.struct_n != 0 {
+        for (i, n) in mem.nodes[..mem.node_n].iter().enumerate() {
+            if n.kind == N_PARAM
+                || (n.kind == N_CALL && chk.res[i] & RES_HOST != 0)
+                || (n.kind == N_NAME && chk.res[i] & RES_CONST != 0)
+            {
+                let t = chk.ty[i];
+                if aggregate(t) {
+                    count = count.saturating_add(chk.size_of(t) as usize);
+                }
+            }
+        }
+    }
+    count.min(4 * crate::CAP_NODES + CAP_FNS)
+}
+
 /// An immutable program. Only the instruction buffer must outlive this value.
 /// Resolve public entry indices with fn_find_name before recycling the checker.
 pub struct Program<'a> {

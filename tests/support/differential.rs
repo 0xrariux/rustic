@@ -33,7 +33,7 @@ pub fn compare(
     fuel: u64,
 ) -> SrErr {
     let mut ast = Box::new(INSTANCE_INIT);
-    let mut code = vec![EMPTY; mem.node_n * 4 + chk.fn_n];
+    let mut code = vec![EMPTY; code_capacity(mem, chk)];
     let prog = match compile(mem, chk, api, &mut code) {
         Ok(p) => p,
         Err(e) => {

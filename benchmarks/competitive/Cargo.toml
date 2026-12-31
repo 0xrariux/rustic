@@ -1,0 +1,70 @@
+[workspace]
+resolver = "2"
+
+[package]
+name = "competitive"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[features]
+ast = ["dep:rustic-script"]
+vm = ["ast", "rustic-script/bytecode"]
+rhai-ast = ["dep:rhai"]
+grain = ["rhai-ast", "rhai/grain"]
+rune = ["dep:rune"]
+mimas = ["dep:mimas"]
+lua = ["dep:mlua"]
+
+[dependencies]
+rustic-script = {path = "../..", optional = true}
+rhai = {version = "=1.28.0", optional = true}
+rune = {version = "=0.14.2", optional = true}
+mimas = {version = "=0.4.0", optional = true}
+mlua = {version = "=0.12.3", optional = true, features = ["lua55","vendored"]}
+
+[profile.release]
+opt-level = 3
+debug = false
+strip = "symbols"
+lto = false
+codegen-units = 16
+panic = "unwind"
+
+[[bin]]
+name = "bench-rustic"
+path = "src/bin/rustic.rs"
+required-features = ["ast"]
+
+[[bin]]
+name = "bench-rhai"
+path = "src/bin/rhai.rs"
+required-features = ["rhai-ast"]
+
+[[bin]]
+name = "bench-grain"
+path = "src/bin/grain.rs"
+required-features = ["grain"]
+
+[[bin]]
+name = "bench-rune"
+path = "src/bin/rune.rs"
+required-features = ["rune"]
+
+[[bin]]
+name = "bench-mimas"
+path = "src/bin/mimas.rs"
+required-features = ["mimas"]
+
+[[bin]]
+name = "bench-lua"
+path = "src/bin/lua.rs"
+required-features = ["lua"]
+
+[[bin]]
+name = "bench-native"
+path = "src/bin/native.rs"
+
+[[bin]]
+name = "bench-floor"
+path = "src/bin/floor.rs"

@@ -828,3 +828,59 @@ fn detached_byte_slices() {
 
 #[path = "support/wide.rs"]
 mod wide;
+
+#[test]
+fn detached_telemetry_after_compiling_second_program() {
+    use std::fmt::Write;
+    let src = include_str!("data/telemetry.rs");
+    let (mut m, mut c) = checked(src, &EMPTY_API);
+    let mut code = vec![EMPTY; code_capacity(&m, &c)];
+    let p = compile(&m, &c, &EMPTY_API, &mut code).unwrap();
+    let fi = fn_find_name(src, &m, &c, "measure");
+    let mut ast = Box::new(INSTANCE_INIT);
+    let mut transcript = String::new();
+    let mut native_src = format!("mod telemetry {{ {src} pub fn run() {{");
+    let mut reference = Vec::new();
+    let mut host = Trace::default();
+    for (lo, hi) in [(0, 5), (5, 5), (0, 1), (1, 3), (3, 5), (0, 0)] {
+        let args = [0, u64::MAX, 8, 0, 4, lo, hi];
+        assert_eq!(
+            call(src, &m, &c, &mut ast, &mut host, "measure", &args, FUEL),
+            SR_OK
+        );
+        let [a, b, n] = ast.result() else { panic!() };
+        if (lo, hi) == (0, 5) {
+            assert_eq!((*a, *b, *n), (11, 1, 3));
+        }
+        reference.push((args, [*a, *b, *n]));
+        writeln!(transcript, "{a} {b} {n}").unwrap();
+        writeln!(
+            native_src,
+            r#"let (sum,n)=measure([0,u64::MAX,8,0,4],{lo},{hi});
+            println!("{{}} {{}} {{}}",sum as u64,(sum>>64) as u64,n);"#
+        )
+        .unwrap();
+    }
+    native_src.push_str("main(); } } fn main(){telemetry::run();}");
+    assert_eq!(native("telemetry", &native_src), (true, transcript));
+    assert!(host.0.is_empty());
+    let other = include_str!("../examples/demo.rs");
+    assert!(check_source(other, &mut m, &mut c, &EMPTY_API));
+    let mut code2 = vec![EMPTY; code_capacity(&m, &c)];
+    let demo = fn_find_name(other, &m, &c, "demo");
+    let p2 = compile(&m, &c, &EMPTY_API, &mut code2).unwrap();
+    drop((m, c, ast));
+    let mut stack = Box::new(STACKS_INIT);
+    let mut stack2 = Box::new(STACKS_INIT);
+    let mut second = Vm::new(&p, &mut stack2);
+    for (args, value) in reference {
+        let mut point = Vm::new(&p2, &mut stack);
+        assert_eq!(point.start(demo, &[], FUEL), RAN_DONE);
+        assert_eq!(point.result(), &[42]);
+        let mut vm = Vm::new(&p, &mut stack);
+        assert_eq!(vm.start(fi, &args, FUEL), RAN_DONE);
+        assert_eq!(second.start(fi, &args, FUEL), RAN_DONE);
+        assert_eq!(vm.result(), value);
+        assert_eq!(second.result(), value);
+    }
+}

@@ -11,6 +11,7 @@ const SHIMS: &str = "
 fn print_i64(v: i64) { println!(\"{v}\") }
 fn print_u64(v: u64) { println!(\"{v}\") }
 fn print_usize(v: usize) { println!(\"{v}\") }
+fn print_f32(v: f32) { println!(\"{v}\") }
 fn print_f64(v: f64) { println!(\"{v}\") }
 fn print_bool(v: bool) { println!(\"{v}\") }
 fn print_str(v: &str) { println!(\"{v}\") }
@@ -26,6 +27,7 @@ impl<'a> Platform for PrintHost<'a> {
         match id {
             0 => self.out.push_str(&format!("{}\n", args[0] as i64)),
             1 | 2 => self.out.push_str(&format!("{}\n", args[0])),
+            6 => self.out.push_str(&format!("{}\n", f32::from_bits(args[0] as u32))),
             3 => self.out.push_str(&format!("{}\n", f64::from_bits(args[0]))),
             4 => self.out.push_str(&format!("{}\n", args[0] != 0)),
             5 => {
@@ -2171,4 +2173,77 @@ fn ticket4_rejections() {
     rejected("mixed_cmp", "fn f(a: u32, b: &u32) -> bool { a == b }", E_TYPE_MISMATCH, "E0308");
     rejected("short_ref", "fn f(a: bool, b: &bool) -> bool { a && b }", E_TYPE_MISMATCH, "E0308");
     rejected("no_auto", "fn f(a: &u32) -> u32 { a }", E_TYPE_MISMATCH, "E0308");
+}
+
+#[test]
+fn ticket8_bits() {
+    parity("f32_bits", r#"
+        const C: f32 = 1.0000000596046448f32;
+        const ROUND: f32 = 16777216.0f32 + 1.0f32;
+        #[derive(Copy, Clone)] struct Pair { a: f32, b: f32 }
+        fn bits(x: f32) { print_u64(x.to_bits() as u64); }
+        fn scale(x: f32) -> f32 { 0.5 * x + 1. }
+        fn main() {
+            assert!(C.to_bits() == 0x3f800001u32, "single rounding");
+            assert!(ROUND == 16777216.0f32, "single precision");
+            let p = Pair { a: C, b: -0.0 };
+            let mut a: [f32; 2] = [p.a, p.b];
+            bits(a[0]); bits(a[1]);
+            a[1] += 1f32;
+            bits(a[1]);
+            let inferred = 1.0000000596046448;
+            bits(inferred);
+            bits(1.0e-45); bits(f32::from_bits(1));
+            bits(1.0f32 / 0.0); bits(-1.0f32 / 0.0);
+            let nan = 0.0f32 / 0.0;
+            print_bool(nan.is_nan()); print_bool(nan != nan);
+            let x = 1. + 2.5f32;
+            bits(5.5f32 % &x); bits(scale(x) - 0.5);
+            print_bool(x >= 3.5 && x <= 3.5 && x > 0. && x < 4.);
+            bits(18446744073709551615u64 as f32);
+            bits(340282366920938463463374607431768211455u128 as f32);
+            print_u64((-123.5f32 as i128) as u64);
+            print_i64(99999.0f32 as i8 as i64);
+            print_u64(nan as u64);
+            print_u64((C as f64).to_bits());
+            bits(1.0000000596046448f64 as f32);
+            let default = 1.0000000596046448;
+            print_u64((default as f64).to_bits());
+            print_f32(3.125);
+        }
+    "#);
+}
+
+#[test]
+fn ticket8_mixed_widths() {
+    rejected("f32_mixed", "fn f(a: f32, b: f64) -> f32 { a + b }", E_TYPE_MISMATCH, "E0308");
+    rejected("f32_suffix", "const X: f32 = 1.0f64;", E_TYPE_MISMATCH, "E0308");
+    rejected("f32_cast", "fn f() -> f32 { true as f32 }", E_BAD_CAST, "E0606");
+}
+
+#[test]
+fn ticket8_host_round_trip() {
+    use rustic_script::check::TY_F32;
+    use rustic_script::platform::{ht, HostDef, HostFnDef};
+    const API: HostDef = HostDef {
+        structs: &[],
+        fns: &[HostFnDef { name: "flip", params: &[ht(TY_F32)], ret: ht(TY_F32) }],
+    };
+    struct Flip;
+    impl Platform for Flip {
+        fn host_call(&mut self, id: u16, args: &[u64], ret: &mut [u64]) -> SrErr {
+            assert_eq!(id, 0);
+            assert_eq!(args, &[0x3f800001]);
+            assert_eq!(ret.len(), 1);
+            ret[0] = args[0] ^ 0x80000000;
+            SR_OK
+        }
+    }
+    let src = r#"fn main() { assert!(flip(1.0000000596046448).to_bits() == 0xbf800001u32, "flip"); }"#;
+    let mut mem = Box::new(MEM_INIT);
+    let mut chk = Box::new(CHK_INIT);
+    assert!(rustic_script::check_source(src, &mut mem, &mut chk, &API));
+    let mut inst = Box::new(INSTANCE_INIT);
+    assert_eq!(rustic_script::call(src, &mem, &chk, &mut inst, &mut Flip, "main", &[], 500), SR_OK);
+    assert_eq!(compiled("flip", &format!("{src} fn flip(x: f32) -> f32 {{ -x }}")), (String::new(), false));
 }

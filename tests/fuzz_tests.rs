@@ -770,3 +770,17 @@ fn seed_fuzz_soak() {
         seed_fuzz_batch(seed, 10);
     }
 }
+
+#[test]
+fn f32_generated_bits() {
+    let mut rng = Rng::new(8);
+    let mut src = String::from("fn main() {\n");
+    for i in 0..128 {
+        let mantissa = rng.next();
+        let exp = rng.below(75) as i32 - 60;
+        let op = ["+", "-", "*", "/", "%"][i % 5];
+        writeln!(src, "print_u64(({mantissa}e{exp}f32 {op} 1.125).to_bits() as u64);").unwrap();
+    }
+    src.push_str("}\n");
+    assert_eq!(interp(&src), compiled("f32_generated", &src));
+}

@@ -1,5 +1,5 @@
 
-use crate::check::{TY_BOOL, TY_F64, TY_I64, TY_STR, TY_U64, TY_UNIT, TY_USIZE};
+use crate::check::{TY_BOOL, TY_F32, TY_F64, TY_I64, TY_STR, TY_U64, TY_UNIT, TY_USIZE};
 use crate::platform::*;
 
 /// SR-seed word-memory size (words). See subrust-boot/SR-SEED.md.
@@ -58,6 +58,11 @@ pub const TEST_API: HostDef = HostDef {
         HostFnDef {
             name: "print_str",
             params: &[ht(TY_STR)],
+            ret: ht(TY_UNIT),
+        },
+        HostFnDef {
+            name: "print_f32",
+            params: &[ht(TY_F32)],
             ret: ht(TY_UNIT),
         },
     ],

@@ -13,7 +13,8 @@ pub trait Platform {
     /// Perform host function `id` (its index in HostDef.fns) with marshaled
     /// argument slots, writing return slots. Aggregates are flattened in
     /// field-declaration order; &str arguments arrive as string-table ids
-    /// the embedder resolves via `Chk::str_bytes`.
+    /// the embedder resolves via `Chk::str_bytes`. An f32 uses one slot with
+    /// its IEEE bits in the low 32 bits and the upper half zero.
     fn host_call(&mut self, id: u16, args: &[u64], ret: &mut [u64]) -> SrErr;
 
     /// Interpreter-internal debug logging (never script output).

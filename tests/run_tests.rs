@@ -18,6 +18,7 @@ impl<'a> Platform for PrintHost<'a> {
         match id {
             0 => self.out.push_str(&format!("{}\n", args[0] as i64)),
             1 | 2 => self.out.push_str(&format!("{}\n", args[0])),
+            6 => self.out.push_str(&format!("{}\n", f32::from_bits(args[0] as u32))),
             3 => self.out.push_str(&format!("{}\n", f64::from_bits(args[0]))),
             4 => self.out.push_str(&format!("{}\n", args[0] != 0)),
             5 => {

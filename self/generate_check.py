@@ -130,21 +130,31 @@ for frm, to in [
 BIND_ARM = "            other => other,\n"
 assert BIND_ARM in check_body, "binding arm drifted"
 check_body = check_body.replace(BIND_ARM, "            _ => inner[1],\n")
-# parse_f64 uses core's correctly-rounded float parser (core::str::from_utf8 +
-# .parse::<f64>()) — a std boundary that can't self-host. Stub its tail; the
-# sample has no float literals, so it is dead.
-F64_TAIL = """    let s = core::str::from_utf8(&buf[..n]).unwrap_or("");
-    match s.parse::<f64>() {
-        Ok(v) => v.to_bits(),
-        Err(_) => {
-            ndiag(mem, E_BAD_NUMBER, at, 0, 0);
-            0
+# core's correctly rounded parsers are unavailable on the seed. Reject
+# float literals as before. sr1i has no single-precision ALU either.
+a = check_body.index("        N_LIT_FLOAT => {", check_body.index("fn ck_expr_inner("))
+b = check_body.index("        N_LIT_INT => {", a)
+check_body = check_body[:a] + """        N_LIT_FLOAT => {
+            ndiag(mem, E_BAD_NUMBER, n, 0, 0);
+            TY_ERR
         }
-    }"""
-assert F64_TAIL in check_body, "parse_f64 tail drifted"
-check_body = check_body.replace(F64_TAIL,
-    "    let _ = n; // float parsing (core's parser) stubbed in the self-hosted checker\n"
-    "    ndiag(mem, E_BAD_NUMBER, at, 0, 0);\n    0")
+""" + check_body[b:]
+a = check_body.index("fn parse_float(")
+b = check_body.index("\n}", a) + 2
+check_body = check_body[:a] + check_body[b:]
+a = check_body.index("fn finalize_float(")
+b = check_body.index("\n}", a)
+check_body = check_body[:a] + """fn finalize_float(src: &str, mem: &mut Mem, chk: &mut Chk, node: u32, t: u16) {
+    ndiag(mem, E_BAD_NUMBER, mem.node(node), 0, 0);""" + check_body[b:]
+check_body = check_body.replace('if bytes_eq(w, b"f32") {\n        return TY_F32;',
+    'if bytes_eq(w, b"f32") {\n        ndiag(mem, E_UNKNOWN_TYPE, n, 0, 0); return TY_ERR;')
+for start, stop, marker in [
+    ("    if t == TY_F32 {", "    if t == TY_F64 {", "pub fn ce_bin("),
+    ("    if to == TY_F32 {", "    if to == TY_F64 {\n        if from", "pub fn cast_bits("),
+]:
+    a = check_body.index(start, check_body.index(marker))
+    b = check_body.index(stop, a)
+    check_body = check_body[:a] + check_body[b:]
 # Do not spend the fixed node pool on execution helpers not called by
 # the checker, the dialect emitter or the bootstrap harness.
 for name in ("wrap_prim", "wrap_prim128", "sat_prim", "sat_prim128",
@@ -167,10 +177,6 @@ for decl, repl in [
     # (documented stricture); annotate so it stays usize like the later use wants.
     ("    let mut i = 0;\n    let mut hex = false;\n",
      "    let mut i: usize = 0;\n    let mut hex = false;\n"),
-    # parse_f64 counters: `n >= 64` (compare vs literal) and `i` pin these to i32
-    # before their usize index uses (`buf[n]`, `w[i]`); annotate them usize.
-    ("    let mut buf = [0u8; 64];\n    let mut n = 0;\n    let mut i = 0;\n",
-     "    let mut buf = [0u8; 64];\n    let mut n: usize = 0;\n    let mut i: usize = 0;\n"),
 ]:
     assert decl in check_body, "deferred-let site drifted: %r" % decl
     check_body = check_body.replace(decl, repl)

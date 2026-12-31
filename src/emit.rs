@@ -762,6 +762,9 @@ fn line_col(src: &str, pos: u32) -> (usize, usize) {
 
 /// Serialize the checked program to image bytes, or Err(message).
 pub fn emit_image(src: &str, mem: &Mem, chk: &Chk) -> Result<Vec<u8>, String> {
+    if chk.ty[..mem.node_n].contains(&TY_F32) {
+        return Err("emit: the bootstrap image has no f32 operations".to_string());
+    }
     let mut e = Emit {
         src,
         mem,
@@ -777,7 +780,7 @@ pub fn emit_image(src: &str, mem: &Mem, chk: &Chk) -> Result<Vec<u8>, String> {
         let f = chk.fns[i];
         let body = e.node(mem.node(f.node).e);
         fn_bodies.push((body, f.frame as u64, f.param_n as u64));
-        if fn_is_main(src, mem, f.name_tok) {
+        if f.self_tok == NODE_NIL && fn_is_main(src, mem, f.name_tok) {
             entry = i as u64;
         }
     }

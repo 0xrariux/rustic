@@ -110,8 +110,8 @@ fn numbers() {
     assert_eq!(err("0x"), E_BAD_NUMBER);
     assert_eq!(err("0x1.2"), E_BAD_NUMBER);
     assert_eq!(kinds("1i16"), vec![T_INT]);
-    assert_eq!(err("1f32"), E_BAD_SUFFIX);
-    assert_eq!(err("1.5f32"), E_BAD_SUFFIX);
+    assert_eq!(kinds("1f32 1.5f32 1e3f32"), vec![T_FLOAT, T_FLOAT, T_FLOAT]);
+    assert_eq!(err("1.5f16"), E_BAD_SUFFIX);
     assert_eq!(err("1em"), E_BAD_SUFFIX);
     assert_eq!(err("0b1"), E_BAD_SUFFIX);
 }

@@ -641,13 +641,13 @@ fn suffix_kind(kind: u16, s: &[u8]) -> u16 {
         {
             return T_INT;
         }
-        if bytes_eq(s, b"f64") {
+        if bytes_eq(s, b"f64") || bytes_eq(s, b"f32") {
             return T_FLOAT;
         }
         return T_EOF;
     }
 
-    if bytes_eq(s, b"f64") {
+    if bytes_eq(s, b"f64") || bytes_eq(s, b"f32") {
         return T_FLOAT;
     }
     T_EOF

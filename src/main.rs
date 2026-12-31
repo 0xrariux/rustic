@@ -245,6 +245,7 @@ impl<'a> Platform for StdHost<'a> {
         match id {
             0 => println!("{}", args[0] as i64),
             1 | 2 => println!("{}", args[0]),
+            6 => println!("{}", f32::from_bits(args[0] as u32)),
             3 => println!("{}", f64::from_bits(args[0])),
             4 => println!("{}", args[0] != 0),
             5 => {
@@ -385,6 +386,7 @@ fn ty_label(src: &str, mem: &Mem, chk: &Chk, api: &HostDef, t: u16) -> String {
         TY_I64 => "i64".to_string(),
         TY_U64 => "u64".to_string(),
         TY_USIZE => "usize".to_string(),
+        TY_F32 => "f32".to_string(),
         TY_F64 => "f64".to_string(),
         TY_STR => "&str".to_string(),
         TY_INTLIT => "{integer}".to_string(),

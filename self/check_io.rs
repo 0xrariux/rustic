@@ -607,13 +607,13 @@ fn suffix_kind(kind: u16, s: &[u8]) -> u16 {
         {
             return T_INT;
         }
-        if bytes_eq(s, b"f64") {
+        if bytes_eq(s, b"f64") || bytes_eq(s, b"f32") {
             return T_FLOAT;
         }
         return T_EOF;
     }
 
-    if bytes_eq(s, b"f64") {
+    if bytes_eq(s, b"f64") || bytes_eq(s, b"f32") {
         return T_FLOAT;
     }
     T_EOF
@@ -3138,6 +3138,8 @@ pub const TY_F64: u16 = 15;
 pub const TY_STR: u16 = 16;
 pub const TY_INTLIT: u16 = 17;
 pub const TY_NEVER: u16 = 18;
+pub const TY_F32: u16 = 19;
+pub const TY_FLOATLIT: u16 = 20;
 pub const TY_ANY: u16 = 0xFFFF;
 
 pub const TY_HINT: u16 = 0x8000;
@@ -3208,8 +3210,12 @@ fn int_bits(t: u16) -> u32 {
     }
 }
 
+pub fn ty_is_float(t: u16) -> bool {
+    t == TY_F32 || t == TY_F64
+}
+
 fn ty_is_scalar(t: u16) -> bool {
-    t == TY_BOOL || (t >= TY_I8 && t <= TY_F64) || t == TY_STR
+    t == TY_BOOL || (t >= TY_I8 && t <= TY_F64) || t == TY_STR || t == TY_F32
 }
 
 pub const RES_CONST: u32 = 0x8000_0000;
@@ -4065,6 +4071,9 @@ fn named_ty(src: &[u8], mem: &mut Mem, chk: &Chk, host: &HostDef, name_tok: u32,
     if bytes_eq(w, b"usize") {
         return TY_USIZE;
     }
+    if bytes_eq(w, b"f32") {
+        ndiag(mem, E_UNKNOWN_TYPE, n, 0, 0); return TY_ERR;
+    }
     if bytes_eq(w, b"f64") {
         return TY_F64;
     }
@@ -4517,35 +4526,9 @@ fn int_range_ok(mag: u64, neg: bool, t: u16) -> bool {
     }
 }
 
-// Parse an f64 literal exactly as rustc does (core's correctly-rounded
+// Parse directly at the selected width (core's correctly-rounded
 // parser — hand-rolling this would risk L2 divergence).
-fn parse_f64(src: &[u8], mem: &mut Mem, tok_i: u32, at: Node) -> u64 {
-    let w = tok_bytes(src, mem.tok(tok_i));
-    let mut buf = [0u8; 64];
-    let mut n: usize = 0;
-    let mut i: usize = 0;
-    while i < w.len() {
-        let c = w[i];
-        if c == b'_' {
-            i += 1;
-            continue;
-        }
 
-        if c == b'f' {
-            break;
-        }
-        if n >= 64 {
-            ndiag(mem, E_BAD_NUMBER, at, 0, 0);
-            return 0;
-        }
-        buf[n] = c;
-        n += 1;
-        i += 1;
-    }
-    let _ = n; // float parsing (core's parser) stubbed in the self-hosted checker
-    ndiag(mem, E_BAD_NUMBER, at, 0, 0);
-    0
-}
 
 // Unescape a string literal token into the pool; returns a str entry index.
 // Decode a byte literal `b'x'` (or `b'\n'`) to its u8 value.
@@ -4721,8 +4704,18 @@ fn resolve_int_local(src: &[u8], mem: &mut Mem, chk: &mut Chk, name_tok: u32, t:
     }
 }
 
+// A pending float carries its source token until a width is known. In
+// particular never narrow previously rounded f64 bits to infer an f32.
+fn finalize_float(src: &[u8], mem: &mut Mem, chk: &mut Chk, node: u32, t: u16) {
+    ndiag(mem, E_BAD_NUMBER, mem.node(node), 0, 0);
+}
+
 // Concretize an INTLIT result at a commit point (rustc's i32 default).
 fn concrete(src: &[u8], mem: &mut Mem, chk: &mut Chk, node: u32, t: u16) -> u16 {
+    if t == TY_FLOATLIT {
+        finalize_float(src, mem, chk, node, TY_F64);
+        return TY_F64;
+    }
     if t == TY_INTLIT {
         finalize_int(src, mem, chk, node, TY_I32);
         return TY_I32;
@@ -5002,6 +4995,9 @@ pub fn un_op(op: u16, v: u64, t: u16, err: &mut CeErr) -> u64 {
         return mask_to(!v, t);
     }
 
+    if t == TY_F32 {
+        return v ^ 0x80000000;
+    }
     if t == TY_F64 {
         return (-f64::from_bits(v)).to_bits();
     }
@@ -5405,6 +5401,11 @@ fn default_pending_ints(src: &[u8], mem: &mut Mem, chk: &mut Chk) {
     let mut k = chk.local_n;
     while k > 0 && chk.locals[k - 1].depth == d {
         k -= 1;
+        if chk.locals[k].ty == TY_FLOATLIT {
+            let init = chk.locals[k].init;
+            chk.locals[k].ty = TY_F64;
+            finalize_float(src, mem, chk, init, TY_F64);
+        }
         if chk.locals[k].ty == TY_INTLIT {
             let init = chk.locals[k].init;
             chk.locals[k].ty = TY_I32;
@@ -5592,6 +5593,10 @@ fn ck_ex(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef, node: u32, ex
     if t == TY_NEVER {
         return expected;
     }
+    if t == TY_FLOATLIT && ty_is_float(expected) {
+        finalize_float(src, mem, chk, node, expected);
+        return expected;
+    }
     if t == TY_INTLIT && ty_is_int(expected) && expected != TY_INTLIT {
         finalize_int(src, mem, chk, node, expected);
         return expected;
@@ -5690,6 +5695,12 @@ fn ck_operands(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef, node: u
     if r == TY_ERR {
         return TY_ERR;
     }
+    if l == TY_FLOATLIT || r == TY_FLOATLIT {
+        if l == TY_FLOATLIT && r == TY_FLOATLIT && at.x < OP_EQ {
+            return TY_FLOATLIT;
+        }
+        return unify2(src, mem, chk, at, lhs, l, rhs, r, guide);
+    }
     if l == TY_INTLIT && r == TY_INTLIT {
         if guide != TY_ANY && ty_is_int(guide) && guide != TY_INTLIT {
             finalize_int(src, mem, chk, lhs, guide);
@@ -5723,6 +5734,20 @@ fn unify2(src: &[u8], mem: &mut Mem, chk: &mut Chk, at: Node, an: u32, a: u16, b
         return b;
     }
     if b == TY_NEVER {
+        return a;
+    }
+    if a == TY_FLOATLIT && b == TY_FLOATLIT {
+        let t = if ty_is_float(guide) { guide } else { TY_F64 };
+        finalize_float(src, mem, chk, an, t);
+        finalize_float(src, mem, chk, bn, t);
+        return t;
+    }
+    if a == TY_FLOATLIT && ty_is_float(b) {
+        finalize_float(src, mem, chk, an, b);
+        return b;
+    }
+    if b == TY_FLOATLIT && ty_is_float(a) {
+        finalize_float(src, mem, chk, bn, a);
         return a;
     }
     if a == TY_INTLIT && b == TY_INTLIT {
@@ -5786,9 +5811,8 @@ fn ck_expr_inner(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef, node:
             intern_slice(mem, chk, TY_U8, 0, n)
         }
         N_LIT_FLOAT => {
-            let bits = parse_f64(src, mem, n.a, n);
-            chk.res[i] = push_val(mem, chk, bits, n);
-            TY_F64
+            ndiag(mem, E_BAD_NUMBER, n, 0, 0);
+            TY_ERR
         }
         N_LIT_INT => {
             let sfx = int_suffix(src, mem, n.a);
@@ -5861,7 +5885,7 @@ fn ck_expr_inner(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef, node:
             if t == TY_ERR {
                 return TY_ERR;
             }
-            if t == TY_F64 || t == TY_INTLIT {
+            if ty_is_float(t) || t == TY_FLOATLIT || t == TY_INTLIT {
                 return t;
             }
             if ty_is_int(t) {
@@ -5932,9 +5956,9 @@ fn ck_expr_inner(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef, node:
                 };
                 let eq_only = op == OP_EQ || op == OP_NE;
                 let ok = if eq_only {
-                    ty_is_int(t) || t == TY_F64 || t == TY_BOOL || t == TY_STR
+                    ty_is_int(t) || ty_is_float(t) || t == TY_BOOL || t == TY_STR
                 } else {
-                    ty_is_int(t) || t == TY_F64
+                    ty_is_int(t) || ty_is_float(t)
                 };
                 if !ok {
                     ndiag(mem, E_BAD_OPERAND, n, op as u32, t as u32);
@@ -5950,7 +5974,7 @@ fn ck_expr_inner(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef, node:
                 return TY_ERR;
             }
 
-            if ty_is_int(t) || t == TY_F64 {
+            if ty_is_int(t) || ty_is_float(t) || t == TY_FLOATLIT {
                 return t;
             }
             ndiag(mem, E_BAD_OPERAND, n, op as u32, t as u32);
@@ -5969,9 +5993,9 @@ fn ck_expr_inner(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef, node:
             }
 
             let from = concrete(src, mem, chk, n.d, from);
-            let from_ok = ty_is_int(from) || from == TY_F64 || from == TY_BOOL;
-            let to_ok = ty_is_int(to) || to == TY_F64;
-            let pair_ok = from_ok && to_ok && !(from == TY_BOOL && to == TY_F64);
+            let from_ok = ty_is_int(from) || ty_is_float(from) || from == TY_BOOL;
+            let to_ok = ty_is_int(to) || ty_is_float(to);
+            let pair_ok = from_ok && to_ok && !(from == TY_BOOL && ty_is_float(to));
             if !pair_ok {
                 ndiag(mem, E_BAD_CAST, n, from as u32, to as u32);
                 return TY_ERR;
@@ -5984,14 +6008,16 @@ fn ck_expr_inner(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef, node:
                 return TY_ERR;
             }
             let fi = if n.kind == N_ASSOC_CALL {
-                if tok_is(src, mem, n.a, b"f64") && tok_is(src, mem, n.e, b"from_bits") {
+                let single = tok_is(src, mem, n.a, b"f32");
+                if (single || tok_is(src, mem, n.a, b"f64")) && tok_is(src, mem, n.e, b"from_bits") {
                     if n.c != 1 {
                         ndiag(mem, E_ARG_COUNT, n, 1, n.c);
                         return TY_ERR;
                     }
                     chk.res[i] = RES_PRIM;
-                    let _ = ck_ex(src, mem, chk, host, n.b, TY_U64);
-                    return TY_F64;
+                    let arg_ty = if single { TY_U32 } else { TY_U64 };
+                    let _ = ck_ex(src, mem, chk, host, n.b, arg_ty);
+                    return if single { TY_F32 } else { TY_F64 };
                 }
                 let s = find_struct(src, mem, chk, host, n.a);
                 if s == u16::MAX {
@@ -6120,14 +6146,15 @@ fn ck_expr_inner(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef, node:
                 return rt;
             }
 
-            if rt == TY_F64 {
+            let rt = concrete(src, mem, chk, n.d, rt);
+            if ty_is_float(rt) {
                 if n.c != 0 {
                     ndiag(mem, E_ARG_COUNT, n, 0, n.c);
                     return TY_ERR;
                 }
                 if tok_is(src, mem, n.a, b"to_bits") {
                     chk.res[i] = RES_PRIM | PRIM_TO_BITS;
-                    return TY_U64;
+                    return if rt == TY_F32 { TY_U32 } else { TY_U64 };
                 }
                 if tok_is(src, mem, n.a, b"is_nan") {
                     chk.res[i] = RES_PRIM | PRIM_IS_NAN;
@@ -6458,6 +6485,7 @@ fn ck_expr_inner(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef, node:
                     expected
                 };
                 let t = ck_expr(src, mem, chk, host, an.e, guide);
+                let t = if t == TY_FLOATLIT { concrete(src, mem, chk, an.e, t) } else { t };
                 if t == TY_ERR {
                     return TY_ERR;
                 }
@@ -6793,6 +6821,10 @@ fn ck_block(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef, node: u32,
         }
     }
 
+    if t == TY_FLOATLIT && (ty_is_float(expected) || mem.node(n.e).kind == N_NAME) {
+        t = if ty_is_float(expected) { expected } else { TY_F64 };
+        finalize_float(src, mem, chk, n.e, t);
+    }
     if node == chk.ret_borrow_body && n.e != NODE_NIL && !escape_safe(src, mem, chk, n.e) {
         ndiag(mem, E_REF_ESCAPES, mem.node(n.e), 0, 0);
     }
@@ -6829,6 +6861,11 @@ fn ck_assign(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef, node: u32
         return TY_ERR;
     }
 
+    if pt == TY_FLOATLIT && mem.node(n.d).kind == N_NAME {
+        let rhs = ck_expr(src, mem, chk, host, n.e, TY_ANY);
+        pt = if rhs == TY_F32 { TY_F32 } else { TY_F64 };
+        finalize_float(src, mem, chk, n.d, pt);
+    }
     if pt == TY_INTLIT && mem.node(n.d).kind == N_NAME {
         let vt = ck_expr(src, mem, chk, host, n.e, TY_ANY);
         if vt == TY_ERR {
@@ -6857,7 +6894,7 @@ fn ck_assign(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef, node: u32
         let op_ok = if n.x == OP_BAND || n.x == OP_BOR || n.x == OP_BXOR {
             ty_is_int(pt) || pt == TY_BOOL
         } else {
-            ty_is_int(pt) || pt == TY_F64
+            ty_is_int(pt) || ty_is_float(pt)
         };
         if !op_ok {
             ndiag(mem, E_BAD_OPERAND, n, n.x as u32, pt as u32);
@@ -6929,7 +6966,7 @@ fn ck_stmt(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef, s: u32) {
                     return;
                 }
 
-                if r == TY_INTLIT && mem.tok(n.a).kind != T_UNDERSCORE {
+                if (r == TY_INTLIT || r == TY_FLOATLIT) && mem.tok(n.a).kind != T_UNDERSCORE {
                     r
                 } else {
                     concrete(src, mem, chk, n.e, r)
@@ -6939,8 +6976,10 @@ fn ck_stmt(src: &[u8], mem: &mut Mem, chk: &mut Chk, host: &HostDef, s: u32) {
             let slot = local_add(src, mem, chk, n.a, t, n.x & FLAG_MUT, n);
             chk.res[i] = slot;
             chk.ty[i] = t;
+            if t == TY_FLOATLIT {
+                chk.locals[chk.local_n - 1].init = s;
+            }
             if t == TY_INTLIT {
-
                 chk.locals[chk.local_n - 1].init = n.e;
             }
 

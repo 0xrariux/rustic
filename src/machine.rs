@@ -585,8 +585,9 @@ fn step(mem: &Mem, chk: &Chk, inst: &mut Instance) {
                 return;
             }
 
-            if from == crate::check::TY_F64 {
-                let x = f64::from_bits(vpop(inst));
+            if ty_is_float(from) {
+                let v = vpop(inst);
+                let x = if from == TY_F32 { f32::from_bits(v as u32) as f64 } else { f64::from_bits(v) };
 
                 let r: u128 = if ty_is_signed(to) { (x as i128) as u128 } else { x as u128 };
                 vpush128(inst, r, n);
@@ -598,7 +599,12 @@ fn step(mem: &Mem, chk: &Chk, inst: &mut Instance) {
                 let raw = vpop(inst);
                 if ty_is_signed(from) { (raw as i64) as i128 as u128 } else { raw as u128 }
             };
-            if to == crate::check::TY_F64 {
+            if to == TY_F32 {
+                let x = if ty_is_signed(from) { (sv as i128) as f32 } else { sv as f32 };
+                vpush(inst, x.to_bits() as u64, n);
+                return;
+            }
+            if to == TY_F64 {
                 let x = if ty_is_signed(from) { (sv as i128) as f64 } else { sv as f64 };
                 vpush(inst, x.to_bits(), n);
                 return;
@@ -1228,7 +1234,12 @@ fn step(mem: &Mem, chk: &Chk, inst: &mut Instance) {
                 }
                 if op == PRIM_IS_NAN {
                     let a = vpop(inst);
-                    vpush(inst, f64::from_bits(a).is_nan() as u64, n);
+                    let nan = if chk.ty[n.d as usize] == TY_F32 {
+                        f32::from_bits(a as u32).is_nan()
+                    } else {
+                        f64::from_bits(a).is_nan()
+                    };
+                    vpush(inst, nan as u64, n);
                     return;
                 }
                 let rt = chk.ty[i];

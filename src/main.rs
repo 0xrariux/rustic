@@ -1,5 +1,7 @@
 
 mod emit;
+mod engine;
+use engine::{Checked, Engine};
 
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -15,7 +17,8 @@ use rustic_script::platform::{HostDef, Platform, SrErr, SR_OK};
 use rustic_script::{Mem, CHK_INIT, EMPTY_API, MEM_INIT, NODE_NIL};
 
 fn main() {
-    let args: Vec<String> = std::env::args().collect();
+    let mut args: Vec<String> = std::env::args().collect();
+    let engine = engine::select(&mut args);
     if args.len() < 3 {
         eprintln!("usage: rustic-script <lex|ast|check|run|bench|emit> <file.rs> [api: none|test|hvac]");
         exit(2);
@@ -75,7 +78,7 @@ fn main() {
                 .get(4)
                 .and_then(|s| s.parse().ok())
                 .unwrap_or(20_000);
-            bench(path, &src, &mut mem, api, args.get(3).map(|s| s.as_str()).unwrap_or("none"), iters);
+            bench(path, &src, &mut mem, api, args.get(3).map(|s| s.as_str()).unwrap_or("none"), iters, engine);
         }
         "emit" => {
             let mut chk: Box<Chk> = Box::new(CHK_INIT);
@@ -101,24 +104,12 @@ fn main() {
                 render_diags_ck(path, &src, &mem, Some((&chk, api)));
                 exit(1);
             }
-            let mut inst: Box<Instance> = Box::new(INSTANCE_INIT);
-            let mut host = StdHost { chk: &chk };
-            let e = rustic_script::call(&src, &mem, &chk, &mut inst, &mut host, "main", &[],
-                                  100_000_000);
-            if e != SR_OK {
-                let d = Diag {
-                    code: inst.trap_code,
-                    span: Span { lo: inst.trap_lo, hi: inst.trap_hi },
-                    a: 0,
-                    b: 0,
-                };
-                render_one(path, &src, &mem, d, Some((&chk, api)));
-                if inst.trap_code == E_T_ASSERT && inst.trap_msg != u32::MAX {
-                    let b = chk.str_bytes(inst.trap_msg);
-                    eprintln!("  message: {}", String::from_utf8_lossy(b));
-                }
-                exit(1);
-            }
+            let script = Checked { path, src: &src, mem: &mem, chk: &chk, api };
+            script.with_runner(engine, false, |runner| {
+                let mut host = StdHost { chk: &chk };
+                let result = script.execute(runner, &mut host, "main", &[], 100_000_000);
+                script.require_success(result);
+            });
         }
         _ => {
             eprintln!("usage: rustic-script <lex|ast|check|run|bench|emit> <file.rs>");
@@ -169,13 +160,14 @@ struct NullHost {
 }
 
 impl Platform for NullHost {
-    fn host_call(&mut self, _id: u16, _args: &[u64], _ret: &mut [u64]) -> SrErr {
+    fn host_call(&mut self, id: u16, args: &[u64], _ret: &mut [u64]) -> SrErr {
+        std::hint::black_box((id, args));
         self.calls += 1;
         SR_OK
     }
 }
 
-fn bench(path: &str, src: &str, mem: &mut Mem, api: &HostDef, api_name: &str, iters: u64) {
+fn bench(path: &str, src: &str, mem: &mut Mem, api: &HostDef, api_name: &str, iters: u64, engine: Engine) {
     let mut chk: Box<Chk> = Box::new(CHK_INIT);
     let t0 = std::time::Instant::now();
     let ok = rustic_script::check_source(src, mem, &mut chk, api);
@@ -184,7 +176,7 @@ fn bench(path: &str, src: &str, mem: &mut Mem, api: &HostDef, api_name: &str, it
         render_diags_ck(path, src, mem, Some((&chk, api)));
         exit(1);
     }
-    let mut inst: Box<Instance> = Box::new(INSTANCE_INIT);
+    let script = Checked { path, src, mem, chk: &chk, api };
     const FUEL: u64 = 100_000_000;
 
     let hvac = api_name == "hvac";
@@ -198,41 +190,42 @@ fn bench(path: &str, src: &str, mem: &mut Mem, api: &HostDef, api_name: &str, it
     let mut mh = BenchHvacHost { calls: 0 };
     let mut nh = NullHost { calls: 0 };
 
-    let mut run_once = |inst: &mut Instance| -> (SrErr, u64) {
-        let host: &mut dyn Platform = if hvac { &mut mh } else { &mut nh };
-        let e = rustic_script::call(src, mem, &chk, inst, host, entry, &argv, FUEL);
-        (e, FUEL - inst.fuel)
-    };
-
-    let (e, steps) = run_once(&mut inst);
-    if e != SR_OK {
-        eprintln!("bench: {entry} failed: err {e}, trap {:#06x}", inst.trap_code);
-        exit(1);
+    if iters == 0 {
+        eprintln!("bench needs a positive iteration count");
+        exit(2);
     }
-    for _ in 0..100 {
-        run_once(&mut inst);
-    }
-
-    let t1 = std::time::Instant::now();
-    for _ in 0..iters {
-        run_once(&mut inst);
-    }
-    let dt = t1.elapsed();
-
-    let per_call_ns = dt.as_nanos() as f64 / iters as f64;
-    let per_step_ns = per_call_ns / steps as f64;
-    let hosts = if hvac { mh.calls } else { nh.calls };
-    println!("load (lex+parse+check): {:.1} us", load.as_nanos() as f64 / 1000.0);
-    println!(
-        "{entry}: {iters} hot calls in {:.1} ms -> {:.2} us/call ({:.0} calls/s)",
-        dt.as_secs_f64() * 1000.0,
-        per_call_ns / 1000.0,
-        1e9 / per_call_ns
-    );
-    println!(
-        "steps/call: {steps} -> {:.1} ns/step; host calls total: {hosts}",
-        per_step_ns
-    );
+    script.with_runner(engine, true, |runner| {
+        let mut run_once = || {
+            let host: &mut dyn Platform = if hvac { &mut mh } else { &mut nh };
+            script.require_success(script.execute(runner, host, entry, &argv, FUEL))
+        };
+        let start = std::time::Instant::now();
+        let steps = run_once();
+        let first = start.elapsed();
+        for _ in 0..100 { run_once(); }
+        let start = std::time::Instant::now();
+        for _ in 0..iters { run_once(); }
+        let dt = start.elapsed();
+        if cfg!(feature = "bytecode") {
+            println!("load_ns={} first_ns={} hot_ns={} iterations={} common_bytes={}",
+                load.as_nanos(), first.as_nanos(), dt.as_nanos(), iters,
+                std::mem::size_of::<Mem>() + std::mem::size_of::<Chk>());
+        }
+        let per_call_ns = dt.as_nanos() as f64 / iters as f64;
+        let per_step_ns = per_call_ns / steps as f64;
+        let hosts = if hvac { mh.calls } else { nh.calls };
+        println!("load (lex+parse+check): {:.1} us", load.as_nanos() as f64 / 1000.0);
+        println!(
+            "{entry}: {iters} hot calls in {:.1} ms -> {:.2} us/call ({:.0} calls/s)",
+            dt.as_secs_f64() * 1000.0,
+            per_call_ns / 1000.0,
+            1e9 / per_call_ns
+        );
+        println!(
+            "steps/call: {steps} -> {:.1} ns/step; host calls total: {hosts}",
+            per_step_ns
+        );
+    });
 }
 
 /// The TEST_API host on real stdout (print_* by id order).

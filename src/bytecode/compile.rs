@@ -105,8 +105,7 @@ pub fn compile<'a>(
                 return Err(c.error(p, INVALID));
             }
             c.declare(p, t)?;
-            c.layout(p, t, 0)?;
-            slots += c.width(t);
+            slots += c.layout(p, t, 0)?;
             argc += 1;
             p = mem.node(p).link;
         }
@@ -262,17 +261,17 @@ impl Compiler<'_, '_> {
     // One descriptor per ordinary flattened slot. Sum types additionally
     // describe the active slots and sub-layout for every discriminant.
     #[inline(never)]
-    fn layout(&mut self, id: u32, t: u16, depth: u16) -> Result<()> {
+    fn layout(&mut self, id: u32, t: u16, depth: u16) -> Result<usize> {
         if depth > PARSE_DEPTH_CAP || self.width(t) > CAP_VSTACK {
             return Err(self.error(id, UNSUPPORTED));
         }
-        let start = self.pc;
+        let mut slots = 0;
         if ty_is_struct(t) {
             let info = self.chk.sinfo(t);
             if info.host == 0 {
                 let mut field = info.first_field;
                 while field != NODE_NIL {
-                    self.layout(id, self.ty(field), depth + 1)?;
+                    slots += self.layout(id, self.ty(field), depth + 1)?;
                     field = self.mem.node(field).link;
                 }
             } else {
@@ -286,10 +285,10 @@ impl Compiler<'_, '_> {
                     let h = field.ty;
                     if h.kind == HT_ARR && (scalar(h.elem) || ty_is_128(h.elem)) {
                         for _ in 0..h.len {
-                            self.layout(id, h.elem, depth + 1)?;
+                            slots += self.layout(id, h.elem, depth + 1)?;
                         }
                     } else if scalar(h.kind) || ty_is_128(h.kind) {
-                        self.layout(id, h.kind, depth + 1)?;
+                        slots += self.layout(id, h.kind, depth + 1)?;
                     } else {
                         return Err(self.error(id, UNSUPPORTED));
                     }
@@ -298,19 +297,21 @@ impl Compiler<'_, '_> {
         } else if ty_is_tuple(t) {
             let info = self.chk.tinfo(t);
             for &elem in &info.elems[..info.count as usize] {
-                self.layout(id, elem, depth + 1)?;
+                slots += self.layout(id, elem, depth + 1)?;
             }
         } else if ty_is_arr(t) {
             let a = self.chk.ainfo(t);
             if a.size != 0 {
                 for _ in 0..a.len {
-                    self.layout(id, a.elem, depth + 1)?;
+                    slots += self.layout(id, a.elem, depth + 1)?;
                 }
             }
         } else if ty_is_128(t) {
+            slots = 2;
             self.emit(id, Op::Slot, TY_U64, 0)?;
             self.emit(id, Op::Slot, TY_U64, 0)?;
         } else if ty_is_slice(t) {
+            slots = 2;
             // Neither half is an external argument. Only the script can
             // produce an address/length pair.
             self.emit(id, Op::Slot, t, 0)?;
@@ -318,17 +319,18 @@ impl Compiler<'_, '_> {
         } else if ty_is_enum(t) && self.width(t) > 1 {
             let count = self.chk.einfo(t).variant_n;
             self.emit(id, Op::Slot, t, count)?;
+            slots = 1;
             for tag in 0..count {
                 let header = self.emit(id, Op::Slot, TY_UNIT, 0)? as usize;
                 let mut fields = variants::fields(self.mem, self.chk, t, tag);
                 let mut active = 0;
                 while let Some(field) = fields.next(self.mem, self.chk) {
-                    self.layout(id, field, depth + 1)?;
-                    active += self.width(field);
+                    active += self.layout(id, field, depth + 1)?;
                 }
                 if active >= self.width(t) {
                     return Err(self.error(id, INVALID));
                 }
+                slots = slots.max(1 + active);
                 self.code[header].arg = active as u32;
                 self.code[header].extra = (self.pc - header - 1) as u32;
             }
@@ -338,14 +340,15 @@ impl Compiler<'_, '_> {
             } else {
                 0
             };
+            slots = 1;
             self.emit(id, Op::Slot, t, limit)?;
         } else if t != TY_UNIT {
             return Err(self.error(id, UNSUPPORTED));
         }
-        if self.pc - start < self.width(t) {
+        if slots != self.width(t) {
             return Err(self.error(id, INVALID));
         }
-        Ok(())
+        Ok(slots)
     }
 
     fn patch(&mut self, mut head: u32) {

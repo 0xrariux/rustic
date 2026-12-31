@@ -2323,3 +2323,96 @@ fn parity_match_both_halves() {
         }
     "#);
 }
+
+#[test]
+fn parity_positional_payloads_and_order() {
+    parity("variant_order", r#"
+#[derive(Copy, Clone)]
+struct Point { x: u64, y: u64 }
+#[derive(Copy, Clone)]
+enum Message {
+    Empty,
+    Data(Point, [u64; 2], u128, i128),
+    Flag(bool),
+}
+fn source(m: Message) -> Message { print_u64(7); m }
+fn describe(m: Message) -> u64 {
+    match source(m) {
+        Message::Data(_, _, 7, _) => { print_u64(1); 1 },
+        Message::Data(p, a, 18446744073709551623, -1) => {
+            print_u64(2);
+            p.x + p.y + a[1]
+        },
+        Message::Data(_, _, _, _) => { print_u64(3); 3 },
+        Message::Flag(false) | Message::Empty => { print_u64(4); 4 },
+        Message::Flag(true) => { print_u64(5); 5 },
+    }
+}
+fn main() {
+    let v = Message::Data(Point { x: 16, y: 20 }, [4, 6], 18446744073709551623, -1);
+    let copy = v;
+    assert!(describe(v) == 42);
+    assert!(describe(copy) == 42);
+    assert!(describe(Message::Empty) == 4);
+    assert!(describe(Message::Flag(true)) == 5);
+}
+"#);
+}
+
+#[test]
+fn parity_builtin_types_tags_and_nested_closers() {
+    parity("variant_types", r#"
+#[derive(Copy, Clone)]
+enum Fault { Missing, Position(usize) }
+fn opt(x: Option<u64>) -> u64 {
+    match x { Option::Some(n) => n, Option::None => 11 }
+}
+fn res(x: Result<u64, u64>) -> u64 {
+    match x { Result::Ok(n) => n, Result::Err(e) => e + 22 }
+}
+fn nested(x: Result<Option<u128>, Fault>) -> u64 {
+    match x {
+        Ok(Some(n)) => (n >> 64) as u64,
+        Ok(None) => 2,
+        Err(Fault::Position(n)) => n as u64,
+        Err(Fault::Missing) => 4,
+    }
+}
+fn main() {
+    let a: Option<u64> = Some(0);
+    let b: Result<u64,u64> = Ok(0);
+    assert!(opt(a)==0 && opt(None)==11 && res(b)==0 && res(Err(0))==22);
+    let inner = Option::<u128>::Some(1u128 << 64);
+    let y: Option<Option<u64>>=Some(None::<u64>);
+    let x: Result<Option<u128>,Fault>=Result::Ok(inner);
+    print_u64(nested(x));
+    print_u64(nested(Ok(None)));
+    print_u64(nested(Err(Fault::Position(3))));
+    print_u64(nested(Result::<Option<u128>,Fault>::Err(Fault::Missing)));
+    assert!(match y {Some(None) => true, _ => false});
+    assert!(res(Err::<u64,u64>(0))==22);
+    let mut shift=84u64;
+    shift >>= 1;
+    assert!(shift==42);
+}
+"#);
+}
+
+#[test]
+fn parity_propagate_different_success_widths() {
+    parity("variant_widths", r#"
+fn long(k: u64) -> Result<[u64;5],u128> {
+    if k==0 { Err(18446744073709551623) } else { Ok([k;5]) }
+}
+fn narrow(k:u64) -> Result<u64,u128> { Ok(long(k)?[3]) }
+fn wider(k:u64) -> Result<[u64;4],u128> { Ok([narrow(k)?;4]) }
+fn one(x: Option<Option<u128>>) -> Option<u64> { Some((x?? >> 64) as u64) }
+fn main() {
+    match wider(0) { Err(18446744073709551623) => print_u64(1), _ => assert!(false) }
+    match wider(42) { Ok(a) => print_u64(a[1]), _ => assert!(false) }
+    match one(None) { None => print_u64(3), _ => assert!(false) }
+    match one(Some(None)) { None => print_u64(4), _ => assert!(false) }
+    match one(Some(Some(1u128<<64))) { Some(n) => print_u64(n), _ => assert!(false) }
+}
+"#);
+}

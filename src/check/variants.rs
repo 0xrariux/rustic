@@ -63,7 +63,11 @@ fn owned(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, t: u16, n: Nod
         ndiag(mem, E_ENUM_PAYLOAD, n, 0, 0);
         return false;
     }
-    t != TY_ERR && t != TY_NEVER
+    if matches!(t, TY_NEVER | TY_ERR) {
+        ndiag(mem, E_INFER_VARIANT, n, 0, 0);
+        return false;
+    }
+    true
 }
 
 pub(super) fn size_enum(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, k: usize) {
@@ -260,6 +264,11 @@ pub(super) fn constructor(
         let (kind, tag) = builtin(src, mem, name)?;
         if parent != NODE_NIL && family(src, mem, parent) != kind {
             ndiag(mem, E_UNKNOWN_VARIANT, n, 0, 0);
+            return Some(TY_ERR);
+        }
+        let required = u32::from(kind == RESULT || tag == 1);
+        if required != arity {
+            ndiag(mem, E_ARG_COUNT, n, required, arity);
             return Some(TY_ERR);
         }
         let expected = exp_ty(expected);
@@ -484,6 +493,7 @@ fn covered(
 ) -> Option<bool> {
     let mut seen = 0u64;
     let mut partial = 0u64;
+    let mut products = 0u64;
     let mut arm = m.b;
     while arm != NODE_NIL {
         let mut root = mem.node(arm).b;
@@ -520,6 +530,8 @@ fn covered(
                             seen |= 1 << tag
                         } else if p.c == 1 {
                             partial |= 1 << tag
+                        } else {
+                            products |= 1 << tag
                         }
                     }
                 }
@@ -538,6 +550,9 @@ fn covered(
     for tag in 0..count {
         if seen & (1 << tag) != 0 {
             continue;
+        }
+        if products & (1 << tag) != 0 {
+            return None;
         }
         if partial & (1 << tag) == 0 {
             return Some(false);

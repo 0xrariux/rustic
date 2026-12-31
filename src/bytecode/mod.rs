@@ -176,7 +176,7 @@ pub fn code_capacity(mem: &Mem, chk: &Chk) -> usize {
             N_ARM => 2,
             N_CTOR => 1,
             N_TRY => 5,
-            N_PAT_BIND => 1,
+            N_PAT_BIND => 2,
             N_PAT_ENUM if chk.einfo(chk.ty[i]).payload => 3,
             N_PAT_INT if ty_is_128(chk.ty[i]) => 4,
             N_PAT_INT | N_PAT_BYTE | N_PAT_ENUM | N_PAT_CONST | N_PAT_BOOL | N_PAT_STR => 2,

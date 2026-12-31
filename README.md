@@ -28,9 +28,9 @@ L’exemple vérifie que le déplacement de `Point` donne 42. Il se termine sile
 | `cargo run --release -- bench tests/data/hvac.rs hvac 20000` | Appeler `tick` avec des capteurs simulés |
 | `cargo run --release -- emit tests/seed/recurse.rs boot > target/recurse.img` | Produire une image pour `sr1i` |
 
-## Jalon 3 sur la branche expérimentale
+## Jalon 4 sur la branche expérimentale
 
-La branche `experiment/bytecode-m3` apporte une VM à pile avec structures, tableaux fixes, emprunts, énumérations et `match`. La fonctionnalité Cargo `bytecode` est facultative. L’AST reste le choix par défaut. La branche `experiment/bytecode` garde la version et les mesures du jalon 2.
+La branche `experiment/bytecode-m4` ajoute les tuples typés, les tranches et les entiers de 128 bits à la VM à pile de `experiment/bytecode-m3`. La fonctionnalité Cargo `bytecode` est facultative. L’AST reste le choix par défaut. La branche `experiment/bytecode` garde la version et les mesures du jalon 2.
 
 ```sh
 cargo build --release --features bytecode
@@ -38,9 +38,10 @@ for engine in ast bytecode
 do
     target/release/rustic-script run examples/demo.rs none --engine "$engine"
     target/release/rustic-script run tests/data/hvac.rs hvac --engine "$engine"
+    target/release/rustic-script run tests/data/telemetry.rs none --engine "$engine"
 done
 cargo test --workspace --features bytecode
-python3 scripts/bench-bytecode.py --baseline docs/bytecode.csv
+python3 scripts/bench-m4.py --read docs
 ```
 
 `Point` vérifie le résultat 42 et se termine silencieusement. La simulation HVAC appelle `init` puis `tick` et affiche `tick returned [3, 0, 1], host calls 4`. Elle ne pilote aucun équipement. Le [guide de la VM](docs/bytecode.md) présente la séparation de la mémoire, les limites et la comparaison de 1 590 appels HVAC avec Rust natif. Les [mesures](docs/benchmarks.md) donnent les régressions observées et les seuils de rentabilité.

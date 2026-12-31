@@ -5,6 +5,13 @@ a file again when a rule changes and keep serving the previous checked
 program until the new one passes validation. A deployment running the CLI or
 an embedded application needs no Rust compiler to check and run a script.
 
+Try the [thermostat host](../examples/embed.rs) with
+`cargo run --release --example embed`. It loads [a heating rule](../examples/rules/heating.rs)
+from disk and checks it once. Each call to `tick(12)` pauses at `occupied()`
+until the host provides a boolean. The host gives each call a budget of
+10,000 interpreter transitions. To try another setpoint, edit the rule and
+run the same binary from the repository root.
+
 ## CLI reference
 
 Use the repository root as the working directory. `cargo install --path .`
@@ -33,6 +40,31 @@ target/release/rustic-script check examples/demo.rs
 target/release/rustic-script run examples/demo.rs
 rustc --edition=2021 -C overflow-checks=yes examples/demo.rs -o target/demo
 target/demo
+```
+
+### Compare both engines with Rust
+
+The [readings example](../examples/errors.rs) uses `Option`, `Result` and
+`?`. It requires both readings before checking for zeros. A single zero
+therefore reports a missing second reading. The two Rustic runs and the
+compiled program each check seven cases and exit silently on success.
+
+```sh
+cargo build --release --features bytecode
+target/release/rustic-script run examples/errors.rs none --engine ast
+target/release/rustic-script run examples/errors.rs none --engine bytecode
+rustc --edition=2021 -C overflow-checks=yes examples/errors.rs -o target/errors-native
+target/errors-native
+```
+
+For a visible result, run one step of the [simulated controller](../tests/data/hvac.rs).
+
+```sh
+target/release/rustic-script run tests/data/hvac.rs hvac --engine bytecode
+```
+
+```text
+tick returned [3, 0, 1], host calls 4
 ```
 
 ## Embedding

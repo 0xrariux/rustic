@@ -1,11 +1,9 @@
 # Rustic 0.1.0 release checklist
 
-This is a local candidate on `release/0.1.0`. The [release body](v0.1.0.md)
-is ready for a GitHub draft. No release date has been assigned. The only
-configured remote at preparation time was `upstream`, the original Subrust
-repository, with pushes disabled. **Never publish Rustic to that remote.**
-The tag `v0.1.0` was absent locally and on that upstream. Availability in a
-future Rustic repository must be checked separately.
+This checklist records how to validate the [release](v0.1.0.md) from
+`release/0.1.0`. The public repository is [0xrariux/rustic](https://github.com/0xrariux/rustic).
+The original Subrust repository is a read-only upstream. Use a fresh tag for
+each new release. Keep published tags on the commit that passed validation.
 
 ## Evidence and scope
 
@@ -18,7 +16,7 @@ future Rustic repository must be checked separately.
 | Minimum Rust | Rust 1.74.0 debug tests passed for all four feature combinations, with the same counts. The host example also ran on 1.74.0. |
 | Fixtures | Point checks 42. The differential tests cover 1,590 HVAC entries and 340 wide arithmetic cases. Both engines and native Rust check the seven error cases. |
 | Static and host checks | No added Clippy diagnostics against the [M5 audit](../docs/m5/audit.log). Existing counts are 45 for AST and 46 with bytecode. Self regeneration matched. The host C image check passed, including 13 reference and seven chain comparisons. |
-| Linux AMD64 | The [earlier complete seed run](../docs/m5/linux-m5.log) at `db9a92c` ended with `BOOTSTRAP_STATUS=0`. Its inputs, sources and build options are unchanged. This is historical evidence. Remote CI and a new Linux seed run are pending. |
+| Linux AMD64 | The [earlier complete seed run](../docs/m5/linux-m5.log) at `db9a92c` ended with `BOOTSTRAP_STATUS=0`. Check the test and bootstrap jobs for the exact release commit in [GitHub Actions](https://github.com/0xrariux/rustic/actions/workflows/ci.yml). |
 | Comparative data | The original two 21-block campaigns are preserved. The release version changes package metadata, including the path dependency's lock entry. The release adapters reproduce all recorded results and traces. No new timings were spliced into the study. |
 
 The full source archive includes third-party bootstrap tools under their
@@ -53,8 +51,10 @@ python3 benchmarks/competitive/check_delivery.py
 ```
 
 `release/check_archive.py` extracts the specified Git tree (HEAD by default)
-to temporary storage and checks the actual README commands, images, local
-links and case. It does not evaluate arbitrary Markdown as shell commands.
+to temporary storage. It checks the logo, links, paired benchmark figures,
+thermostat example and CLI commands. It also edits the temporary rule and
+reruns the host without recompiling. Test the public clone and Git dependency
+from a clean directory once the tag is available.
 Use Python 3.10 or later. To repeat the entire feature and long-test matrix,
 run these additional commands in a checkout with the minimum compiler installed.
 

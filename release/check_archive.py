@@ -87,7 +87,7 @@ def verify_table(root, readme):
                     ("rhai","Rhai AST"),("rune","Rune"),("mimas","Mimas"),("lua","Lua")]:
         line = next(row for row in readme.splitlines() if row.startswith("| "+name))
         cells = line.split("|")[2:5]
-        for field, cell in zip(["combined" if e=="mimas" else "prep","direct","hot"],cells):
+        for field, cell in zip(["combined" if e=="mimas" else "prep","direct","hot"],cells,strict=True):
             if field=="prep" and e=="native":
                 check(cell.strip()=="N/A","native prep")
                 continue
@@ -95,7 +95,39 @@ def verify_table(root, readme):
                 quoted = Decimal(value.strip().replace(",",""))
                 measured = data[e,campaign,field]/(1 if field=="hot" else 1000)
                 check(measured.quantize(quoted, rounding=ROUND_HALF_UP)==quoted,(name,campaign,field))
-    print("HVAC table checked against both campaigns", flush=True)
+    with (root/"benchmarks/competitive/results/ratios.csv").open() as fp:
+        savings = {r["campaign"]: 100 * (1 - 1 / Decimal(r["median"]))
+                   for r in csv.DictReader(fp) if r["case"]=="hvac" and r["metric"]=="hot"
+                   and r["engine"]=="lua" and r["denominator"]=="vm"}
+    check(set(savings)=={"1","2"} and all(round(p)==31 for p in savings.values())
+          and "about 31% less time per tick than Lua" in readme, "paired warm HVAC comparison")
+    print("HVAC table and paired comparison checked against both campaigns", flush=True)
+
+
+def thermostat(root, readme, run):
+    rule = root/"examples/rules/heating.rs"
+    original = rule.read_text()
+    snippets = re.findall(FENCE+r"rust\n(.*?)\n"+FENCE,readme,re.S)
+    check(snippets==[original.rstrip()], "heating rule")
+    notes = (root/"release/v0.1.0.md").read_text()
+    checkout = ("git clone --depth 1 --branch v0.1.0 https://github.com/0xrariux/rustic.git\n"
+                "cd rustic\ncargo run --release --example embed")
+    for page in (readme, notes):
+        check(re.findall(FENCE+r"sh\n(.*?)\n"+FENCE,page,re.S)==[checkout], "quick start")
+    check('git = "https://github.com/0xrariux/rustic.git", tag = "v0.1.0"' in readme, "Cargo tag")
+    check('src="assets/brand/rustic.png"' in readme, "README logo")
+    for path in re.findall(r"https://(?:github.com/0xrariux/rustic/blob|raw.githubusercontent.com/0xrariux/rustic)/v0\.1\.0/([^ )]+)", notes):
+        check((root/path).is_file(), path)
+    out = run("cargo","run","--release","--example","embed")
+    check(out=="occupied=true adjustment=7\noccupied=false adjustment=0" and out in readme, "embed")
+    # Edit only the temporary archive. Run the existing host binary without Cargo.
+    try:
+        rule.write_text(original.replace("= 19;", "= 21;"))
+        changed = run("target/release/examples/embed")
+        check(changed=="occupied=true adjustment=9\noccupied=false adjustment=0", "rule edit")
+    finally:
+        rule.write_text(original)
+    print("Thermostat changed from 7 to 9 without rebuilding the host", flush=True)
 
 
 def smoke(root):
@@ -108,8 +140,7 @@ def smoke(root):
 
     readme = (root/"README.md").read_text()
     verify_table(root,readme)
-    snippets = re.findall(FENCE+r"rust\n(.*?)\n"+FENCE,readme,re.S)
-    check(len(snippets)==1 and snippets[0] in (root/"examples/errors.rs").read_text(),"at + pair")
+    thermostat(root,readme,run)
     meta = json.loads(run("cargo","metadata","--no-deps","--format-version","1","--locked"))
     p, = meta["packages"]
     check((p["name"],p["version"],p["edition"],p["rust_version"],p["dependencies"],p["publish"])==
@@ -125,25 +156,19 @@ def smoke(root):
         "rustc --edition=2021 -C overflow-checks=yes examples/errors.rs -o target/errors-native",
         "target/errors-native",
         cli+" run tests/data/hvac.rs hvac --engine bytecode",
-        "cargo run --release --example embed",
-        "python3 benchmarks/competitive/run.py report --input benchmarks/competitive/results",
-        "cargo test",
-        "cargo test --features bytecode",
     ]
-    blocks = re.findall(FENCE+r"sh\n(.*?)\n"+FENCE,readme,re.S)
-    check(cmds==[line for block in blocks for line in block.splitlines()],"README commands")
-    for pos, cmd in enumerate(cmds):
+    guide = (root/"docs/using-rustic.md").read_text()
+    blocks = re.findall(FENCE+r"sh\n(.*?)\n"+FENCE,guide,re.S)
+    check("\n".join(cmds[:-1]) in blocks and cmds[-1] in blocks, "CLI guide commands")
+    for cmd in cmds:
         out = run(*shlex.split(cmd))
-        if pos<5:
-            check(not out,cmd)
-        elif pos==5:
-            check(out==hvac and out in readme,cmd)
-        elif pos==6:
-            check(out=="occupied=true adjustment=7\noccupied=false adjustment=0" and out in readme,cmd)
-        elif pos>=8:
-            numbers = re.findall(r"test result: ok. (\d+) passed; (\d+) failed; (\d+) ignored",out)
-            totals = tuple(sum(map(int,n)) for n in zip(*numbers))
-            check(totals==((224 if pos==8 else 260),0,2),(cmd,totals))
+        check(out==hvac and out in guide if cmd==cmds[-1] else not out, cmd)
+        print("OK",cmd,flush=True)
+    for cmd, expected in [("cargo test",224), ("cargo test --features bytecode",260)]:
+        out = run(*shlex.split(cmd))
+        numbers = re.findall(r"test result: ok. (\d+) passed; (\d+) failed; (\d+) ignored",out)
+        totals = tuple(sum(map(int,n)) for n in zip(*numbers))
+        check(totals==(expected,0,2),(cmd,totals))
         print("OK",cmd,flush=True)
     for engine in ("ast","bytecode"):
         check(not run(cli,"run","examples/demo.rs","none","--engine",engine),"Point")

@@ -1,107 +1,192 @@
-# Rustic
+<p align="center">
+  <img src="assets/brand/rustic.png" width="132" height="132" alt="">
+</p>
+<h1 align="center">Rustic</h1>
+<p align="center"><strong>Embeddable scripting for Rust</strong></p>
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#choosing-an-engine">Engines</a> ·
+  <a href="#performance">Performance</a> ·
+  <a href="#language-coverage">Language</a>
+</p>
 
-Rustic interprète un sous-ensemble de Rust 2021 dans des scripts `.rs`. Ce dépôt local reprend [Subrust](https://github.com/orbitalhigh/subrust) avec son historique à partir de `aa6e7e48142e7f5c3e3bf30d65a0a89eb05b89d0`. Subrust a été développé en partie pour le premier numéro d’[Orbital High](https://orbitalhigh.com).
+Rustic runs a small, statically typed subset of Rust so you can change a control
+rule in a `.rs` file without rebuilding your application. When the file is a
+standalone Rust program, you can test the same logic with `rustc`.
 
-Le paquet et le binaire s’appellent `rustic-script`, la bibliothèque `rustic_script`. Le manifeste interdit la publication. Rustic apporte les contrôles de déclarations et d’emprunts, les littéraux terminés par un point, `Self`, les fonctions associées, les opérateurs sur références partagées et `f32`. Les [résultats du jalon 1](docs/validation.md) et les [mesures](docs/benchmarks.md) délimitent la compatibilité observée avec Rust.
+The `rustic_script` core is `no_std`, uses caller-provided storage, forbids
+unsafe code and has no Cargo dependencies. The `rustic-script` CLI handles
+files and provides example hosts.
 
-## Installation locale
+**v0.1.0 is experimental.** The embedding API, supported syntax and bytecode
+format may change. Pin the revision you use.
 
-Depuis la racine, avec Rust 1.74 ou ultérieur, utiliser les commandes suivantes.
+## Quick start
 
-```sh
-cargo build --release
-cargo install --path .
-rustic-script check examples/demo.rs
-rustic-script run examples/demo.rs
-rustc --edition=2021 -C overflow-checks=yes examples/demo.rs -o target/demo
-target/demo
-```
-
-L’exemple vérifie que le déplacement de `Point` donne 42. Il se termine silencieusement avec le code 0. Une erreur de script donne le code 1, une erreur d’utilisation le code 2. Le binaire construit suffit sur la machine cible. La vérification et l’exécution n’appellent aucun compilateur.
-
-| Commande depuis le dépôt | Effet |
-| --- | --- |
-| `cargo run -- lex fichier.rs` | Lister les jetons et leurs positions |
-| `cargo run -- ast fichier.rs` | Afficher l’arbre syntaxique |
-| `cargo run -- check fichier.rs [none\|test\|hvac\|boot]` | Vérifier les types et les emprunts, sans exécuter |
-| `cargo run -- run fichier.rs` | Appeler `main()` avec les fonctions `print_*` |
-| `cargo run --release -- bench tests/data/hvac.rs hvac 20000` | Appeler `tick` avec des capteurs simulés |
-| `cargo run --release -- emit tests/seed/recurse.rs boot > target/recurse.img` | Produire une image pour `sr1i` |
-
-## Gestion des erreurs du jalon 5
-
-La branche `integration/bytecode-m4` contient le [candidat autonome](docs/integration-m4.md). La branche `experiment/language-m5` y ajoute les variantes positionnelles, les motifs imbriqués, `Option<T>`, `Result<T, E>` et `?`. Le [guide M5](docs/language-m5.md) décrit les limites du dialecte et les résultats des contrôles. Même dans un binaire qui inclut la VM, une commande sans sélection utilise l’AST.
+From the repository root, build the CLI with Rust 1.74 or newer. This build
+includes both engines. The AST interpreter remains the default.
 
 ```sh
 cargo build --release --features bytecode
 target/release/rustic-script run examples/errors.rs none --engine ast
 target/release/rustic-script run examples/errors.rs none --engine bytecode
+```
+
+Here, `none` selects a host with no registered functions. Both commands check
+seven assertions and exit successfully **without printing anything**. The same
+[example](examples/errors.rs) runs as a native Rust program.
+
+```sh
 rustc --edition=2021 -C overflow-checks=yes examples/errors.rs -o target/errors-native
 target/errors-native
 ```
 
-[Le même fichier](examples/errors.rs) vérifie sept résultats et finit silencieusement en cas de succès. La commande `rustc` sert uniquement à la comparaison. Les [mesures M5](docs/m5/performance.md) distinguent le coût de compilation, la restitution des tables et le temps par appel.
+### What the script does
 
-## Jalon 4 sur la branche expérimentale
-
-La branche `experiment/bytecode-m4` ajoute les tuples typés, les tranches et les entiers de 128 bits à la VM à pile de `experiment/bytecode-m3`. La fonctionnalité Cargo `bytecode` est facultative. L’AST reste le choix par défaut. La branche `experiment/bytecode` garde la version et les mesures du jalon 2.
-
-```sh
-cargo build --release --features bytecode
-for engine in ast bytecode
-do
-    target/release/rustic-script run examples/demo.rs none --engine "$engine"
-    target/release/rustic-script run tests/data/hvac.rs hvac --engine "$engine"
-    target/release/rustic-script run tests/data/telemetry.rs none --engine "$engine"
-done
-cargo test --workspace --features bytecode
-python3 scripts/bench-m4.py --read docs
-```
-
-`Point` vérifie le résultat 42 et se termine silencieusement. La simulation HVAC appelle `init` puis `tick` et affiche `tick returned [3, 0, 1], host calls 4`. Elle ne pilote aucun équipement. Le [guide de la VM](docs/bytecode.md) présente la séparation de la mémoire, les limites et la comparaison de 1 590 appels HVAC avec Rust natif. Les [mesures](docs/benchmarks.md) donnent les régressions observées et les seuils de rentabilité.
-
-## Intégration
-
-La bibliothèque conserve `#![no_std]`, `#![forbid(unsafe_code)]`, des tableaux de taille fixe et zéro dépendance. L’hôte fournit les espaces de travail. `Mem` contient les jetons, les nœuds et les diagnostics. `Chk` contient les types, les résolutions et les valeurs. L’hôte peut choisir de les placer sur le tas comme dans le CLI. Prévoir une pile suffisante pour leur initialisation en debug.
+A pair of readings must be present before either reading is checked for zero.
+The first missing value makes `?` return `None` from `pair`.
 
 ```rust
-use rustic_script::{check_source, CHK_INIT, MEM_INIT, EMPTY_API};
+fn at(xs: &[u64], i: usize) -> Option<u64> {
+    if i < xs.len() { Some(xs[i]) } else { None }
+}
 
-let mut mem = Box::new(MEM_INIT);
-let mut chk = Box::new(CHK_INIT);
-assert!(check_source("fn main() {}", &mut mem, &mut chk, &EMPTY_API));
+fn pair(xs: &[u64]) -> Option<(u64, u64)> {
+    let a = at(xs, 0)?;
+    let b = at(xs, 1)?;
+    Some((a, b))
+}
 ```
 
-Après vérification, `call` pilote `machine::start` et `machine::resume`. L’exécution se suspend aux appels externes. Le trait `Platform` fournit les effets autorisés et `HostDef` leurs signatures. Un emplacement contient un `u64`. Un `f32` utilise ses 32 bits de poids faible, un `f64` les 64 bits, un entier de 128 bits deux emplacements. Les chaînes passent par un identifiant dans `Chk`. Les entrées de l’hôte doivent respecter cette convention et la signature vérifiée.
+These are the values returned by `report` inside the script.
 
-## Dialecte et limites
+| Input | `report` | Meaning |
+| --- | --- | --- |
+| `[20, 22]` | `(0, 42)` | Both readings are valid. The sum is 42. |
+| `[0]` | `(1, 0)` | The second reading is missing, so validation of the first never starts. |
+| `[7, 0]` | `(2, 1)` | Both readings are present. The zero is at index 1. |
 
-- Le corpus couvre les types entiers, booléens et flottants, les déclarations, constantes, fonctions, conditions, boucles, tableaux, tranches, tuples, structures, méthodes, énumérations à variantes unitaires ou positionnelles, `Option`, `Result`, `?`, `match` et `assert!`. Les structures avec champs et les énumérations doivent dériver `Clone` et `Copy`. Les structures vides peuvent omettre ces dérivations. Le moteur ne modélise pas les déplacements des valeurs non `Copy`.
-- Les identifiants sont ASCII. L’inférence se fait en un passage avec résolution différée des littéraux numériques. Les contextes complexes peuvent nécessiter une annotation. Sans contrainte, les flottants utilisent `f64`. Le parseur accepte au plus 64 octets significatifs par littéral décimal, hors suffixe et séparateurs. Les dépassements entiers sont contrôlés, y compris en release.
-- Le contrôle d’emprunts compare les emplacements résolus et leurs projections. Les arguments restent actifs pendant l’appel. Les emprunts locaux utilisent la dernière utilisation textuelle avec prolongation prudente dans une boucle. Les champs disjoints sont distingués. Une indexation emprunte le conteneur entier. Les réaffectations de références et certaines jonctions de branches sont refusées. Ce contrôle ne modélise ni tous les déplacements, ni les durées de vie générales de Rust. Les retours déjà gérés se limitent aux emprunts dont on peut retracer la provenance et à certaines tranches statiques. Les origines ambiguës sont rejetées.
-- Les traits et les types génériques définis par le script, les fermetures, allocations du script, `async` et `unsafe` restent hors dialecte. La comparaison avec `rustc` porte sur le corpus exécuté. Elle ne constitue pas une garantie pour toute source acceptée.
-- Les limites de `src/lib.rs` comprennent 65 536 jetons, 32 768 nœuds, 1 024 emplacements par cadre et 64 appels imbriqués. Le contrôle des emprunts conserve au plus 512 prêts actifs ou locaux d’une portée. Le budget AST compte une unité par transition de la pile de contrôle. Les feuilles évaluées immédiatement n’ajoutent pas de transition.
-- Les capacités restent identiques avec `--no-default-features`. Le nom de fonctionnalité `profile-host` reste disponible pour les intégrations existantes. La bibliothèque est `no_std` dans les deux configurations.
+## Choosing an engine
 
-## Validation et auto-hébergement
+| Engine | Selection | When to try it |
+| --- | --- | --- |
+| AST interpreter | Default in every build. The dual-engine CLI also accepts `--engine ast`. | Check or run a rule during development. |
+| Bytecode VM | Build with `--features bytecode` and select `--engine bytecode`. | Prepare a program once and call it repeatedly from the host. |
+
+Both engines check the source before execution. If the requested engine cannot
+run a script, Rustic reports an error. It never silently switches engines.
+
+### Calling the host
+
+The [HVAC controller](tests/data/hvac.rs) runs one control step against the
+CLI's simulated heating and cooling system.
 
 ```sh
-cargo check --lib
-cargo check --lib --no-default-features
-cargo test --workspace
-cargo test --workspace --release
-cargo test fuzz_soak -- --ignored
-cargo tree --edges normal,build,dev
-sh self/regenerate.sh
-git diff --exit-code -- self
-sh scripts/check-host-bootstrap.sh
-git diff --check
+target/release/rustic-script run tests/data/hvac.rs hvac --engine bytecode
 ```
 
-Les tests différentiels compilent les extraits avec Rust 2021 et les contrôles de débordement. Le script de vérification des images exige Python 3, un compilateur C LP64 et Rust. Il compile `sr0i` avec le compilateur C de l’hôte dans une arborescence privée sous `target/`. Les libellés historiques des scripts internes évoquent la graine même dans ce mode.
+```text
+tick returned [3, 0, 1], host calls 4
+```
 
-Le travail de CI `bootstrap` exécute `sh scripts/ci-bootstrap.sh` dans une copie propre sous Linux x86-64 avec les outils GNU, `bc`, Python 3, Rust et un compilateur C. Il reconstruit la chaîne complète avec `sh subrust-boot/bootstrap-all.sh`, puis vérifie les images. Voir le [compte rendu AMD64](docs/bootstrap.md). La chaîne AMD64 construit `sr0i`, qui peut exécuter `sr1i` sur une image. Le binaire complet reste construit par Rust. Voir [REPLAY.md](subrust-boot/REPLAY.md) pour les outils d’origine. Les programmes adaptés de `self/` emploient des capacités miniatures. Le vérificateur de graine refuse les programmes avec emprunts, les littéraux flottants et le type `f32`. Le format d’image ne fournit pas d’opérations `f32`.
+### Embedding a rule
 
-## Licences
+Try [a small Rust host](examples/embed.rs) that loads the
+[decision rule](tests/data/decisions.rs) once. At 12 °C, the host supplies two
+different occupancy readings.
 
-Le code est disponible au choix sous [MIT](LICENSE-MIT) ou [Apache-2.0](LICENSE-APACHE). Les outils tiers conservés dans `subrust-boot/vendor/` gardent leurs propres licences et attributions. Voir [NOTICE](NOTICE).
+```sh
+cargo run --release --example embed
+```
+
+```text
+occupied=true adjustment=7
+occupied=false adjustment=0
+```
+
+The host declares `occupied() -> bool` in a `HostDef`, provides the checking
+buffers and starts each call with a budget of 10,000 transitions. On `RAN_HOST`
+it checks the request and resumes the interpreter with the answer. For
+synchronous calls, `rustic_script::call` drives this loop for a `Platform`.
+With the VM, you can release the parsing and checking buffers after preparing
+the program. See [embedding and CLI details](docs/using-rustic.md) and
+[bytecode and memory ownership](docs/bytecode.md).
+
+## Performance
+
+How much does one HVAC tick cost? The [comparative study](docs/benchmark-concurrents-m5.md)
+replayed the same 1,584 tick inputs and checked the output states and host
+traces against compiled Rust. Each cell gives the medians of **two separate
+campaigns**, A / B, with 21 paired blocks each on an Apple M5, macOS ARM64,
+release builds. Times are rounded.
+
+| Engine | Script preparation (µs) | First result from a fresh engine (µs) | Warm tick (ns) |
+| --- | ---: | ---: | ---: |
+| Rust, compiled reference | N/A | 0.42 / 0.33 | 15.0 / 15.0 |
+| Rustic AST | 307 / 307 | 312 / 311 | 402 / 402 |
+| Rustic VM | 327 / 322 | 329 / 324 | 206 / 206 |
+| Rhai AST 1.28.0 | 121 / 124 | 329 / 337 | 1,212 / 1,226 |
+| Rune 0.14.2 | 310 / 310 | 2,143 / 2,179 | 556 / 566 |
+| Mimas 0.4.0 | 1,214 / 1,223 combined | 1,221 / 1,229 | 400 / 399 |
+| Lua 5.5.1 | 51 / 50 | 110 / 109 | 299 / 301 |
+
+**Separate control.** Rhai Grain 1.28.0 took 173 / 173 µs to prepare,
+384 / 379 µs to the first result and 965 / 963 ns per warm tick.
+
+The first result includes initialization, preparation and the first call.
+The source is already in memory. Mimas combines initialization and preparation.
+The native program is already compiled. Warm times include the host boundary.
+Ports use each engine's own value representation and pass the fields the
+controller reads. The test supplies each starting state independently.
+
+Lua returned the first result sooner and still took less total time for
+1,000 ticks from a fresh engine. Rustic VM took less time per tick once warm.
+Lua was also faster on the integer and floating-point loops. The separate
+[internal measurements](docs/m5/performance.md) use the original CLI and
+different workloads. To regenerate the comparative tables and charts from
+[recorded data](benchmarks/competitive/results/) with Python 3.10 or newer, run
+
+```sh
+python3 benchmarks/competitive/run.py report --input benchmarks/competitive/results
+```
+
+The [benchmark workspace](benchmarks/competitive/README.md) has its own Cargo
+lockfile, toolchain requirements and dependencies. The study measured the
+engine at `ade375a`, before the public version number was set.
+
+## Language coverage
+
+The [language guide](docs/language-m5.md) covers positional enum variants,
+nested patterns, built-in `Option` and `Result`, and early returns with `?`.
+The dialect also supports structs, tuples, arrays, slices, selected references
+and 128-bit integers.
+
+User-defined generics, named fields in enum variants and implicit error
+conversions through `From` are outside this release. Some valid Rust borrow
+patterns and complex matches are rejected. The [bootstrap toolchain](docs/bootstrap.md)
+supports a smaller subset. See [limits and tooling](docs/using-rustic.md).
+
+## Testing and contributing
+
+```sh
+cargo test
+cargo test --features bytecode
+```
+
+See the [validation matrix](docs/m5/validation.log) and
+[release checks](release/README.md). If you find a difference between the
+engines, include a minimal script, the command, your platform, the revision
+and the expected and actual results. For standalone examples, include the
+native Rust result when possible.
+
+## Origins and license
+
+Rustic is a fork of [Subrust](https://github.com/orbitalhigh/subrust).
+It builds on Subrust's interpreter, static checks and bootstrap work.
+Subrust was developed in part for the first issue of
+[Orbital High](https://orbitalhigh.com).
+
+The core is available under either the [MIT license](LICENSE-MIT) or the
+[Apache License 2.0](LICENSE-APACHE). The vendored bootstrap tools and
+[Space Grotesk fonts](design/brand/fonts/OFL.txt) retain their own licenses.
+See [NOTICE](NOTICE) for attribution and third-party notices.

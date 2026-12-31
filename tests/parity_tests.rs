@@ -2037,3 +2037,31 @@ fn ticket5_self_type() {
              E_SELF_CONTEXT, "E0411");
     rejected("self_literal", "fn bad() { let x = Self {}; }", E_SELF_CONTEXT, "E0411");
 }
+
+#[test]
+fn ticket6_constructor() {
+    parity("new_empty", "struct Test {} impl Test { fn new() -> Test { Test {} } }
+        fn main() { let t = Test::new(); }");
+    rejected("missing_test", "struct Test {} impl Test { fn new() -> Test {} }", E_TYPE_MISMATCH, "E0308");
+    parity("point", include_str!("../examples/demo.rs"));
+    parity("associated_names", r#"
+        #[derive(Copy, Clone)] struct S { x: i64 }
+        impl S { fn value(mut a: i64) -> i64 { a += 1; a } }
+        fn value(a: i64) -> i64 { a - 1 }
+        fn main() { print_i64(S::value(41)); print_i64(value(41)); }
+    "#);
+}
+
+#[test]
+fn ticket6_resolution() {
+    for (name, body, code, error) in [
+        ("assoc_dot", "let x = T {}; x.f(1);", E_BAD_RECEIVER, "E0599"),
+        ("assoc_name", "T::oops();", E_UNKNOWN_FN, "E0599"),
+        ("assoc_free", "f(1);", E_UNKNOWN_FN, "E0425"),
+        ("assoc_count", "T::f();", E_ARG_COUNT, "E0061"),
+        ("assoc_type", "T::f(true);", E_TYPE_MISMATCH, "E0308"),
+    ] {
+        let src = format!("struct T {{}} impl T {{ fn f(x: i64) {{}} }} fn demo() {{ {body} }}");
+        rejected(name, &src, code, error);
+    }
+}

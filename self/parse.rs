@@ -1436,8 +1436,7 @@ fn p_attr(src: &str, mem: &mut Mem, p: &mut P, derives: &mut u16) -> bool {
 }
 
 // `fn name(params) -> ret { body }`. `self_tok` is the `impl` type-name token
-// when parsing a method (NODE_NIL for a free function); a method must open
-// with a `self`/`&self`/`&mut self`/`mut self` receiver.
+// for an inherent item (NODE_NIL for a free function). A receiver is optional.
 fn p_fn(src: &str, mem: &mut Mem, p: &mut P, self_tok: u32) -> u32 {
     let lo = cur(mem, p).pos;
     bump(p);
@@ -1451,7 +1450,9 @@ fn p_fn(src: &str, mem: &mut Mem, p: &mut P, self_tok: u32) -> u32 {
     let mut first = NODE_NIL;
     let mut last = NODE_NIL;
     let mut count: u32 = 0;
-    if self_tok != NODE_NIL {
+    if self_tok != NODE_NIL && (at(mem, p, T_KW_SELF) || at(mem, p, T_AMP)
+        || (at(mem, p, T_KW_MUT) && tk1(mem, p) == T_KW_SELF))
+    {
         let recv = p_receiver(mem, p, self_tok);
         if recv == NODE_NIL {
             return NODE_NIL;

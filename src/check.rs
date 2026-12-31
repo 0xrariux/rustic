@@ -1,4 +1,5 @@
 
+use crate::lex::T_KW_SELF;
 use crate::ast::*;
 use crate::diag::*;
 use crate::lex::{Tok, T_UNDERSCORE};
@@ -691,7 +692,7 @@ fn name_taken(src: &str, mem: &Mem, chk: &Chk, host: &HostDef, t: u32) -> bool {
     }
     let mut i = 0;
     while i < chk.fn_n {
-        if tok_eq(src, mem, chk.fns[i].name_tok, t) {
+        if chk.fns[i].self_tok == NODE_NIL && tok_eq(src, mem, chk.fns[i].name_tok, t) {
             return true;
         }
         i += 1;
@@ -735,7 +736,7 @@ fn collect_struct(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, it: u
         ndiag(mem, E_TOO_MANY_ITEMS, n, 0, 0);
         return;
     }
-    if n.x & DERIVE_CLONE == 0 || n.x & DERIVE_COPY == 0 {
+    if n.c != 0 && (n.x & DERIVE_CLONE == 0 || n.x & DERIVE_COPY == 0) {
         ndiag(mem, E_MISSING_DERIVE, n, 0, 0);
 
     }
@@ -1942,7 +1943,7 @@ pub fn un_op(op: u16, v: u64, t: u16, err: &mut CeErr) -> u64 {
 pub fn fn_find_name(src: &str, mem: &Mem, chk: &Chk, name: &str) -> usize {
     let mut i = 0;
     while i < chk.fn_n {
-        if bytes_eq(tok_bytes(src, mem.tok(chk.fns[i].name_tok)), name.as_bytes()) {
+        if chk.fns[i].self_tok == NODE_NIL && bytes_eq(tok_bytes(src, mem.tok(chk.fns[i].name_tok)), name.as_bytes()) {
             return i;
         }
         i += 1;
@@ -2570,7 +2571,7 @@ fn const_find(src: &str, mem: &Mem, chk: &Chk, name_tok: u32) -> usize {
 fn fn_find(src: &str, mem: &Mem, chk: &Chk, name_tok: u32) -> usize {
     let mut i = 0;
     while i < chk.fn_n {
-        if tok_eq(src, mem, chk.fns[i].name_tok, name_tok) {
+        if chk.fns[i].self_tok == NODE_NIL && tok_eq(src, mem, chk.fns[i].name_tok, name_tok) {
             return i;
         }
         i += 1;
@@ -3033,13 +3034,35 @@ fn ck_expr_inner(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, node: 
             }
             to
         }
-        N_CALL => {
+        N_CALL | N_ASSOC_CALL => {
             if chk.in_const {
-
                 ndiag(mem, E_NOT_CONST, n, 0, 0);
                 return TY_ERR;
             }
-            let fi = fn_find(src, mem, chk, n.a);
+            let fi = if n.kind == N_ASSOC_CALL {
+                if tok_is(src, mem, n.a, b"f64") && tok_is(src, mem, n.e, b"from_bits") {
+                    if n.c != 1 {
+                        ndiag(mem, E_ARG_COUNT, n, 1, n.c);
+                        return TY_ERR;
+                    }
+                    chk.res[i] = RES_PRIM;
+                    let _ = ck_ex(src, mem, chk, host, n.b, TY_U64);
+                    return TY_F64;
+                }
+                let s = find_struct(src, mem, chk, host, n.a);
+                if s == u16::MAX {
+                    ndiag(mem, E_BAD_PATH, n, 0, 0);
+                    return TY_ERR;
+                }
+                let method = method_find(src, mem, chk, TY_STRUCT0 + s, n.e);
+                if method == usize::MAX {
+                    ndiag(mem, E_UNKNOWN_FN, n, 0, 0);
+                    return TY_ERR;
+                }
+                method
+            } else {
+                fn_find(src, mem, chk, n.a)
+            };
             if fi != usize::MAX {
                 chk.res[i] = fi as u32;
                 let f = chk.fns[fi];
@@ -3189,6 +3212,10 @@ fn ck_expr_inner(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, node: 
                 return TY_ERR;
             }
             let f = chk.fns[fi];
+            if f.first_param == NODE_NIL || mem.tok(mem.node(f.first_param).a).kind != T_KW_SELF {
+                ndiag(mem, E_BAD_RECEIVER, n, 0, 0);
+                return TY_ERR;
+            }
             if n.c + 1 != f.param_n {
                 ndiag(mem, E_ARG_COUNT, n, f.param_n.wrapping_sub(1), n.c);
                 return TY_ERR;
@@ -3631,23 +3658,6 @@ fn ck_expr_inner(src: &str, mem: &mut Mem, chk: &mut Chk, host: &HostDef, node: 
             TY_NEVER
         }
         N_ASSIGN => ck_assign(src, mem, chk, host, node),
-        N_ASSOC_CALL => {
-
-            if chk.in_const {
-                ndiag(mem, E_NOT_CONST, n, 0, 0);
-                return TY_ERR;
-            }
-            if tok_is(src, mem, n.a, b"f64") && tok_is(src, mem, n.e, b"from_bits") {
-                if n.c != 1 {
-                    ndiag(mem, E_ARG_COUNT, n, 1, n.c);
-                    return TY_ERR;
-                }
-                let _ = ck_ex(src, mem, chk, host, n.b, TY_U64);
-                return TY_F64;
-            }
-            ndiag(mem, E_BAD_PATH, n, 0, 0);
-            TY_ERR
-        }
         N_PATHCONST => {
 
             let ev = find_enum(src, mem, chk, n.a);

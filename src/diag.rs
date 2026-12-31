@@ -187,7 +187,7 @@ pub fn diag_text(code: u16) -> &'static str {
         E_REF_MUT_NEEDED => "cannot take `&mut` of an immutable place",
         E_UNKNOWN_METHOD => "no method with this name on the receiver's type",
         E_SELF_CONTEXT => "`Self` requires an enclosing impl",
-        E_BAD_RECEIVER => "unsupported receiver: methods need `&self`/`&mut self` on a place or reference receiver in this version",
+        E_BAD_RECEIVER => "invalid receiver or associated function called as a method (use Type::function)",
         E_SUBSLICE_REF => "a sub-slice must be borrowed: write `&base[lo..hi]` (or `&mut …`)",
         E_UNKNOWN_VARIANT => "no such variant on this enum",
         E_ENUM_PAYLOAD => "enum variant payloads are not yet in the subset (field-less enums only)",

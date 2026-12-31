@@ -809,7 +809,7 @@ fn methods() {
                           fn main() { let c = C { n: 1 }; let _ = c.a(); }"), E_ARG_COUNT);
 
     assert_eq!(check_err("#[derive(Clone, Copy)] struct C { n: i64 }\n\
-                          impl C { fn a() -> i64 { 0 } }"), E_BAD_RECEIVER);
+                          impl C { fn a() -> i64 { 0 } } fn f(c: C) { c.a(); }"), E_BAD_RECEIVER);
 
     check_ok("#[derive(Clone, Copy)] struct C { n: i64 }\n\
               fn get() -> i64 { 0 }\n\

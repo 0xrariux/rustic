@@ -303,7 +303,8 @@ impl<'a> Emit<'a> {
                 }
                 self.push(KRET, 0, 0, size, c, 0)
             }
-            N_CALL => {
+            N_ASSOC_CALL if self.chk.res[idx as usize] == RES_PRIM => self.node(n.b),
+            N_CALL | N_ASSOC_CALL => {
                 let args = self.chain(n.b);
                 let count = n.c as u64;
                 if self.chk.res[idx as usize] & RES_HOST != 0 {
@@ -664,10 +665,6 @@ impl<'a> Emit<'a> {
                     }
                     self.push(KD, 0, off, self.size_at(idx), base, self.size_at(n.d))
                 }
-            }
-            N_ASSOC_CALL => {
-
-                self.node(n.b)
             }
             N_LIT_UNIT => {
                 self.fail("bare unit not supported by sr1i yet", n);

@@ -214,7 +214,7 @@ fn e_node(m: &Mem, chk: &Chk, e: &mut Emit, idx: u32) -> u64 {
         }
         return e_push(e, KRET, 0, 0, sz, c, 0);
     }
-    if k == N_CALL {
+    if k == N_CALL || (k == N_ASSOC_CALL && chk.res[idx as usize] != RES_PRIM) {
         let args = e_chain(m, chk, e, n.b);
         let count = n.c as u64;
         if (chk.res[idx as usize] & RES_HOST) != 0 {

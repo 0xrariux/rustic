@@ -1077,7 +1077,7 @@ fn step(mem: &Mem, chk: &Chk, inst: &mut Instance) {
             inst.frames[addr as usize] = r;
         }
 
-        N_ASSOC_CALL => {
+        N_ASSOC_CALL if chk.res[i] == RES_PRIM => {
             if c.step == 0 {
                 inst.cstack[ci].step = 1;
                 push_eval(mem, chk, inst, n.b, n);
@@ -1086,7 +1086,7 @@ fn step(mem: &Mem, chk: &Chk, inst: &mut Instance) {
             inst.c_n -= 1;
         }
 
-        N_CALL => {
+        N_CALL | N_ASSOC_CALL => {
             if c.step == 0 {
                 inst.cstack[ci].a = n.b;
                 inst.cstack[ci].step = 1;

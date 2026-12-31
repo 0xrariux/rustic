@@ -8,6 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: cargo check --lib
+      - run: cargo check --lib --no-default-features
       - run: cargo build --release
       - run: cargo test --workspace
       - run: cargo test --workspace --release

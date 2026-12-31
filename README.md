@@ -49,12 +49,13 @@ Après vérification, `call` pilote `machine::start` et `machine::resume`. L’e
 - Le contrôle d’emprunts compare les emplacements résolus et leurs projections. Les arguments restent actifs pendant l’appel. Les emprunts locaux utilisent la dernière utilisation textuelle avec prolongation prudente dans une boucle. Les champs disjoints sont distingués. Une indexation emprunte le conteneur entier. Les réaffectations de références et certaines jonctions de branches sont refusées. Ce contrôle ne modélise ni tous les déplacements, ni les durées de vie générales de Rust. Les retours déjà gérés se limitent aux emprunts dont on peut retracer la provenance et à certaines tranches statiques. Les origines ambiguës sont rejetées.
 - Les traits utilisateur, génériques, fermetures, allocations du script, `async` et `unsafe` restent hors dialecte. La comparaison avec `rustc` porte sur le corpus exécuté. Elle ne constitue pas une garantie pour toute source acceptée.
 - Les limites de `src/lib.rs` comprennent 65 536 jetons, 32 768 nœuds, 1 024 emplacements par cadre et 64 appels imbriqués. Le contrôle des emprunts conserve au plus 512 prêts actifs ou locaux d’une portée. Le budget AST compte une unité par transition de la pile de contrôle. Les feuilles évaluées immédiatement n’ajoutent pas de transition.
-- Le profil par défaut `profile-host` définit les capacités. Les désactiver avec `--no-default-features` laisse les constantes absentes, comme en amont. Cette configuration est distincte de `no_std`.
+- Les capacités restent identiques avec `--no-default-features`. Le nom de fonctionnalité `profile-host` reste disponible pour les intégrations existantes. La bibliothèque est `no_std` dans les deux configurations.
 
 ## Validation et auto-hébergement
 
 ```sh
 cargo check --lib
+cargo check --lib --no-default-features
 cargo test --workspace
 cargo test --workspace --release
 cargo test fuzz_soak -- --ignored

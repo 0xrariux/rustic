@@ -24,41 +24,25 @@ pub use lex::Tok;
 pub use machine::{Instance, INSTANCE_INIT, RAN_DONE, RAN_HOST, RAN_TRAP};
 pub use platform::{HostDef, Platform, SrErr, EMPTY_API, SR_OK};
 
-#[cfg(feature = "profile-host")]
+// The same bounded pools are available with or without the compatibility
+// feature profile-host. This is independent of the no_std environment.
 pub const CAP_TOKS: usize = 65536;
-#[cfg(feature = "profile-host")]
 pub const CAP_NODES: usize = 32768;
-#[cfg(feature = "profile-host")]
 pub const CAP_DIAGS: usize = 16;
-#[cfg(feature = "profile-host")]
 pub const CAP_STRUCTS: usize = 64;
-#[cfg(feature = "profile-host")]
 pub const CAP_ENUMS: usize = 64;
-#[cfg(feature = "profile-host")]
 pub const CAP_ARRS: usize = 128;
-#[cfg(feature = "profile-host")]
 pub const CAP_REFS: usize = 64;
-#[cfg(feature = "profile-host")]
 pub const CAP_SLICES: usize = 64;
-#[cfg(feature = "profile-host")]
 pub const CAP_TUPLES: usize = 128;
-#[cfg(feature = "profile-host")]
 pub const CAP_CONSTS: usize = 512;
-#[cfg(feature = "profile-host")]
 pub const CAP_FNS: usize = 512;
-#[cfg(feature = "profile-host")]
 pub const CAP_LOCALS: usize = 512;
-#[cfg(feature = "profile-host")]
 pub const CAP_STRS: usize = 1024;
-#[cfg(feature = "profile-host")]
 pub const CAP_STR_POOL: usize = 49152;
-#[cfg(feature = "profile-host")]
 pub const CAP_VALS: usize = 16384;
-#[cfg(feature = "profile-host")]
 pub const CAP_VSTACK: usize = 2048;
-#[cfg(feature = "profile-host")]
 pub const CAP_CSTACK: usize = 1024;
-#[cfg(feature = "profile-host")]
 pub const CAP_FRAME_MEM: usize = 16384;
 /// Maximum function frame size, in u64 slots.
 pub const FRAME_MAX: u32 = 1024;

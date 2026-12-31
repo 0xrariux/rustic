@@ -152,17 +152,19 @@ pub fn compile<'a>(
     })
 }
 
+// Concrete primitives are contiguous through TY_STR. TY_INTLIT and
+// TY_FLOATLIT are checker placeholders and must never reach lowering.
 fn supported(t: u16) -> bool {
-    scalar(t)
-        || ty_is_128(t)
+    matches!(t, TY_UNIT..=TY_STR | TY_NEVER | TY_F32)
         || aggregate(t)
         || ty_is_ref(t)
         || ty_is_slice(t)
-        || t == TY_UNIT
-        || t == TY_NEVER
+        || ty_is_enum(t)
 }
 
 impl Compiler<'_, '_> {
+    #[cold]
+    #[inline(never)]
     fn error(&self, id: u32, reason: &'static str) -> CompileError {
         let n = self.mem.node(id);
         CompileError {
@@ -178,13 +180,15 @@ impl Compiler<'_, '_> {
         self.chk.res[id as usize]
     }
 
+    // Keep repeated helpers out of recursive lowering. Expanding them
+    // increased first-load cost on the short programs (docs/benchmarks.md).
+    #[inline(never)]
     fn width(&self, t: u16) -> usize {
-        if t == TY_NEVER || t == TY_UNIT {
-            0
-        } else if scalar(t) {
-            1
-        } else {
-            self.chk.size_of(t) as usize
+        match t {
+            TY_UNIT | TY_NEVER | TY_ERR => 0,
+            TY_I128 | TY_U128 => 2,
+            _ if t < TY_STRUCT0 => 1,
+            _ => self.chk.size_of(t) as usize,
         }
     }
 
@@ -192,6 +196,7 @@ impl Compiler<'_, '_> {
         self.declare_at(id, ty, self.res(id) as usize)
     }
 
+    #[inline(never)]
     fn declare_at(&mut self, id: u32, ty: u16, slot: usize) -> Result<()> {
         let end = slot + self.width(ty);
         if end > self.frame || self.vars[slot..end].iter().any(|&v| v != TY_ERR) {
@@ -205,6 +210,7 @@ impl Compiler<'_, '_> {
         Ok(())
     }
 
+    #[inline(never)]
     fn emit(&mut self, node: u32, op: Op, ty: u16, arg: u32) -> Result<u32> {
         if self.pc >= self.code.len() {
             return Err(self.error(node, CAPACITY));
@@ -248,6 +254,7 @@ impl Compiler<'_, '_> {
 
     // One descriptor per flattened external slot. No checker metadata is
     // retained by the VM, even for nested arrays of user-defined structures.
+    #[inline(never)]
     fn layout(&mut self, id: u32, t: u16, depth: u16) -> Result<()> {
         if depth > PARSE_DEPTH_CAP || self.width(t) > CAP_VSTACK {
             return Err(self.error(id, UNSUPPORTED));
@@ -327,6 +334,7 @@ impl Compiler<'_, '_> {
 
     // Verify both successors of every conditional after patching. The
     // structured lowering checks operand types at each expression boundary.
+    #[inline(never)]
     fn verify(&self, start: usize) -> Result<()> {
         let mut pc = start;
         while pc < self.pc {
@@ -583,6 +591,16 @@ impl Compiler<'_, '_> {
                 self.value(n.b, if t == TY_F32 { TY_U32 } else { TY_U64 })?;
             }
             N_ASSOC_CALL => self.call(id, n, t, r)?,
+            _ => self.composite(id, n, t, r)?,
+        }
+        Ok(())
+    }
+
+    // Keep extended expressions out of the scalar path.
+    #[inline(never)]
+    fn composite(&mut self, id: u32, n: Node, t: u16, r: u32) -> Result<()> {
+        use Op::*;
+        match n.kind {
             N_METHOD if r == RES_SLICE_LEN => {
                 let recv = self.ty(n.d);
                 if !ty_is_slice(recv) || t != TY_USIZE {
@@ -974,6 +992,7 @@ impl Compiler<'_, '_> {
         Ok(())
     }
 
+    #[inline(never)]
     fn statement(&mut self, id: u32, n: Node) -> Result<()> {
         let before = self.height;
         match n.kind {
@@ -1025,6 +1044,7 @@ impl Compiler<'_, '_> {
         Ok(())
     }
 
+    #[inline(never)]
     fn loop_body(&mut self, id: u32, n: Node) -> Result<()> {
         use Op::*;
         let outer = self.jumps;

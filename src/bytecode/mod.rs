@@ -75,11 +75,7 @@ pub const EMPTY: Instruction = Instruction {
 };
 
 fn scalar(t: u16) -> bool {
-    (ty_is_int(t) && t != TY_INTLIT && !ty_is_128(t))
-        || ty_is_float(t)
-        || t == TY_BOOL
-        || t == TY_STR
-        || ty_is_enum(t)
+    matches!(t, TY_BOOL..=TY_U64 | TY_ISIZE..=TY_STR | TY_F32) || ty_is_enum(t)
 }
 
 fn aggregate(t: u16) -> bool {
@@ -143,6 +139,7 @@ const CAPACITY: &str = "bytecode instruction capacity exceeded";
 
 /// Cheap first reservation for growable host buffers. Retry with
 /// code_capacity on out_of_space. No instruction is run during compilation.
+#[inline]
 pub fn initial_capacity(mem: &Mem, chk: &Chk) -> usize {
     mem.node_n + 2 * chk.fn_n
 }

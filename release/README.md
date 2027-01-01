@@ -1,13 +1,17 @@
 # Rustic 0.1.0 release checklist
 
-Development continues on `trunk`, a snapshot of `main` at `824480a` with
-updated documentation and the seed toolchain under `bootstrap/`. The
-original development history remains on `main`. The commands below refer
-to the historical 0.1.0 release process. To validate a checkout of `trunk`,
-run `python3 release/check_archive.py HEAD` from the repository root.
+Use `main` for current development. It starts from a snapshot with the
+seed toolchain under `bootstrap/`. The [v0.1.0 tag](https://github.com/0xrariux/rustic/releases/tag/v0.1.0)
+preserves the original release commit and its history.
 
-This checklist records how to validate the [release](v0.1.0.md) from
-`release/0.1.0`. The public repository is [0xrariux/rustic](https://github.com/0xrariux/rustic).
+To check the published archive from the repository root, run
+`python3 release/check_archive.py v0.1.0`. The check uses the thermostat
+example and benchmark table from the tagged README.
+
+The checklist below records the original [release process](v0.1.0.md).
+It uses historical branch names such as `release/0.1.0`. You only need
+the tag to verify the archive. The public repository is
+[0xrariux/rustic](https://github.com/0xrariux/rustic).
 Use a fresh tag for each new release. Keep published tags on the commit
 that passed validation.
 
@@ -51,7 +55,7 @@ cargo test --workspace --locked --release --no-default-features
 cargo test --workspace --locked --release --no-default-features --features bytecode
 cargo clippy --locked --all-targets
 cargo clippy --locked --all-targets --features bytecode
-python3 release/check_archive.py
+python3 release/check_archive.py v0.1.0
 (cd benchmarks/competitive && python3 -m unittest -v test_analysis)
 python3 benchmarks/competitive/check_delivery.py
 ```

@@ -1,84 +1,114 @@
 <p align="center">
-  <img src="assets/brand/rustic.png" width="112" height="112" alt="Rustic logo">
+  <img src="assets/brand/rustic.png" width="96" alt="">
 </p>
-<h1 align="center">Rustic</h1>
-<p align="center"><strong>Embeddable scripting for Rust</strong></p>
 
-Keep a rule in a `.rs` file and change it without rebuilding your app.
-Rustic checks and runs a small, statically typed subset of Rust. The
-`no_std` core has no Cargo dependencies and uses memory you provide.
+# Rustic
+
+Rustic is a statically typed scripting language based on a subset of Rust.
+Run a `.rs` file from the command line in a project written in any language,
+or call its functions from a Rust app. Edit a rule and run it again without
+rebuilding your app.
+
+You can use Rustic for small automation tasks you’d usually write in
+Python (`.py`) or JavaScript (`.mjs`). Once you have the `rustic-script`
+binary, you can run your scripts without Python, Node.js or a Rust toolchain.
 
 ## Try it
 
-Imagine a room at 12 °C. Your app knows whether anyone is home.
-[This script](examples/rules/heating.rs) decides how many degrees to add.
+Your web app’s JavaScript bundle must stay at or below 500 kB. Let’s check
+that rule with two sample sizes.
+
+### Build the CLI once
+
+You’ll need Git and Rust 1.74 or newer with Cargo. Start in the directory
+where you keep your projects.
+
+```sh
+git clone https://github.com/0xrariux/rustic.git
+cd rustic
+cargo build --release
+```
+
+### Run the check
+
+Save this as `size.rs` in the repository root.
 
 ```rust
-fn tick(temp: i32) -> i32 {
-    let target: i32 = 19;
-    if occupied() && temp < target {
-        target - temp
-    } else {
-        0
-    }
+fn fits_budget(size_kb: u64) -> bool {
+    size_kb <= 500
+}
+
+fn main() {
+    assert!(fits_budget(420), "Bundle too large");
 }
 ```
 
-With Rust 1.74 or newer, run the [example app](examples/embed.rs).
+Use `none` because the script needs no functions from a host application.
 
 ```sh
-git clone --depth 1 --branch v0.1.0 https://github.com/0xrariux/rustic.git
-cd rustic
-cargo run --release --example embed
+./target/release/rustic-script run size.rs none && echo "Size check passed"
 ```
 
-```text
-occupied=true adjustment=7
-occupied=false adjustment=0
+At **420 kB**, `fits_budget` returns `true`. Rustic exits silently with status
+`0`, so your shell prints `Size check passed`.
+
+Change `420` to `620` in `size.rs` and rerun just the last command. At
+**620 kB**, `fits_budget` returns `false`. The assertion fails, Rustic reports
+`Bundle too large` on standard error and exits with status `1`. You don’t
+need to run Cargo again.
+
+## Use the same rule in a Rust app
+
+The CLI runs `main()`, which supplies the sample size. A Rust app can load
+and check `size.rs` once, then call `fits_budget` directly for each bundle
+it measures.
+
+```mermaid
+flowchart TD
+    CLI["Command line"] --> Main["main() uses a sample"]
+    App["Rust app"] --> Size["Measure each bundle"]
+    Main --> Rule["fits_budget(size_kb)"]
+    Size --> Rule
+    Rule -->|true| Pass["Within budget"]
+    Rule -->|false| Fail["Over budget"]
 ```
 
-Change `19` to `21` in `examples/rules/heating.rs` and run
-`target/release/examples/embed` again. The first adjustment becomes `9`.
-The same binary reads the new rule.
+Your app chooses which functions the script can call and sets an execution
+budget. The `no_std` core uses memory your app provides and has no Cargo
+dependencies. See the [embedding guide](docs/using-rustic.md#embedding)
+and the [thermostat example](examples/embed.rs).
 
-## Add it to your app
+## Performance
 
-```toml
-[dependencies]
-rustic-script = { git = "https://github.com/0xrariux/rustic.git", tag = "v0.1.0" }
-```
+Rustic uses the AST interpreter by default. For repeated calls, you can
+enable the [bytecode VM](docs/using-rustic.md#compare-both-engines-with-rust)
+and reuse a prepared program.
 
-Your app supplies functions like `occupied()` and sets an execution budget.
-Start with the default AST interpreter. For a rule you call often, enable
-the `bytecode` feature and use the VM to prepare it once and reuse it.
+In the [temperature decision benchmark](benchmarks/competitive/scripts/rust/decisions.rs),
+the VM took **36.8–36.9 ns** per warm call and the interpreter took
+**86.0–86.9 ns**. These [median times](benchmarks/competitive/results/statistics.csv)
+come from two runs on an Apple M5 with the script already loaded. The
+benchmark measures in-process calls. It doesn’t compare CLI startup
+times with Python or Node.js.
 
-**v0.1.0 is experimental.** The API, language subset and bytecode can change.
+## Language and examples
 
-[Embedding and CLI](docs/using-rustic.md) · [Language guide](docs/language-m5.md) · [VM and memory](docs/bytecode.md) · [Examples](examples/)
+**v0.1.0 is experimental.** The embedding API and bytecode format may change.
+Rustic supports structs, slices and pattern matching. You can’t define
+your own generic types yet.
 
-## Benchmark
+- [Check which Rust features work](docs/using-rustic.md#dialect-limits).
+- [Handle missing values](examples/errors.rs) with `Option`, `Result` and `?`.
+- [Call host functions](tests/data/hvac.rs) in a simulated heating and cooling system.
 
-How much time does one step of a [heating and cooling controller](tests/data/hvac.rs) take?
-Once warm, Rustic VM took **about 31% less time per tick than Lua**.
-Starting fresh, Lua finished sooner at every tested count through 1,000 ticks.
+For more detail, the [language guide](docs/language-m5.md) and
+[VM memory guide](docs/bytecode.md) are available in French.
 
-| Engine | Preparation (µs) | First result (µs) | Warm tick (ns) |
-| --- | ---: | ---: | ---: |
-| Rust, compiled | N/A | 0.42 / 0.33 | 15.0 / 15.0 |
-| Rustic AST | 307 / 307 | 312 / 311 | 402 / 402 |
-| Rustic VM | 327 / 322 | 329 / 324 | 206 / 206 |
-| Rhai AST | 121 / 124 | 329 / 337 | 1,212 / 1,226 |
-| Rune | 310 / 310 | 2,143 / 2,179 | 556 / 566 |
-| Mimas | 1,214 / 1,223 combined | 1,221 / 1,229 | 400 / 399 |
-| Lua | 51 / 50 | 110 / 109 | 299 / 301 |
-
-Medians from two runs on an Apple M5 (macOS ARM64, release builds), with
-21 paired blocks each. The first result includes setup, preparation and
-one call with the source in memory. Mimas measures setup and preparation
-together. Warm ticks include host calls.
-
-[Full results and limits (French)](docs/benchmark-concurrents-m5.md) · [Raw data](benchmarks/competitive/results/) · [Reproduce the benchmark](benchmarks/competitive/README.md)
+To report a bug, include the smallest script that reproduces it, the
+command you ran, what you expected and what happened.
 
 ## License
 
-The Rustic core is available under [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE).
+Rustic is a fork of [Subrust](https://github.com/orbitalhigh/subrust).
+The core is available under [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE).
+See [NOTICE](NOTICE) for third-party credits.

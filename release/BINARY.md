@@ -1,6 +1,6 @@
 # Rustic Automation 0.2.0 for Apple Silicon
 
-This local rc1 build targets macOS 11 or later on arm64. It has an ad hoc
+This local rc2 build targets macOS 11 or later on arm64. It has an ad hoc
 signature for local testing. It has no Developer ID signature or notarization.
 Respect macOS launch checks. If launch is blocked, stop and record the reason.
 

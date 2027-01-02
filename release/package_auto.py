@@ -24,6 +24,7 @@ ALLOW = [".cargo/config.toml", "Cargo.toml", "Cargo.lock", "LICENSE-APACHE",
          "docs/automation-sessions.md",
          "scripts/check-automation.sh", "release/v0.2.0.md", "release/BINARY.md",
          "release/SECOND-MAC.md", "release/verify_mac.py", "release/package_auto.py",
+         "release/check_relocation.py",
          "benchmarks/competitive/scripts/rust/decisions.rs",
          "benchmarks/competitive/results/statistics.csv", "devtools"]
 

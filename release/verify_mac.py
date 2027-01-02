@@ -17,7 +17,7 @@ import zlib
 
 TARGET = "aarch64-apple-darwin"
 PROFILE = "release/bytecode,bigint/strip=symbols/macos=11.0"
-BASE = "rustic-auto-0.2.0-rc1"
+BASE = "rustic-auto-0.2.0-rc2"
 SOURCE, BINARY = BASE + "-source", BASE + "-" + TARGET
 NAMES = (SOURCE + ".tar.gz", BINARY + ".tar.gz")
 HERE = Path(__file__).resolve().parent
@@ -140,7 +140,7 @@ args = sys.argv[1:]
 package = os.environ.get("CARGO_PKG_NAME")
 if package in ("rustic-script", "rustic-auto") and "--crate-name" in args:
     kind = args[args.index("--crate-type")+1] if "--crate-type" in args else "probe"
-    label = package + "-" + os.environ["CARGO_PKG_VERSION"] + "-" + kind + "-rc1"
+    label = package + "-" + os.environ["CARGO_PKG_VERSION"] + "-" + kind + "-rc2"
     for i, arg in enumerate(args):
         if arg.startswith("metadata=") and args[i-1] == "-C":
             args[i] = "metadata=" + label
@@ -153,11 +153,15 @@ if package == "rustic-auto" and "--crate-type" in args and args[args.index("--cr
     folder = pathlib.Path(args[args.index("--out-dir")+1])
     i = next(i for i, a in enumerate(args) if a.startswith("extra-filename="))
     suffix = args[i].split("=", 1)[1]
-    args[i] = "extra-filename=-rc1"
+    args[i] = "extra-filename=-rc2"
+    # Keep the sysroot path out of the Apple linker's debug map and UUID.
+    # Pass the path as one argument even when it contains commas or spaces.
+    args += ["-C", "link-arg=-Xlinker", "-C", "link-arg=-oso_prefix",
+             "-C", "link-arg=-Xlinker", "-C", "link-arg=" + os.environ["SYSROOT"] + "/"]
     result = subprocess.call(args, close_fds=False)
     if not result:
         for ext in ("", ".d"):
-            (folder / ("rustic_auto-rc1"+ext)).rename(folder / ("rustic_auto"+suffix+ext))
+            (folder / ("rustic_auto-rc2"+ext)).rename(folder / ("rustic_auto"+suffix+ext))
     sys.exit(result)
 os.execvp(args[0], args)
 """)

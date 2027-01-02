@@ -1,6 +1,6 @@
-# Check Rustic Automation 0.2.0 rc1 on a second Mac
+# Check Rustic Automation 0.2.0 rc2 on a second Mac
 
-Obtain the expected SHA-256 of `rustic-auto-0.2.0-rc1-second-mac.tar.gz`
+Obtain the expected SHA-256 of `rustic-auto-0.2.0-rc2-second-mac.tar.gz`
 through an independent trusted channel. Before opening the kit, compare
 that value with the output of `shasum -a 256` on the archive. Stop on any
 mismatch. Internal checksums alone cannot authenticate a kit.
@@ -12,10 +12,11 @@ installation is needed. Match the exact versions in `manifest.json` for
 a byte comparison. The reference has an ad hoc local signature only.
 If macOS blocks execution, stop and report that fact. Keep its protections enabled.
 
-From the extracted `second-mac` directory run **one command**.
+From the extracted `second-mac` directory verify all six entries, including
+the launcher, before running it. Stop if any entry fails.
 
 ```sh
-python3 -ISB verify_mac.py
+shasum -a 256 -c SHA256SUMS && python3 -ISB verify_mac.py
 ```
 
 The launcher checks the manifest, both archives and their member names,

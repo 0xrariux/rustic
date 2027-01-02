@@ -1,0 +1,143 @@
+{
+  "name": "rustic-dev",
+  "displayName": "Rustic",
+  "description": "Check, format and run explicitly selected Rustic automation scripts.",
+  "publisher": "rustic-local",
+  "version": "0.2.0",
+  "license": "MIT OR Apache-2.0",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Formatters"
+  ],
+  "main": "./extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [
+    "onLanguage:rust",
+    "onLanguage:rustic",
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Only syntax highlighting is available until you trust this workspace."
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "rustic",
+        "aliases": [
+          "Rustic"
+        ],
+        "configuration": "./language.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "rustic",
+        "scopeName": "source.rustic",
+        "path": "./syntax.json"
+      }
+    ],
+    "configuration": {
+      "title": "Rustic",
+      "properties": {
+        "rustic.formatOnSave": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "description": "Format only Rustic documents on save using rustic-dev and rustfmt."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[rustic]": {
+        "editor.formatOnSave": false
+      }
+    },
+    "commands": [
+      {
+        "command": "rustic.check",
+        "title": "Check",
+        "category": "Rustic",
+        "enablement": "editorLangId == rustic && resourceScheme == file && isWorkspaceTrusted"
+      },
+      {
+        "command": "rustic.format",
+        "title": "Format",
+        "category": "Rustic",
+        "enablement": "editorLangId == rustic && resourceScheme == file && isWorkspaceTrusted"
+      },
+      {
+        "command": "rustic.run",
+        "title": "Run",
+        "category": "Rustic",
+        "enablement": "editorLangId == rustic && resourceScheme == file && isWorkspaceTrusted"
+      },
+      {
+        "command": "rustic.bytecode",
+        "title": "Run with Bytecode",
+        "category": "Rustic",
+        "enablement": "editorLangId == rustic && resourceScheme == file && isWorkspaceTrusted"
+      },
+      {
+        "command": "rustic.doctor",
+        "title": "Doctor",
+        "category": "Rustic",
+        "enablement": "editorLangId == rustic && resourceScheme == file && isWorkspaceTrusted"
+      },
+      {
+        "command": "rustic.preview",
+        "title": "Preview Build or Inspection",
+        "category": "Rustic",
+        "enablement": "editorLangId == rustic && resourceScheme == file && isWorkspaceTrusted"
+      },
+      {
+        "command": "rustic.build",
+        "title": "Build Local App…",
+        "category": "Rustic",
+        "enablement": "editorLangId == rustic && resourceScheme == file && isWorkspaceTrusted"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "rustic.check",
+          "when": "editorLangId == rustic && resourceScheme == file && isWorkspaceTrusted"
+        },
+        {
+          "command": "rustic.format",
+          "when": "editorLangId == rustic && resourceScheme == file && isWorkspaceTrusted"
+        },
+        {
+          "command": "rustic.run",
+          "when": "editorLangId == rustic && resourceScheme == file && isWorkspaceTrusted"
+        },
+        {
+          "command": "rustic.bytecode",
+          "when": "editorLangId == rustic && resourceScheme == file && isWorkspaceTrusted"
+        },
+        {
+          "command": "rustic.doctor",
+          "when": "editorLangId == rustic && resourceScheme == file && isWorkspaceTrusted"
+        },
+        {
+          "command": "rustic.preview",
+          "when": "editorLangId == rustic && resourceScheme == file && isWorkspaceTrusted"
+        },
+        {
+          "command": "rustic.build",
+          "when": "editorLangId == rustic && resourceScheme == file && isWorkspaceTrusted"
+        }
+      ]
+    }
+  }
+}

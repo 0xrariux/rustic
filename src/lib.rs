@@ -108,6 +108,9 @@ pub fn call(src: &str, mem: &Mem, chk: &Chk, inst: &mut Instance,
             }
             let e = platform.host_call(inst.host_id, inst.host_arg_slots(), &mut ret[..rn]);
             if e != SR_OK {
+                // A failed synchronous call terminates the run, as in the VM.
+                inst.status = RAN_TRAP;
+                inst.trap_code = diag::E_T_HOST;
                 return e;
             }
             st = machine::resume(mem, chk, inst, &ret[..rn]);

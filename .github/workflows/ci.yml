@@ -24,3 +24,13 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y bc
       - run: sh scripts/ci-bootstrap.sh
+  automation:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: automation
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked
+      - run: cargo test --locked --release --features bytecode
+      - run: cargo clippy --locked --all-targets --features bytecode -- -D warnings

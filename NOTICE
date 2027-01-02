@@ -9,9 +9,9 @@ bootstrap/vendor/).
 
 Rustic builds on the interpreter, static checks and bootstrap tools developed
 by the Subrust authors. The original copyright notice is in LICENSE-MIT.
-The base revision is preserved in this repository's Git history at
+The upstream base revision is
 aa6e7e48142e7f5c3e3bf30d65a0a89eb05b89d0. See CHANGELOG.md and
-docs/validation.md for the subsequent work on Rustic.
+docs/validation.md in the full repository for the subsequent work on Rustic.
 
 Space Grotesk Medium and Bold in design/brand/fonts/ and the embedded
 copies in design/brand/rustic.blend are copyright 2020 The Space Grotesk

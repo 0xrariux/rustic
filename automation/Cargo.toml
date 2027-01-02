@@ -1,0 +1,35 @@
+[workspace]
+
+[package]
+name = "rustic-auto"
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Optional bounded command-line host for Rustic scripts"
+
+[features]
+default = []
+devtools = []
+macos-build = ["dep:ctrlc", "dep:rustix", "serde_json/preserve_order"]
+inspection = ["bigint", "dep:sha2", "dep:regex", "dep:ctrlc", "dep:rustix"]
+experimental-pipe = []
+bigint = ["dep:num-bigint"]
+bytecode = ["rustic-script/bytecode"]
+
+[dependencies]
+sha2 = { version = "0.10.9", optional = true }
+regex = { version = "1.13", optional = true }
+ctrlc = { version = "3.5", features = ["termination"], optional = true }
+rustix = { version = "1.1", features = ["fs", "process"], optional = true }
+num-bigint = { version = "0.5.1", optional = true, default-features = false }
+rustic-script = { path = "..", default-features = false }
+csv = "1.4"
+serde_json = { version = "1", features = ["float_roundtrip", "arbitrary_precision"] }
+toml = { version = "1", default-features = false, features = ["parse", "std", "serde"] }
+libc = "0.2"
+
+[[example]]
+name = "session_pipe"
+required-features = ["experimental-pipe"]

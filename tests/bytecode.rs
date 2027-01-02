@@ -251,6 +251,30 @@ fn host_suspend_resume_and_failure() {
     assert_eq!(fail.0, 1);
     assert_eq!(vm.trap.code, E_T_HOST);
     assert!(vm.request().is_none());
+
+    let mut ast = Box::new(INSTANCE_INIT);
+    assert_eq!(
+        call(src, &m, &c, &mut ast, &mut fail, "demo", &[5], FUEL),
+        SR_E_HOST
+    );
+    assert_eq!(fail.0, 2);
+    assert_eq!(ast.status, RAN_TRAP);
+    assert_eq!(ast.trap_code, E_T_HOST);
+    assert_eq!(
+        (ast.trap_lo, ast.trap_hi),
+        (vm.trap.span.lo, vm.trap.span.hi)
+    );
+    assert_eq!(
+        &src[ast.trap_lo as usize..ast.trap_hi as usize],
+        "event(x, true)"
+    );
+    let mut trace = Trace::default();
+    assert_eq!(
+        call(src, &m, &c, &mut ast, &mut trace, "demo", &[5], FUEL),
+        SR_OK
+    );
+    assert_eq!(ast.trap_code, 0);
+    assert_eq!(ast.result(), &[13]);
 }
 
 #[test]

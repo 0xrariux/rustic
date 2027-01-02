@@ -286,6 +286,10 @@ pub fn start(mem: &Mem, chk: &Chk, inst: &mut Instance, fn_idx: usize, args: &[u
     inst.frame_top = 0;
     inst.call_depth = 0;
     inst.fuel = fuel;
+    inst.trap_code = 0;
+    inst.trap_lo = 0;
+    inst.trap_hi = 0;
+    inst.trap_msg = NODE_NIL;
     inst.status = RAN_RUN;
     if fn_idx >= chk.fn_n {
         trap(inst, E_T_NO_ENTRY, NODE_NONE);
@@ -324,6 +328,8 @@ pub fn resume(mem: &Mem, chk: &Chk, inst: &mut Instance, ret: &[u64]) -> u16 {
         return inst.status;
     }
 
+    inst.trap_lo = 0;
+    inst.trap_hi = 0;
     inst.v_n -= inst.host_args as usize;
     let mut i = 0;
     while i < ret.len() {
@@ -1201,6 +1207,9 @@ fn step(mem: &Mem, chk: &Chk, inst: &mut Instance) {
                 inst.host_id = (chk.res[i] & RES_MASK) as u16;
                 inst.host_args = nargs;
                 inst.host_ret = chk.size_of(chk.ty[i]);
+                // Keep the call site while the evaluation frame is suspended.
+                inst.trap_lo = n.lo;
+                inst.trap_hi = n.hi;
                 inst.status = RAN_HOST;
                 return;
             }

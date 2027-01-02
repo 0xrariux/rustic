@@ -507,7 +507,8 @@ fn compiled(name: &str, src: &str) -> (String, bool) {
 fn fuzz_batch(seed: u64, n_cases: usize) {
     let src = gen_batch(seed, n_cases);
     let (iout, itrap) = interp("generated", &src);
-    let (cout, ctrap) = compiled(&format!("s{seed}"), &src);
+    // Smoke and soak run concurrently with shared seeds but different programs.
+    let (cout, ctrap) = compiled(&format!("s{seed}_{n_cases}"), &src);
     if iout != cout || itrap != ctrap {
 
         let mut line = 0;
@@ -750,7 +751,7 @@ fn gen_seed_batch(seed: u64, n_cases: usize) -> String {
 fn seed_fuzz_batch(seed: u64, n_cases: usize) {
     let src = gen_seed_batch(seed, n_cases);
     let (iout, itrap) = common::interp_boot(&src, &[]);
-    let (cout, ctrap) = common::compiled_boot(&format!("fz{seed}"), &src, &[]);
+    let (cout, ctrap) = common::compiled_boot(&format!("fz{seed}_{n_cases}"), &src, &[]);
     if iout != cout || itrap != ctrap {
         panic!(
             "SEED DIVERGENCE seed {seed}: interp trap={itrap} rustc trap={ctrap}\n interp: {:02x?}\n rustc:  {:02x?}\n---- program ----\n{src}",

@@ -17,7 +17,11 @@ ROOT = Path(__file__).resolve().parents[1]
 ALLOW = [".cargo/config.toml", "Cargo.toml", "Cargo.lock", "LICENSE-APACHE",
          "LICENSE-MIT", "NOTICE", "README.md", "assets/brand/rustic.png",
          "design/brand/fonts/OFL.txt", "automation", "examples", "src", "tests",
-         "self/lex.rs", "self/parse.rs", "self/check.rs", "docs/automation*.md",
+         "self/lex.rs", "self/parse.rs", "self/check.rs",
+         "docs/automation.md", "docs/automation-bigint.md", "docs/automation-bounded.md",
+         "docs/automation-capabilities.md", "docs/automation-cells.md", "docs/automation-core.md",
+         "docs/automation-pipe.md", "docs/automation-reader.md", "docs/automation-replacement.md",
+         "docs/automation-sessions.md",
          "scripts/check-automation.sh", "release/v0.2.0.md", "release/BINARY.md",
          "release/SECOND-MAC.md", "release/verify_mac.py", "release/package_auto.py",
          "benchmarks/competitive/scripts/rust/decisions.rs",
@@ -33,6 +37,8 @@ def stage(src, rev):
         path = src / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(sp.check_output(["git", "cat-file", "blob", oid], cwd=ROOT))
+    for item in ALLOW:
+        require((src / item).exists(), "missing source item: " + item)
     (src / "REVISION").write_text(rev + "\n")
     for k, version in [("Cargo.toml", "0.1.1"), ("automation/Cargo.toml", "0.2.0"),
                        ("devtools/Cargo.toml", "0.2.1")]:

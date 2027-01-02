@@ -9,6 +9,9 @@ export CARGO_NET_OFFLINE=true
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 host() { action=$1; shift; cargo "$action" --frozen --manifest-path automation/Cargo.toml "$@"; }
+for doc in docs/automation.md docs/automation-core.md docs/automation-capabilities.md release/v0.2.0.md; do
+    test -s "$doc" || { echo "Missing guide $doc" >&2; exit 1; }
+done
 cargo check --frozen --lib --no-default-features
 host build --release --features bytecode,bigint
 auto=${CARGO_TARGET_DIR:-"$PWD/automation/target"}/release/rustic-auto
